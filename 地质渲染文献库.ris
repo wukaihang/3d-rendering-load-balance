@@ -1206,5 +1206,114 @@ EP  - 35661
 KW  - Geological rendering
 KW  - F14
 KW  - 稀疏通信
-ER  - 
+ER  -
 
+TY  - CONF
+ID  - cosa2025mts
+TI  - Learning-Augmented Algorithms for MTS with Bandit Access to Multiple Predictors
+AU  - Cosa, Matei Gabriel
+AU  - Elias, Marek
+PY  - 2025
+T2  - International Conference on Machine Learning
+VL  - 267
+UR  - https://proceedings.mlr.press/v267/cosa25a.html
+SP  - 11357
+EP  - 11378
+KW  - Geological rendering
+KW  - G01
+KW  - 多预测器调度
+ER  -
+
+TY  - CONF
+ID  - qiu2026regret
+TI  - Parameter-free Dynamic Regret: Time-varying Movement Costs, Delayed Feedback, and Memory
+AU  - Qiu, Hao
+AU  - Jacobsen, Andrew
+AU  - Esposito, Emmanuel
+AU  - Zhang, Mengxiao
+PY  - 2026
+T2  - International Conference on Machine Learning
+VL  - 306
+UR  - https://proceedings.mlr.press/v306/qiu26k.html
+SP  - 102119
+EP  - 102146
+KW  - Geological rendering
+KW  - G02
+KW  - 动态遗憾
+ER  -
+
+TY  - CONF
+ID  - hunter2015reactive
+TI  - Reactive Synthesis Without Regret
+AU  - Hunter, Paul
+AU  - Pérez, Guillermo A.
+AU  - Raskin, Jean-François
+PY  - 2015
+T2  - 26th International Conference on Concurrency Theory (CONCUR 2015)
+VL  - 42
+DO  - 10.4230/LIPIcs.CONCUR.2015.114
+UR  - https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CONCUR.2015.114
+SP  - 114
+EP  - 127
+KW  - Geological rendering
+KW  - G03
+KW  - 遗憾策略合成
+ER  -
+
+TY  - JOUR
+ID  - karp1978minimum
+TI  - A characterization of the minimum cycle mean in a digraph
+AU  - Karp, Richard M.
+PY  - 1978
+JO  - Discrete Mathematics
+VL  - 23
+IS  - 3
+DO  - 10.1016/0012-365X(78)90011-0
+UR  - https://doi.org/10.1016/0012-365X(78)90011-0
+SP  - 309
+EP  - 311
+KW  - Geological rendering
+KW  - G04
+KW  - 环均值
+ER  -
+
+TY  - CONF
+ID  - kuenzel2025disocclusion
+TI  - Potentially Visible Set Generation with the Disocclusion Buffer
+AU  - Künzel, Sebastian
+AU  - Geringer, Sergej
+AU  - Ngo, Quynh Quang
+AU  - Voglreiter, Philip
+AU  - Weiskopf, Daniel
+AU  - Schmalstieg, Dieter
+PY  - 2025
+T2  - SIGGRAPH Asia 2025 Conference Papers
+DO  - 10.1145/3757377.3763981
+UR  - https://doi.org/10.1145/3757377.3763981
+SP  - 1
+EP  - 12
+KW  - Geological rendering
+KW  - G05
+KW  - 潜在可见集
+ER  -
+
+TY  - CONF
+ID  - zhang2023gpulz
+TI  - GPULZ: Optimizing LZSS Lossless Compression for Multi-byte Data on Modern GPUs
+AU  - Zhang, Boyuan
+AU  - Tian, Jiannan
+AU  - Di, Sheng
+AU  - Yu, Xiaodong
+AU  - Swany, Martin
+AU  - Tao, Dingwen
+AU  - Cappello, Franck
+PY  - 2023
+T2  - Proceedings of the 37th International Conference on Supercomputing
+DO  - 10.1145/3577193.3593706
+UR  - https://doi.org/10.1145/3577193.3593706
+SP  - 348
+EP  - 359
+KW  - Geological rendering
+KW  - G06
+KW  - GPU 无损压缩
+ER  -

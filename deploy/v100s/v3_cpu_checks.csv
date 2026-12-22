@@ -1,0 +1,13 @@
+﻿backend,dataset,trace,width,height,frames,method,reused_tiles,simulated_payload_and_control_B,wrong_pixels,false_accept,false_reject
+cpu_emulation,R1,W6,960,540,60,C0,9836,49387184,0,0,18889
+cpu_emulation,R1,W6,960,540,60,C1,28725,40275848,0,0,0
+cpu_emulation,R1,W6,960,540,60,Cfast,9836,49387184,0,0,18889
+cpu_emulation,R1,W6,960,540,60,H1,0,54201488,0,NA,NA
+cpu_emulation,R2,W6,960,540,12,C0,0,18425616,0,0,5301
+cpu_emulation,R2,W6,960,540,12,C1,5301,11957920,0,0,0
+cpu_emulation,R2,W6,960,540,12,Cfast,0,18425616,0,0,5301
+cpu_emulation,R2,W6,960,540,12,H1,0,18407256,0,NA,NA
+cpu_emulation,R1,W1,960,540,30,C0,13948,13793188,0,0,0
+cpu_emulation,R1,W1,960,540,30,C1,13948,13793188,0,0,0
+cpu_emulation,R1,W1,960,540,30,Cfast,13948,13793188,0,0,0
+cpu_emulation,R1,W1,960,540,30,H1,0,27936872,0,NA,NA
