@@ -7,11 +7,11 @@ mkdir -p "$out"
 cd "$(dirname "$0")"
 exec > "$out/switch.log" 2>&1
 unset PYTHONPATH
-for f in render.cu cache.cu switch.cu geometry.hpp transfer.cuh policy.py separate.py; do cmp "../../deploy/v100s/$f" "$base/$f"; done
+for f in render.cu cache.cu switch.cu geometry.hpp transfer.cuh policy.py separate.py; do cmp "../../deploy/rtx4090/$f" "$base/$f"; done
 python3 - "$out/diag.cu" <<'PY'
 from pathlib import Path
 import sys
-ref = Path('../../deploy/v100s/switch.cu').read_text()
+ref = Path('../../deploy/rtx4090/switch.cu').read_text()
 # Reuse the subdivision helper and the included Cache / Runner classes.
 source = Path('scale.cu').read_text().split('int main(')[0]
 adapter = '#define BISECT\n' + source + r'''

@@ -25,7 +25,7 @@
 | L6 | [Maas，ESA 2026](https://doi.org/10.4230/LIPIcs.ESA.2026.12)，[论文分支 esa2026](https://github.com/kahypar/mt-kahypar/tree/esa2026) | 保持超边不变，增加多个可加顶点权重。先以全显提交面数及各簇投影工作量两维比较，再在固定的采样状态上建多维对照 | 待接入。标准 Python 单权重调用只算 L5。多维可行性、超限比例和耗时另报 |
 | P22 | [Zellmann 等，LDAV 2022](https://doi.org/10.1109/LDAV57265.2022.9966396) | 借用岛间分屏、岛内分数据的组织。四卡分成两组，各处理半屏，各组内两卡分簇，结果直接汇至主卡 | 已实现本地简化布局 island22。原文含光线类渲染器，本实验不复现整套系统 |
 | P4F | [Gu 等，USENIX ATC 2024，gVulkan](https://www.usenix.org/conference/atc24/presentation/gu-yicheng) | 引入按前一帧设备耗时调节屏幕区间的反馈对照，记录转向和重显时的滞后。固定四条带作为消融 | 独立像素划分待实现。screen4 与 rate50 都是条带法 |
-| H9 | [Zhang 等，ICS 2023，GPULZ](https://doi.org/10.1145/3577193.3593706)，[作者代码](https://github.com/hpdss-group/ICS23-GPULZ) | 各远卡把 H1 挑出的非空块按块号排序，按 32 位字将颜色、深度和 ID 分流批量无损压缩。压缩后更大即发原文，仍计压缩决策耗时 | 待集成。先在 V100S 核验编译和三通道逐位往返，记录压缩率、压解耗时、实际通信与帧时 |
+| H9 | [Zhang 等，ICS 2023，GPULZ](https://doi.org/10.1145/3577193.3593706)，[作者代码](https://github.com/hpdss-group/ICS23-GPULZ) | 各远卡把 H1 挑出的非空块按块号排序，按 32 位字将颜色、深度和 ID 分流批量无损压缩。压缩后更大即发原文，仍计压缩决策耗时 | 待集成。先在本机四卡 RTX 4090 核验编译和三通道逐位往返，记录压缩率、压解耗时、实际通信与帧时 |
 | V1 | [Gupta 等，EGPGV 2023](https://doi.org/10.2312/pgv.20231082)，[Hempel 等，EGPGV 2025](https://doi.org/10.2312/pgv.20251151)，[分层 IceT 代码](https://github.com/plhempel/layered-icet) | 若做体绘制，比较体深度图与多层有序体段合成，统一采样、传递函数和步长 | 体绘制扩展专用 |
 | V2 | [Huang 等，TVCG 2025，Approximate Puzzlepiece](https://arxiv.org/abs/2501.12581) | 非凸体数据分区下的近似合成。给同机位高质量参照，报每像素误差与速度曲线 | 体绘制近似路线，不能进入不透明逐位无损排名 |
 

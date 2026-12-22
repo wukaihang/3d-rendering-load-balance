@@ -10,7 +10,7 @@ from prepare import prepare, digest, SOURCES
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
-OUT = PROJECT / 'outputs' / 'v100s-pilot'
+OUT = PROJECT / 'outputs' / 'rtx4090-pilot'
 MATRIX = PROJECT / 'outputs' / 'geo-matrix-20261222'
 FILES = ('run.sh', 'probe.cu', 'render.cu', 'geometry.hpp', 'transfer.cuh',
          'partition.py', 'prepare.py', 'report.py', 'Dockerfile', 'README.md',
@@ -23,7 +23,7 @@ def main():
     args.add_argument('--r1-zip', type=Path, help='previously downloaded official R1 archive')
     opt = args.parse_args()
     OUT.mkdir(exist_ok=True, parents=True)
-    file = OUT / 'geo-v100s.tar.gz'
+    file = OUT / 'geo-rtx4090.tar.gz'
     paths = {f: HERE/f for f in FILES}
     paths['trace.csv'] = MATRIX/'交互状态序列.csv'
     paths['object_keys.csv'] = MATRIX/'真实模型分组清单.csv'
@@ -50,7 +50,7 @@ def main():
             if alias == 'tracker.md':
                 doc = re.sub(r'\[([^\]]+)\]\(\.\./(outputs/rtx4090-[^)]+)\)',
                              r'\1（仓库 `\2`）', doc)
-                doc = doc.replace('在仓库根目录运行 `python3 deploy/v100s/verify_v3.py`',
+                doc = doc.replace('在仓库根目录运行 `python3 deploy/rtx4090/verify_v3.py`',
                                   '在解压目录运行 `python3 verify_v3.py`')
             (work/alias).write_text(doc,encoding='utf-8')
         for k in paths:
@@ -69,7 +69,7 @@ def main():
             for k,p in paths.items():
                 if p.is_symlink() or not p.is_file():
                     raise RuntimeError(f'not a regular file: {p}')
-                info=f.gettarinfo(str(p),'geo-v100s/'+k)
+                info=f.gettarinfo(str(p),'geo-rtx4090/'+k)
                 info.uid=info.gid=0
                 info.uname=info.gname=''
                 with p.open('rb') as src:

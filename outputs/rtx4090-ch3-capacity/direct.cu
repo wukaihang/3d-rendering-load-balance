@@ -5,7 +5,7 @@ __global__ void directKernel(const Tri* tris,int count,Camera c,Image img){
     if(i<count)raster(tris[i],unsigned(i),c,img);
 }
 int main(int argc,char** argv){
-    require(argc==2,"direct <geo-v100s>");
+    require(argc==2,"direct <geo-rtx4090>");
     string base=argv[1];
     Scene s(base+"/data","R2");
     constexpr int w=1920,h=1080,n=w*h;

@@ -45,7 +45,7 @@ def compile_once(source,sz,log):
     binary=root/(source+str(sz))
     if binary not in built:
         if args.cpu:cc=['c++','-ffp-contract=off','-x','c++']
-        else:cc=['nvcc','-arch='+os.environ.get('ARCH','sm_70'),'--fmad=false']
+        else:cc=['nvcc','-arch='+os.environ.get('ARCH','sm_89'),'--fmad=false']
         call(cc+['-std=c++17','-O3','-DTILE='+str(sz),source+'.cu','-o',binary],log)
         built.add(binary)
     return binary

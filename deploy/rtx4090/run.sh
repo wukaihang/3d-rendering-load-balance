@@ -7,7 +7,7 @@ ds=${2:-R1}
 trace=${3:-W5}
 count=${4:-8}
 transport=${TRANSPORT:-auto}
-arch=${ARCH:-sm_70}
+arch=${ARCH:-sm_89}
 case "$mode" in probe|cpu|check|time|graph) ;; *) echo "Use: bash run.sh probe|cpu|check|time|graph [R1|R2] [W1|W2|W5] [1..600]" >&2; exit 1 ;; esac
 case "$ds" in R1|R2) ;; *) echo "R1 or R2 required" >&2; exit 1 ;; esac
 case "$trace" in W1|W2|W5|W6|W7|demo) ;; *) echo "W1, W2, W5, W6, W7, demo supported" >&2; exit 1 ;; esac
@@ -32,7 +32,7 @@ exec 2> >(tee -a "$out/log.txt" >&2)
 if [[ "$mode" == probe || "$mode" == check || "$mode" == time ]]; then
   command -v nvcc >/dev/null || { echo "nvcc absent. Select a CUDA 12.x devel image, not runtime." >&2; exit 2; }
   nvcc --version | tee -a "$out/system.txt"
-  nvcc --list-gpu-code | grep -Fx "$arch" >/dev/null || { echo "nvcc does not support $arch. Use CUDA 12.x for V100S." >&2; exit 2; }
+  nvcc --list-gpu-code | grep -Fx "$arch" >/dev/null || { echo "nvcc does not support $arch. Select a CUDA toolkit matching RTX 4090 sm_89." >&2; exit 2; }
   if [[ "$mode" == probe ]]; then
     nvcc -O3 -std=c++17 -arch="$arch" probe.cu -o "$out/probe"
     if [[ "$transport" == host ]]; then "$out/probe" host > "$out/links.csv"; else "$out/probe" > "$out/links.csv"; fi

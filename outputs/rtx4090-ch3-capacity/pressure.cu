@@ -1,6 +1,6 @@
 // Reuse the diagnostic's subdivision, image comparisons, original draw and transfer paths.
 #include <map>
-#include "../../deploy/v100s/geometry.hpp"
+#include "../../deploy/rtx4090/geometry.hpp"
 #include "refine.inc"
 
 // Count an indexed representation without rounding any coordinates or changing face order.
@@ -28,7 +28,7 @@ static void sizeIndexed(const Scene& scene){
         <<12*vertices+6*scene.tris.size()+16*scene.clusters.size()<<"\n";
 }
 int main(int argc,char** argv){
-    require(argc==2,"pressure <geo-v100s>");
+    require(argc==2,"pressure <geo-rtx4090>");
     string base=argv[1];
     Scene s(base+"/data","R2"); sizeIndexed(s);
     constexpr int w=1920,h=1080,n=w*h;

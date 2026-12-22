@@ -2,13 +2,13 @@
 
 2026-12-22　[项目入口](README.md) · [实验进度](refine-logs/EXPERIMENT_TRACKER.md)
 
-本清单保留当前研究资料与复现实验所需的原始记录。早期提案、过程文件、旧清单快照和旧研究打包件可在 Git 提交 `256bec7` 中查阅。部署包及结果归档保留实验当时的内容与校验值。
+本清单保留当前研究资料与复现实验所需的原始记录。早期提案、过程文件、旧清单快照和旧研究打包件可在 Git 提交 `256bec7` 中查阅。实验设备固定为本机四卡 RTX 4090。结果归档保留实验当时的内容与校验值；部署包由当前源码重新生成。
 
 ## 实验成果
 
 | 范围 | 报告与数据 | 运行与核验 |
 |---|---|---|
-| 预实验及启动评估 | [部署与短测](outputs/v100s-pilot/四卡服务器部署与验证记录.md) · [启动评估](outputs/v100s-pilot/本地四卡全量实验启动评估.md) · [补测原始记录](outputs/v100s-pilot/geo-preflight-rtx4090-20261222.tgz) | [部署包](outputs/v100s-pilot/geo-v100s.tar.gz) · [短测归档](outputs/v100s-pilot/geo-results-rtx4090-20261222.tgz) |
+| 预实验及启动评估 | [部署与短测](outputs/rtx4090-pilot/四卡服务器部署与验证记录.md) · [启动评估](outputs/rtx4090-pilot/本地四卡全量实验启动评估.md) · [补测原始记录](outputs/rtx4090-pilot/geo-preflight-rtx4090-20261222.tgz) | [部署包](outputs/rtx4090-pilot/geo-rtx4090.tar.gz) · [短测归档](outputs/rtx4090-pilot/geo-results-rtx4090-20261222.tgz) |
 | V01–V09 正式验证 | [490 条全量报告](outputs/rtx4090-full-20261222/四卡全量实验报告.md) · [七张统计表](outputs/rtx4090-full-20261222/tables/) | [批次执行](outputs/rtx4090-full-20261222/full.sh) · [逐帧复核](outputs/rtx4090-full-20261222/audit.py) |
 | 第三章分段、密度与切换诊断 | [报告及五张统计表](outputs/rtx4090-ch3-diagnosis/第三章多卡收益条件与路线建议.md) · [原始归档](outputs/rtx4090-ch3-diagnosis/measurements.tgz) · [校验文件](outputs/rtx4090-ch3-diagnosis/measurements.tgz.sha256) | [分段](outputs/rtx4090-ch3-diagnosis/run.sh) · [密度](outputs/rtx4090-ch3-diagnosis/scale.sh) · [切换](outputs/rtx4090-ch3-diagnosis/switch_test.sh) · [重算](outputs/rtx4090-ch3-diagnosis/analyze.py) |
 | 第三章 3.61 亿面短测 | [路线评估](outputs/rtx4090-ch3-capacity/大场景与多会话路线评估.md) · [单卡和四卡](outputs/rtx4090-ch3-capacity/summary.csv) · [单卡优化](outputs/rtx4090-ch3-capacity/direct_summary.csv) | [运行](outputs/rtx4090-ch3-capacity/run.sh) · [重算](outputs/rtx4090-ch3-capacity/summarize.py) · [逐帧 CSV、日志和 CUDA 源码](outputs/rtx4090-ch3-capacity/) |
@@ -40,38 +40,38 @@
 | 2026-12-22 20:06 | /literature-review | 文献综述/引文核对与选文记录.csv | implementation | V3 综述与引文，51 篇实际引用 |
 | 2026-12-22 20:06 | /literature-review | 文献综述/综述引用文献.bib | implementation | V3 综述与引文，51 篇实际引用 |
 | 2026-12-22 20:06 | /literature-review | 文献综述/综述方法与引文说明.md | implementation | V3 综述与引文，51 篇实际引用 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/.gitignore | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/Dockerfile | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/README.md | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/batch.py | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/cache.cu | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/cpu_checks.csv | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/feedback.cu | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/geometry.hpp | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/package.py | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/partition.py | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/policy.py | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/prepare.py | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/probe.cu | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/render.cu | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/report.py | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/research.sh | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/run.sh | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/separate.py | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/summarize.py | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/switch.cu | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/transfer.cuh | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/tree.py | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/v3_cpu_checks.csv | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/verify_v3.py | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/partitions/R1.part | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | deploy/v100s/partitions/R2.part | implementation | 四卡验证源文件、分区与计量说明 |
-| 2026-12-22 20:06 | /experiment-plan | outputs/v100s-pilot/geo-v100s.tar.gz | implementation | 可移植服务器包，含 R1 和 35 项文件校验 |
-| 2026-12-22 20:06 | /experiment-plan | outputs/v100s-pilot/geo-v100s.tar.gz.sha256 | implementation | 服务器压缩包 SHA-256 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/.gitignore | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/Dockerfile | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/README.md | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/batch.py | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/cache.cu | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/cpu_checks.csv | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/feedback.cu | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/geometry.hpp | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/package.py | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/partition.py | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/policy.py | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/prepare.py | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/probe.cu | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/render.cu | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/report.py | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/research.sh | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/run.sh | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/separate.py | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/summarize.py | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/switch.cu | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/transfer.cuh | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/tree.py | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/v3_cpu_checks.csv | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/verify_v3.py | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/partitions/R1.part | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 20:06 | /experiment-plan | deploy/rtx4090/partitions/R2.part | implementation | 四卡验证源文件、分区与计量说明 |
+| 2026-12-22 23:13 | /experiment-plan | outputs/rtx4090-pilot/geo-rtx4090.tar.gz | implementation | RTX 4090 服务器包，含 R1 和 35 项文件校验 |
+| 2026-12-22 23:13 | /experiment-plan | outputs/rtx4090-pilot/geo-rtx4090.tar.gz.sha256 | implementation | RTX 4090 服务器包 SHA-256 |
 | 2026-12-22 20:06 | /literature-review | outputs/地质三角网交互渲染综述及引文材料.zip | implementation | 综述和 7 项原始资料 |
-| 2026-12-22 21:12 | /experiment-plan | outputs/v100s-pilot/四卡服务器部署与验证记录.md | implementation | 四卡 RTX 4090 部署与短测验证记录 |
-| 2026-12-22 21:12 | /experiment-plan | outputs/v100s-pilot/geo-results-rtx4090-20261222.tgz | implementation | 本次服务器验证结果归档 |
-| 2026-12-22 21:12 | /experiment-plan | outputs/v100s-pilot/geo-results-rtx4090-20261222.tgz.sha256 | implementation | 结果归档 SHA-256 |
+| 2026-12-22 21:12 | /experiment-plan | outputs/rtx4090-pilot/四卡服务器部署与验证记录.md | implementation | 四卡 RTX 4090 部署与短测验证记录 |
+| 2026-12-22 21:12 | /experiment-plan | outputs/rtx4090-pilot/geo-results-rtx4090-20261222.tgz | implementation | 本次服务器验证结果归档 |
+| 2026-12-22 21:12 | /experiment-plan | outputs/rtx4090-pilot/geo-results-rtx4090-20261222.tgz.sha256 | implementation | 结果归档 SHA-256 |
 | 2026-12-22 22:26 | GPU | outputs/rtx4090-full-20261222/四卡全量实验报告.md | results | RTX 4090 主机中转，V01–V09 全部 490 条回放与结论 |
 | 2026-12-22 22:26 | GPU | outputs/rtx4090-full-20261222/tables/ | results | coverage、checks、replays、paired、switch、strata 和 cache_pairs 七张 CSV |
 | 2026-12-22 22:26 | GPU | outputs/rtx4090-full-20261222/geo-full-rtx4090-20261222.tgz | results | 原始日志、结果、源代码、轨迹及分区，模型另备 |

@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$0")/geo-v100s"
+cd "$(dirname "$0")/geo-rtx4090"
 unset PYTHONPATH DATA ZOOM WIDTH HEIGHT PART TRACE_FILE TRANSPORT BACKEND VARIANTS
 export ARCH=sm_89 PYTHONUNBUFFERED=1
 mkdir -p logs

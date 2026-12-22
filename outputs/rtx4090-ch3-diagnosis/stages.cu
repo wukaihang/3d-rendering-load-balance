@@ -1,9 +1,9 @@
 // Diagnostic only. Replicate Runner::run with two extra host timestamps at existing barriers.
 #define GEO_EMBED
-#include "../../deploy/v100s/render.cu"
+#include "../../deploy/rtx4090/render.cu"
 struct Method {string name; int n, bands;};
 int main(int argc,char** argv){
-    require(argc==3,"stages <extracted geo-v100s directory> R1|R2");
+    require(argc==3,"stages <extracted geo-rtx4090 directory> R1|R2");
     string base=argv[1], ds=argv[2];
     Scene scene(base+"/data",ds);
     auto cams=scene.project(trace(base+"/trace.csv",ds,"W5",600),1920,1080);

@@ -19,7 +19,7 @@ int main(int argc,char** argv){
             int can=0;CU(cudaDeviceCanAccessPeer(&can,i,j));std::cerr<<can;
         }
         std::cerr<<"\n";
-        if(p.major!=7||p.minor!=0)std::cerr<<"Warning: expected V100-class SM70. Verify node identity.\n";
+        if(p.major!=8||p.minor!=9)std::cerr<<"Warning: expected RTX 4090-class SM89. Verify node identity.\n";
         buffers[i]=allocateGpu(bytes);
         CU(cudaMemset(buffers[i],i,bytes));CU(cudaDeviceSynchronize());
     }

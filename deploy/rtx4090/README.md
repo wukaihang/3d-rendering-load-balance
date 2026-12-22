@@ -1,14 +1,14 @@
-# 四张 V100S 的部署与首轮验证
+# 四张 RTX 4090 的部署与首轮验证
 
-这个包用同一套 CUDA C++ 绘制代码比较一、二、四卡。输入为真实地层面和断层面，输出为分组着色的不透明图像，支持固定正交投影、按组显隐和半空间剖切。采用单进程多设备、离屏计算与主卡合成。启动路径不依赖 X11、EGL、MPI、PyTorch 或桌面。程序只在前台运行，不租用、续租或关闭机器。
+本方案固定用于单节点四张 NVIDIA GeForce RTX 4090（计算能力 8.9，`sm_89`）。包内用同一套 CUDA C++ 绘制代码比较一、二、四卡。输入为真实地层面和断层面，输出为分组着色的不透明图像，支持固定正交投影、按组显隐和半空间剖切。采用单进程多设备、离屏计算与主卡合成。启动路径不依赖 X11、EGL、MPI、PyTorch 或桌面。程序只在前台运行，不租用、续租或关闭机器。
 
-先按第 1 节上传并验证硬件，再按第 6 节验证两章。源码、说明和数据以本次生成的 geo-v100s.tar.gz 为准。服务器包中的 theory.md、protocol.md、baselines.md、tracker.md、matrix.xlsx 和 review.pdf 对应同一版。R1 原包随附，R2 需另取。
+先按第 1 节验证硬件，再按第 6 节验证两章。源码、说明和数据以本次生成的 geo-rtx4090.tar.gz 为准。服务器包中的 theory.md、protocol.md、baselines.md、tracker.md、matrix.xlsx 和 review.pdf 对应同一版。R1 原包随附，R2 需另取。
 
 ## 1　建议先跑通最小闭环
 
-选择一台同时可见 4 张 V100S 的 Linux 机器，推荐 Ubuntu 22.04、CUDA Toolkit 12.6.3 **devel**、g++ 11、Python 3.10。V100 属于计算能力 7.0 的 Volta，编译目标为 sm_70。CUDA 13 已取消面向 Volta 的离线编译，CUDA 12.9 是最后支持它的工具链系列。以实际 nvcc 的目标列表和试运行为准。参考 [NVIDIA 计算能力表](https://developer.nvidia.com/cuda/gpus/legacy)、[架构支持说明](https://developer.nvidia.com/blog/navigating-gpu-architecture-support-a-guide-for-nvidia-cuda-developers/)和 [12.6.3 发布说明](https://docs.nvidia.com/cuda/archive/12.6.3/cuda-toolkit-release-notes/index.html)。
+实验设备固定为本机同节点 4 张 RTX 4090。工具链为 Ubuntu 22.04、CUDA Toolkit 13.2 **devel**（nvcc V13.2.51）、g++ 11、Python 3.12；编译目标为 sm_89，脚本默认 `ARCH=sm_89`。本机实测四卡经 PCIe Host Bridge（PHB）互联、无 NVLink，传输路径为锁页主存中转（`host staged`）。以实际 nvcc 的目标列表和试运行为准。
 
-驱动由租赁平台维护。选择支持该卡且与镜像匹配的驱动。12.6.3 发布说明列出的 Linux 随附驱动是 560.35.05，这是选环境的参考值。nvidia-smi 显示的 CUDA Version 反映驱动支持能力，实际编译器用 nvcc --version 查看。先确认是同一节点四张卡，建议至少 8 GB 可用主存，实验目录预留 5 GB 以上，批量存图需要更多。平台若提供持久盘，把解压目录放在持久盘中。
+驱动为 595.80，nvidia-smi 显示的 CUDA Version 反映驱动支持能力，实际编译器用 nvcc --version 查看。先确认是同一节点四张卡，建议至少 8 GB 可用主存，实验目录预留 5 GB 以上，批量存图需要更多。平台若提供持久盘，把解压目录放在持久盘中。
 
 ### 从 Mac 上传
 
@@ -17,7 +17,7 @@
 ```bash
 export GPU_HOST='user@host'
 export GPU_PORT='12345'
-scp -P "$GPU_PORT" outputs/v100s-pilot/geo-v100s.tar.gz "$GPU_HOST:~/"
+scp -P "$GPU_PORT" outputs/rtx4090-pilot/geo-rtx4090.tar.gz "$GPU_HOST:~/"
 ssh -p "$GPU_PORT" "$GPU_HOST"
 ```
 
@@ -28,13 +28,13 @@ ssh -p "$GPU_PORT" "$GPU_HOST"
 ```bash
 mkdir -p "$HOME/geo-jobs"
 job=$(mktemp -d "$HOME/geo-jobs/pilot.XXXXXX")
-tar -xzf "$HOME/geo-v100s.tar.gz" -C "$job"
-cd "$job/geo-v100s"
+tar -xzf "$HOME/geo-rtx4090.tar.gz" -C "$job"
+cd "$job/geo-rtx4090"
 sha256sum -c SHA256SUMS
 nvidia-smi -L
 nvidia-smi topo -m
 nvcc --version
-nvcc --list-gpu-code | grep -Fx sm_70
+nvcc --list-gpu-code | grep -Fx sm_89
 python3 -V
 g++ --version
 python3 verify_v3.py &&
@@ -50,12 +50,12 @@ bash run.sh time R1 W5 60
 宿主机须已经有容器 GPU 支持，参见 [NVIDIA 的容器测试](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/sample-workload.html)。在已经分配好的云容器里优先用上一条路径。下列 Docker 示例假定一台仅分配给该任务的四卡节点，四张均可用。镜像构建需要访问镜像源和 Ubuntu 软件仓库。
 
 ```bash
-docker build -t geo-v100s:cu126 .
+docker build -t geo-rtx4090:cu132 .
 docker run --rm --gpus all -u "$(id -u):$(id -g)" -v "$PWD:/work" \
-  geo-v100s:cu126 bash -c 'bash run.sh probe && bash run.sh check R1 W5 8 && bash run.sh time R1 W5 60'
+  geo-rtx4090:cu132 bash -c 'bash run.sh probe && bash run.sh check R1 W5 8 && bash run.sh time R1 W5 60'
 ```
 
-若实例只给 runtime 镜像，优先使用平台的 CUDA 12.x devel 模板，或让现有 12.x 工具链进入 PATH。避免在租赁容器内重装宿主驱动。没有 nvcc 时仍可执行 `bash run.sh cpu R1 W5 3` 验证数据和文件路径。
+若实例只给 runtime 镜像，优先使用 CUDA 13.2 devel 模板，或让现有 13.2 工具链进入 PATH。避免在租赁容器内重装宿主驱动。没有 nvcc 时仍可执行 `bash run.sh cpu R1 W5 3` 验证数据和文件路径。
 
 ## 2　先读哪些结果
 
@@ -112,7 +112,7 @@ ZOOM=2 表示以图像中心放大两倍。改变缩放后，建图和渲染都�
 
 ## 5　归档与复现
 
-服务器在解压后的 geo-v100s 目录运行 `tar -czf "$HOME/geo-results.tgz" results`。在 Mac 项目根目录运行 `scp -P "$GPU_PORT" "$GPU_HOST:~/geo-results.tgz" ./`。保存原始日志后按租赁平台规则关机。多个试次使用独立输出目录，避免覆盖。需要从源码重新打包时，在项目根目录运行 `python3 deploy/v100s/package.py`。它只打包列出的文件，自动下载并校验 R1，也可加 `--r1-zip` 指定本地原包。
+服务器在解压后的 geo-rtx4090 目录运行 `tar -czf "$HOME/geo-results.tgz" results`。在 Mac 项目根目录运行 `scp -P "$GPU_PORT" "$GPU_HOST:~/geo-results.tgz" ./`。保存原始日志后按租赁平台规则关机。多个试次使用独立输出目录，避免覆盖。需要从源码重新打包时，在项目根目录运行 `python3 deploy/rtx4090/package.py`。它只打包列出的文件，自动下载并校验 R1，也可加 `--r1-zip` 指定本地原包。
 
 [源数据 R1](https://www.ring-team.org/data) 按提供者许可随包附原始 ZIP。引用 Collon P, Steckiewicz-Laurent W, Pellerin J, Laurent G, Caumon G, Reichart G, Vaute L. 3D geomodelling combining implicit surfaces and Voronoi-based remeshing: A case study in the Lorraine Coal Basin (France). Computers & Geosciences, 2015, 77, 29–43.
 
@@ -120,7 +120,7 @@ ZOOM=2 表示以图像中心放大两倍。改变缩放后，建图和渲染都�
 
 ## 6　先验证第三章和第四章
 
-下面在解压后的 geo-v100s 目录运行。验机命令和传输方式见第 1、2 节。按顺序执行，前项失败就先保留结果与设备日志。
+下面在解压后的 geo-rtx4090 目录运行。验机命令和传输方式见第 1、2 节。按顺序执行，前项失败就先保留结果与设备日志。
 
 ```bash
 bash research.sh switch R1 W7 60 time &&
@@ -133,7 +133,7 @@ bash research.sh cache R1 W6 60 time
 - **独立求解**　把 switch 打印的 OUTPUT 目录传给 `python3 separate.py 结果目录 --seconds 60`。批量入口要使用 OUTPUT 下具体的 R1 或 R2 子目录。separation.json 中 optimal_rho 表示在该有限标定表、所有确定性无记忆策略内证得最小长期差值。upper_bound_only 表示只有可行上界。这个过程不参与 V04 计时。
 - **第四章**　cache 先额外预热一帧再重置历史，H1 发非空块，C0 检查只删，C1 增加恢复判据。有效窗口中 C1 的 false_accept 与 false_reject 应为 0，C0 可有误拒。先比较每帧 payload_B 加 control_B，再看累计建表、整段时间和 P95。root_metadata_B 单列。time 中 NA 表示没有额外验真。C1 重扫主卡几何，掩码判断在主机完成，远卡仍完整绘制。当前实现验证能否省回传。
 - **选项**　`TRANSPORT=host` 强制主机中转。`TILE=16` 或 `TILE=64` 用于 cache。`ZOOM=2` 为两倍放大。对 W5 原分辨率可用 `PART=partitions/R1.part bash research.sh cache R1 W5 60 check`。无 GPU 时可用 `BACKEND=cpu WIDTH=320 HEIGHT=180 bash research.sh cache R1 W6 12 check`。CPU 结果只作流程检查。
-- **错误定位**　若有错误像素，先保存第一个失败帧号、对应显隐组、法向和模式。用相同参数强制主机中转分离传输问题，再用 H1 和单卡确认。清单不自动以另一方法填补失败行。若 NVCC 报 sm_70 无效，检查实际 PATH 和 CUDA 开发镜像。不要改成 sm_80 后在 V100S 上运行。
+- **错误定位**　若有错误像素，先保存第一个失败帧号、对应显隐组、法向和模式。用相同参数强制主机中转分离传输问题，再用 H1 和单卡确认。清单不自动以另一方法填补失败行。若 NVCC 报 sm_89 无效，检查实际 PATH 和 CUDA 13.2 开发镜像。
 
 ## 7　清单执行与结果映射
 
@@ -163,7 +163,7 @@ done
 
 ## 8　尚需验证的边界
 
-V01–V09 共 490 条，含校验、标定和计时。T31–T43 是论文研究任务，其中已有离散核验和独立求解，仍需实现大规模增量、P4F 像素划分、多层与压缩对照、多粒度真实回包和联合调度。X01 单列。cpu_checks.csv 和 v3_cpu_checks.csv 是主机端验算。当前完成了 CUDA 12.6 头文件与 Clang 的 sm_70 语法检查，Clang 对该版本提示部分支持。本地 RTX 4090 四卡另以 CUDA 13.2、`export ARCH=sm_89` 和主机中转完成全部 490 条，详见项目进度表。V100S 设备性能、显存峰值与论文主实验仍待验证。
+V01–V09 共 490 条，含校验、标定和计时。本地四张 RTX 4090 已在 CUDA 13.2、`ARCH=sm_89` 和主机中转配置下完成全部 490 条，详见项目进度表。T31–T43 是论文研究任务，其中已有离散核验和独立求解，仍需实现大规模增量、P4F 像素划分、多层与压缩对照、多粒度真实回包和联合调度。X01 单列。cpu_checks.csv 和 v3_cpu_checks.csv 是主机端验算。峰值显存与论文主实验的剩余项仍待验证。
 
 ## 9　优先挑战论文主张的两组补充对照
 
@@ -181,4 +181,4 @@ METHODS="Cfast C1" bash research.sh cache R1 W6 60 time
 
 ## 10　读配对结果
 
-完整的 GPU 批次会自动汇总。每个 OUTPUT 目录的 replays.csv 按计时遍记录首帧、P50、P95、最大值、总时和两种帧预算的超限率。合成实验还列逻辑字节、主卡元数据和建表，序列实验另列模型差与界。paired.csv 使用同模型、同轮次、同规格的配对差，统一按“本方法减参照”计算，负值表示耗时降低。V01、V02 参照 single，V04 参照 greedy，V05–V09 参照 H1。delta_p95_ms 是五个配对差的中位数，Q1 与 Q3 采用包含端点的分位数。完整计时中保留锚帧与重建。需要重新生成时运行 `python3 summarize.py results/本次完整GPU目录`。脚本会拒绝 CPU 预览和缺失校验的数据。跨批次、跨机型及补充对照单独分析。
+完整的 GPU 批次会自动汇总。每个 OUTPUT 目录的 replays.csv 按计时遍记录首帧、P50、P95、最大值、总时和两种帧预算的超限率。合成实验还列逻辑字节、主卡元数据和建表，序列实验另列模型差与界。paired.csv 使用同模型、同轮次、同规格的配对差，统一按“本方法减参照”计算，负值表示耗时降低。V01、V02 参照 single，V04 参照 greedy，V05–V09 参照 H1。delta_p95_ms 是五个配对差的中位数，Q1 与 Q3 采用包含端点的分位数。完整计时中保留锚帧与重建。需要重新生成时运行 `python3 summarize.py results/本次完整GPU目录`。脚本会拒绝 CPU 预览和缺失校验的数据。跨批次及补充对照单独分析。

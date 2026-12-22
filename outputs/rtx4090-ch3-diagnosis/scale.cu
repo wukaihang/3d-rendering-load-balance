@@ -1,7 +1,7 @@
 // Diagnostic stress test. Midpoint subdivision preserves the underlying piecewise planar surface.
 // Identifiers and FP sampling can change across levels. Compare against the same-level reference only.
 #define main unused_cache_program
-#include "../../deploy/v100s/cache.cu"
+#include "../../deploy/rtx4090/cache.cu"
 #undef main
 static V mid(V a,V b){ return {(a.x+b.x)*0.5f,(a.y+b.y)*0.5f,(a.z+b.z)*0.5f}; }
 static void refine(Scene& scene){
@@ -26,7 +26,7 @@ static void refine(Scene& scene){
     }
 }
 int main(int argc,char** argv){
-    require(argc==3,"scale <geo-v100s> <0|1|2>");
+    require(argc==3,"scale <geo-rtx4090> <0|1|2>");
     string base=argv[1];
     int level=stoi(argv[2]);require(level>=0&&level<=2,"level");
     Scene s(base+"/data","R2");

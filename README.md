@@ -22,19 +22,19 @@
 | 选择哪些论文方法和近年基线 | [近期对照与实现范围](refine-logs/RECENT_BASELINES.md) · [文献导读](四卡地质渲染文献导读.md) |
 | 每组实验如何执行、统计和否证 | [实验方案](refine-logs/EXPERIMENT_PLAN.md) · [进度与本地验算](refine-logs/EXPERIMENT_TRACKER.md) |
 | 选择对照、消融、数据、指标与机时 | [实验矩阵](outputs/geo-matrix-20261222/四卡地质渲染实验矩阵.xlsx) · [清单](outputs/geo-matrix-20261222/GPU回放清单.csv) · [交互状态](outputs/geo-matrix-20261222/交互状态序列.csv) · [分组](outputs/geo-matrix-20261222/真实模型分组清单.csv) |
-| 上传哪个包，如何回收结果 | [服务器包](outputs/v100s-pilot/geo-v100s.tar.gz) · [部署和排错](deploy/v100s/README.md) |
-| 四卡预实验与部署 | [部署与验证记录](outputs/v100s-pilot/四卡服务器部署与验证记录.md) · [启动评估](outputs/v100s-pilot/本地四卡全量实验启动评估.md) · [预实验归档](outputs/v100s-pilot/geo-results-rtx4090-20261222.tgz) |
+| 上传哪个包，如何回收结果 | [服务器包](outputs/rtx4090-pilot/geo-rtx4090.tar.gz) · [部署和排错](deploy/rtx4090/README.md) |
+| 四卡预实验与部署 | [部署与验证记录](outputs/rtx4090-pilot/四卡服务器部署与验证记录.md) · [启动评估](outputs/rtx4090-pilot/本地四卡全量实验启动评估.md) · [预实验归档](outputs/rtx4090-pilot/geo-results-rtx4090-20261222.tgz) |
 | 综述与引文 | [Word](文献综述/地质三角网交互渲染文献综述.docx) · [PDF](文献综述/地质三角网交互渲染文献综述.pdf) · [引文记录](文献综述/引文核对与选文记录.csv) · [说明](文献综述/综述方法与引文说明.md) |
 | 导入文献管理器 | [总库 BibTeX](地质渲染文献库.bib) · [RIS](地质渲染文献库.ris) · [实际引用 51 篇](文献综述/综述引用文献.bib) · [检索记录](地质渲染检索记录.md) |
 
-## 在新节点复现
+## 在本机复现
 
-本轮使用 RTX 4090、CUDA 13.2 和 `sm_89`。解压[本轮服务器包](outputs/v100s-pilot/geo-v100s.tar.gz)到空目录，进入 `geo-v100s` 后可做以下短测。R1 原包随附，R2 按[部署说明](deploy/v100s/README.md)第 4 节准备。V100S 另用 CUDA 12.x 和 `sm_70`。
+实验设备固定为本机四卡 RTX 4090（CUDA 13.2、`sm_89`、主机中转）。解压[本轮服务器包](outputs/rtx4090-pilot/geo-rtx4090.tar.gz)到空目录，进入 `geo-rtx4090` 后可做以下短测。R1 原包随附，R2 按[部署说明](deploy/rtx4090/README.md)第 4 节准备。
 
 ```bash
 set -e
 unset PYTHONPATH
-export ARCH=sm_89  # RTX 4090
+export ARCH=sm_89  # 固定 RTX 4090
 sha256sum -c SHA256SUMS
 python3 verify_v3.py
 python3 prepare.py R1
@@ -46,8 +46,8 @@ METHODS="H1 C0 Cfast C1" bash research.sh cache R1 W6 60 check
 python3 batch.py --batch V06 --dataset R1
 ```
 
-最后一行只预览，追加 --execute 执行。首轮 V01–V09 为 490 次逻辑回放，V03 与 V04 联动。正式批次按第 7 节执行，读取 replays.csv 和 paired.csv。优先看单卡对固定布局、cycle 对 greedy、C1 对 H1 和 Cfast。T32 的反馈条带、反例分离及 T41 的轻量对照独立于清单。T31–T43 仍有大状态、强对照、多粒度真实回包与联测待实现。当前无 V100S 性能数据。
+最后一行只预览，追加 --execute 执行。首轮 V01–V09 为 490 次逻辑回放，V03 与 V04 联动。正式批次按第 7 节执行，读取 replays.csv 和 paired.csv。优先看单卡对固定布局、cycle 对 greedy、C1 对 H1 和 Cfast。T32 的反馈条带、反例分离及 T41 的轻量对照独立于清单。T31–T43 仍有大状态、强对照、多粒度真实回包与联测待实现。
 
 ## 版本与范围
 
-[项目清单](MANIFEST.md)登记当前成果。V3 原始协议与回放清单保留设计时口径，进度以当前跟踪表为准。旧稿和阶段快照可从 Git 历史追溯。仓库根目录运行 `python3 deploy/v100s/verify_v3.py` 可验算离散模型。历史部署包保持原校验值，重新打包会纳入更新后的文档。
+[项目清单](MANIFEST.md)登记当前成果。V3 原始协议与回放清单保留设计时口径，进度以当前跟踪表为准。旧稿和阶段快照可从 Git 历史追溯。仓库根目录运行 `python3 deploy/rtx4090/verify_v3.py` 可验算离散模型。部署包由 `deploy/rtx4090/package.py` 生成，包含当前更新后的文档。
