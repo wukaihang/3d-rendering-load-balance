@@ -2,7 +2,7 @@
 
 本方案固定用于单节点四张 NVIDIA GeForce RTX 4090（计算能力 8.9，`sm_89`）。包内用同一套 CUDA C++ 绘制代码比较一、二、四卡。输入为真实地层面和断层面，输出为分组着色的不透明图像，支持固定正交投影、按组显隐和半空间剖切。采用单进程多设备、离屏计算与主卡合成。启动路径不依赖 X11、EGL、MPI、PyTorch 或桌面。程序只在前台运行，不租用、续租或关闭机器。
 
-先按第 1 节验证硬件，再按第 6 节验证两章。源码、说明和数据以本次生成的 geo-rtx4090.tar.gz 为准。服务器包中的 theory.md、protocol.md、baselines.md、tracker.md、matrix.xlsx 和 review.pdf 对应同一版。R1 原包随附，R2 需另取。
+先按第 1 节验证硬件，再按第 6 节验证两章。源码、说明和数据以当前源码生成、需要时用第 5 节命令重新打包的 geo-rtx4090.tar.gz 为准，仓库不保存该压缩包。服务器包中的 theory.md、protocol.md、baselines.md、tracker.md、matrix.xlsx 和 review.pdf 对应同一版。R1 原包随附，R2 需另取。
 
 ## 1　建议先跑通最小闭环
 

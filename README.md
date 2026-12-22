@@ -22,14 +22,14 @@
 | 选择哪些论文方法和近年基线 | [近期对照与实现范围](refine-logs/RECENT_BASELINES.md) · [文献导读](四卡地质渲染文献导读.md) |
 | 每组实验如何执行、统计和否证 | [实验方案](refine-logs/EXPERIMENT_PLAN.md) · [进度与本地验算](refine-logs/EXPERIMENT_TRACKER.md) |
 | 选择对照、消融、数据、指标与机时 | [实验矩阵](outputs/geo-matrix-20261222/四卡地质渲染实验矩阵.xlsx) · [清单](outputs/geo-matrix-20261222/GPU回放清单.csv) · [交互状态](outputs/geo-matrix-20261222/交互状态序列.csv) · [分组](outputs/geo-matrix-20261222/真实模型分组清单.csv) |
-| 上传哪个包，如何回收结果 | [服务器包](outputs/rtx4090-pilot/geo-rtx4090.tar.gz) · [部署和排错](deploy/rtx4090/README.md) |
+| 部署与打包 | [部署和排错](deploy/rtx4090/README.md) · [打包脚本](deploy/rtx4090/package.py) |
 | 四卡预实验与部署 | [部署与验证记录](outputs/rtx4090-pilot/四卡服务器部署与验证记录.md) · [启动评估](outputs/rtx4090-pilot/本地四卡全量实验启动评估.md) · [预实验归档](outputs/rtx4090-pilot/geo-results-rtx4090-20261222.tgz) |
 | 综述与引文 | [Word](文献综述/地质三角网交互渲染文献综述.docx) · [PDF](文献综述/地质三角网交互渲染文献综述.pdf) · [引文记录](文献综述/引文核对与选文记录.csv) · [说明](文献综述/综述方法与引文说明.md) |
 | 导入文献管理器 | [总库 BibTeX](地质渲染文献库.bib) · [RIS](地质渲染文献库.ris) · [实际引用 51 篇](文献综述/综述引用文献.bib) · [检索记录](地质渲染检索记录.md) |
 
 ## 在本机复现
 
-实验设备固定为本机四卡 RTX 4090（CUDA 13.2、`sm_89`、主机中转）。解压[本轮服务器包](outputs/rtx4090-pilot/geo-rtx4090.tar.gz)到空目录，进入 `geo-rtx4090` 后可做以下短测。R1 原包随附，R2 按[部署说明](deploy/rtx4090/README.md)第 4 节准备。
+实验设备固定为本机四卡 RTX 4090（CUDA 13.2、`sm_89`、主机中转）。可直接在 `deploy/rtx4090` 运行，或先执行 `python3 deploy/rtx4090/package.py` 生成 `outputs/rtx4090-pilot/geo-rtx4090.tar.gz` 后解压到空目录，进入 `geo-rtx4090` 做以下短测。R1、R2 均可用 `prepare.py` 下载准备，离线方式见[部署说明](deploy/rtx4090/README.md)第 4 节。
 
 ```bash
 set -e
