@@ -1,29 +1,33 @@
-# Research Output Manifest
+# 项目成果清单
 
-> 当前版本为 V3。首轮由 V01–V09 构成，490 次逻辑回放。T 系列单列。下方 16:13 为历史登记，当前状态见后续记录与 README.md。
+2026-12-22　[项目入口](README.md) · [实验进度](refine-logs/EXPERIMENT_TRACKER.md)
+
+本清单保留当前研究资料与复现实验所需的原始记录。早期提案、过程文件、旧清单快照和旧研究打包件可在 Git 提交 `256bec7` 中查阅。部署包及结果归档保留实验当时的内容与校验值。
+
+## 实验成果
+
+| 范围 | 报告与数据 | 运行与核验 |
+|---|---|---|
+| 预实验及启动评估 | [部署与短测](outputs/v100s-pilot/四卡服务器部署与验证记录.md) · [启动评估](outputs/v100s-pilot/本地四卡全量实验启动评估.md) · [补测原始记录](outputs/v100s-pilot/geo-preflight-rtx4090-20261222.tgz) | [部署包](outputs/v100s-pilot/geo-v100s.tar.gz) · [短测归档](outputs/v100s-pilot/geo-results-rtx4090-20261222.tgz) |
+| V01–V09 正式验证 | [490 条全量报告](outputs/rtx4090-full-20261222/四卡全量实验报告.md) · [七张统计表](outputs/rtx4090-full-20261222/tables/) | [批次执行](outputs/rtx4090-full-20261222/full.sh) · [逐帧复核](outputs/rtx4090-full-20261222/audit.py) |
+| 第三章分段、密度与切换诊断 | [报告及五张统计表](outputs/rtx4090-ch3-diagnosis/第三章多卡收益条件与路线建议.md) · [原始归档](outputs/rtx4090-ch3-diagnosis/measurements.tgz) · [校验文件](outputs/rtx4090-ch3-diagnosis/measurements.tgz.sha256) | [分段](outputs/rtx4090-ch3-diagnosis/run.sh) · [密度](outputs/rtx4090-ch3-diagnosis/scale.sh) · [切换](outputs/rtx4090-ch3-diagnosis/switch_test.sh) · [重算](outputs/rtx4090-ch3-diagnosis/analyze.py) |
+| 第三章 3.61 亿面短测 | [路线评估](outputs/rtx4090-ch3-capacity/大场景与多会话路线评估.md) · [单卡和四卡](outputs/rtx4090-ch3-capacity/summary.csv) · [单卡优化](outputs/rtx4090-ch3-capacity/direct_summary.csv) | [运行](outputs/rtx4090-ch3-capacity/run.sh) · [重算](outputs/rtx4090-ch3-capacity/summarize.py) · [逐帧 CSV、日志和 CUDA 源码](outputs/rtx4090-ch3-capacity/) |
+
+两组第三章补测独立于正式验证。容量探针通过运行脚本读取密度诊断中的 `scale.cu`，复跑时需保留两个目录的相对位置。各报告末尾列出离线复核步骤。
+
+## V3 资料、部署及正式实验文件登记
 
 | Timestamp | Skill | File | Stage | Description |
 |-----------|-------|------|-------|-------------|
-| 2026-12-22 16:13 | /experiment-plan | outputs/geo-matrix-20261222/四卡地质渲染实验矩阵.xlsx | implementation | 七张工作表，覆盖实验矩阵、基线、消融、数据集、轨迹、指标与预算 |
-| 2026-12-22 16:13 | /experiment-plan | outputs/geo-matrix-20261222/真实模型分组清单.csv | implementation | 真实模型 1,012 个原始曲面对象及实验分组 |
-| 2026-12-22 16:13 | /experiment-plan | outputs/geo-matrix-20261222/交互状态序列.csv | implementation | 19 条脚本实例，共 7,856 个交互状态 |
-| 2026-12-22 16:13 | /experiment-plan | outputs/geo-matrix-20261222/GPU回放清单.csv | implementation | 四卡节点回放安排，含校验与条件对照 |
-| 2026-12-22 16:13 | /experiment-plan | refine-logs/EXPERIMENT_PLAN_20261222_161244.md | implementation | 第三、四章实验方案及统计口径 |
-| 2026-12-22 16:13 | /experiment-plan | refine-logs/EXPERIMENT_PLAN.md | implementation | 实验方案当前版本 |
-| 2026-12-22 16:13 | /experiment-plan | refine-logs/EXPERIMENT_TRACKER_20261222_161244.md | implementation | 实验顺序、前置条件与进度登记 |
-| 2026-12-22 16:13 | /experiment-plan | refine-logs/EXPERIMENT_TRACKER.md | implementation | 进度表当前版本 |
 | 2026-12-22 20:06 | /experiment-plan | outputs/geo-matrix-20261222/GPU回放清单.csv | implementation | V3 490 次逻辑回放，400 计时、80 校验、10 标定 |
 | 2026-12-22 20:06 | /experiment-plan | outputs/geo-matrix-20261222/交互状态序列.csv | implementation | 25 组模型与脚本组合，10,272 个状态 |
 | 2026-12-22 20:06 | /experiment-plan | outputs/geo-matrix-20261222/四卡地质渲染实验矩阵.xlsx | implementation | 7 张工作表，15 组研究实验和 12 项消融 |
 | 2026-12-22 20:06 | /experiment-plan | outputs/geo-matrix-20261222/真实模型分组清单.csv | implementation | 1,012 个原始对象，核对既有映射 |
 | 2026-12-22 20:06 | /experiment-plan | refine-logs/EXPERIMENT_PLAN.md | implementation | V3 实验方案与统计口径 |
-| 2026-12-22 20:06 | /experiment-plan | refine-logs/EXPERIMENT_PLAN_20261222_191100.md | implementation | V3 实验方案与统计口径 |
 | 2026-12-22 20:06 | /experiment-plan | refine-logs/EXPERIMENT_TRACKER.md | implementation | V3 执行登记与验算 |
-| 2026-12-22 20:06 | /experiment-plan | refine-logs/EXPERIMENT_TRACKER_20261222_191100.md | implementation | V3 执行登记与验算 |
 | 2026-12-22 20:06 | /experiment-plan | refine-logs/RECENT_BASELINES.md | implementation | 近期对照来源与机制适配 |
 | 2026-12-22 20:06 | /experiment-plan | README.md | implementation | V3 研究资料与引用核对 |
 | 2026-12-22 20:06 | /experiment-plan | 四卡地质渲染创新点建议.md | implementation | V3 研究资料与引用核对 |
-| 2026-12-22 20:06 | /experiment-plan | 四卡地质渲染创新点建议_V2归档.md | implementation | 保留早期推导 |
 | 2026-12-22 20:06 | /experiment-plan | 四卡地质渲染文献导读.md | implementation | V3 研究资料与引用核对 |
 | 2026-12-22 20:06 | /experiment-plan | 地质渲染审稿复核.md | implementation | V3 研究资料与引用核对 |
 | 2026-12-22 20:06 | /experiment-plan | 地质渲染文献库.bib | implementation | V3 研究资料与引用核对 |
@@ -65,4 +69,12 @@
 | 2026-12-22 20:06 | /experiment-plan | outputs/v100s-pilot/geo-v100s.tar.gz | implementation | 可移植服务器包，含 R1 和 35 项文件校验 |
 | 2026-12-22 20:06 | /experiment-plan | outputs/v100s-pilot/geo-v100s.tar.gz.sha256 | implementation | 服务器压缩包 SHA-256 |
 | 2026-12-22 20:06 | /literature-review | outputs/地质三角网交互渲染综述及引文材料.zip | implementation | 综述和 7 项原始资料 |
-| 2026-12-22 20:06 | /experiment-plan | outputs/四卡地质渲染研究资料V3.zip | implementation | 研究资料、代码、实验矩阵、文献与服务器包 |
+| 2026-12-22 21:12 | /experiment-plan | outputs/v100s-pilot/四卡服务器部署与验证记录.md | implementation | 四卡 RTX 4090 部署与短测验证记录 |
+| 2026-12-22 21:12 | /experiment-plan | outputs/v100s-pilot/geo-results-rtx4090-20261222.tgz | implementation | 本次服务器验证结果归档 |
+| 2026-12-22 21:12 | /experiment-plan | outputs/v100s-pilot/geo-results-rtx4090-20261222.tgz.sha256 | implementation | 结果归档 SHA-256 |
+| 2026-12-22 22:26 | GPU | outputs/rtx4090-full-20261222/四卡全量实验报告.md | results | RTX 4090 主机中转，V01–V09 全部 490 条回放与结论 |
+| 2026-12-22 22:26 | GPU | outputs/rtx4090-full-20261222/tables/ | results | coverage、checks、replays、paired、switch、strata 和 cache_pairs 七张 CSV |
+| 2026-12-22 22:26 | GPU | outputs/rtx4090-full-20261222/geo-full-rtx4090-20261222.tgz | results | 原始日志、结果、源代码、轨迹及分区，模型另备 |
+| 2026-12-22 22:26 | GPU | outputs/rtx4090-full-20261222/geo-full-rtx4090-20261222.tgz.sha256 | results | 全量结果归档 SHA-256 |
+| 2026-12-22 22:26 | GPU | outputs/rtx4090-full-20261222/full.sh | implementation | 本地四卡分批执行脚本 |
+| 2026-12-22 22:26 | GPU | outputs/rtx4090-full-20261222/audit.py | verification | 逐帧复核及七张统计表重算 |

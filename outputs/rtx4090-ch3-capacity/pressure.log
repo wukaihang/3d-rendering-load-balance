@@ -1,0 +1,41 @@
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Mon_Mar_02_09:52:23_PM_PST_2026
+Cuda compilation tools, release 13.2, V13.2.51
+Build cuda_13.2.r13.2/compiler.37434383_0
+index, name, memory.total [MiB], memory.free [MiB], driver_version
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 24082 MiB, 595.80
+1, NVIDIA GeForce RTX 4090, 24564 MiB, 24082 MiB, 595.80
+2, NVIDIA GeForce RTX 4090, 24564 MiB, 24082 MiB, 595.80
+3, NVIDIA GeForce RTX 4090, 24564 MiB, 24082 MiB, 595.80
+dataset=R2 groups=937 triangles=5644546 clusters=6160
+R2 local_vertices=3346312 peak=877 clusters=6160 raw_bytes=225781840 indexed_bytes=74121580
+refined triangles=361250944 clusters=353175 tri_B=40
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+zoom=1 checks=8 match
+zoom=1 rep=1 multi=0 OK
+zoom=1 rep=1 multi=1 OK
+zoom=1 rep=2 multi=1 OK
+zoom=1 rep=2 multi=0 OK
+zoom=1 rep=3 multi=0 OK
+zoom=1 rep=3 multi=1 OK
+zoom=1 rep=4 multi=1 OK
+zoom=1 rep=4 multi=0 OK
+zoom=1 rep=5 multi=0 OK
+zoom=1 rep=5 multi=1 OK
+zoom=2 checks=8 match
+zoom=2 rep=1 multi=1 OK
+zoom=2 rep=1 multi=0 OK
+zoom=2 rep=2 multi=0 OK
+zoom=2 rep=2 multi=1 OK
+zoom=2 rep=3 multi=1 OK
+zoom=2 rep=3 multi=0 OK
+zoom=2 rep=4 multi=0 OK
+zoom=2 rep=4 multi=1 OK
+zoom=2 rep=5 multi=1 OK
+zoom=2 rep=5 multi=0 OK

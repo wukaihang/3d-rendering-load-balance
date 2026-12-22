@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import os
 import hashlib
+import re
 import tarfile
 import tempfile
 from prepare import prepare, digest, SOURCES
@@ -45,6 +46,12 @@ def main():
                 target = os.path.relpath(original,src.parent)
                 doc = doc.replace(']('+target+')',']('+dest+')')
             doc = doc.replace('](文献综述/地质三角网交互渲染文献综述.md)','](review.pdf)')
+            # Experiment results stay in the repository, outside the portable kit.
+            if alias == 'tracker.md':
+                doc = re.sub(r'\[([^\]]+)\]\(\.\./(outputs/rtx4090-[^)]+)\)',
+                             r'\1（仓库 `\2`）', doc)
+                doc = doc.replace('在仓库根目录运行 `python3 deploy/v100s/verify_v3.py`',
+                                  '在解压目录运行 `python3 verify_v3.py`')
             (work/alias).write_text(doc,encoding='utf-8')
         for k in paths:
             if k.endswith('.md'): paths[k]=work/k

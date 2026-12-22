@@ -4,26 +4,40 @@
 
 研究场景为地层面和断层面的显隐、恢复与往返剖切。选择不透明表面作为主线，保持颜色、深度和图元编号逐像素一致。第三章研究布局切换对整段交互的影响，第四章推导旧图块可无损复用的条件，联合实验考察布局与回传开销的相互作用。
 
+## 本轮结论
+
+- **正式验证已完成。** 四张 RTX 4090 通过主机中转执行 V01–V09，共 490 条回放。45,600 个对照帧的颜色、深度和图元 ID 全部一致。原始 R1、R2 在全景和放大时均由单卡胜出，未观察到布局切换收益。
+- **第四章的收益取决于交互方式。** 固定视角往返剖切时，四卡精确复用 C1 相对只传非空块的 H1，在 R1、R2 上分别降低成图 P95 11.45% 和 12.12%。频繁转向时，两模型的回传量下降，P95 和总耗时反而上升。
+- **第三章已验证大负载下的加速潜力。** 独立短测中，人工细分到 3.61 亿面的 R2 全景下，原单卡与四卡 H1 的 P95 分别为 16.75 和 4.88 ms。另一组单卡对照省去冗余索引读取后为 15.24 ms。两组均未测试超显存场景，计时截至主卡成图。
+- **下一步建议**先清点真实地质数据的紧凑存储量与逐帧访问量，实现分片驻留，并对照单卡分块加载与预取。优先检验 32–64 GB 单场景的延迟和迁移开销，百 GB、多视图和多会话另列。详见[进度与待验证条件](refine-logs/EXPERIMENT_TRACKER.md)。
+
 ## 当前资料
 
 | 需要解决的问题 | 当前入口 |
 |---|---|
+| RTX 4090 四卡全量实验，490/490 已验收 | [全量报告](outputs/rtx4090-full-20261222/四卡全量实验报告.md) · [逐轮计时](outputs/rtx4090-full-20261222/tables/replays.csv) · [配对结果](outputs/rtx4090-full-20261222/tables/paired.csv) · [原始归档](outputs/rtx4090-full-20261222/geo-full-rtx4090-20261222.tgz) |
+| 第三章多卡收益条件，独立探索性诊断 | [文献对照与路线建议](outputs/rtx4090-ch3-diagnosis/第三章多卡收益条件与路线建议.md) · [分段计时](outputs/rtx4090-ch3-diagnosis/stages.csv) · [密度扫描](outputs/rtx4090-ch3-diagnosis/scale.csv) · [切换测试](outputs/rtx4090-ch3-diagnosis/switch.csv) |
+| 第三章如何扩大规模，单场景和多会话如何取舍 | [近年方法与路线评估](outputs/rtx4090-ch3-capacity/大场景与多会话路线评估.md) · [3.61 亿面短测](outputs/rtx4090-ch3-capacity/summary.csv) · [单卡优化对照](outputs/rtx4090-ch3-capacity/direct_summary.csv) |
 | 哪两项结论最值得答辩，另外两项如何支撑 | [方法、证明与反例](四卡地质渲染创新点建议.md) · [审稿复核](地质渲染审稿复核.md) |
 | 选择哪些论文方法和近年基线 | [近期对照与实现范围](refine-logs/RECENT_BASELINES.md) · [文献导读](四卡地质渲染文献导读.md) |
 | 每组实验如何执行、统计和否证 | [实验方案](refine-logs/EXPERIMENT_PLAN.md) · [进度与本地验算](refine-logs/EXPERIMENT_TRACKER.md) |
 | 选择对照、消融、数据、指标与机时 | [实验矩阵](outputs/geo-matrix-20261222/四卡地质渲染实验矩阵.xlsx) · [清单](outputs/geo-matrix-20261222/GPU回放清单.csv) · [交互状态](outputs/geo-matrix-20261222/交互状态序列.csv) · [分组](outputs/geo-matrix-20261222/真实模型分组清单.csv) |
 | 上传哪个包，如何回收结果 | [服务器包](outputs/v100s-pilot/geo-v100s.tar.gz) · [部署和排错](deploy/v100s/README.md) |
+| 四卡预实验与部署 | [部署与验证记录](outputs/v100s-pilot/四卡服务器部署与验证记录.md) · [启动评估](outputs/v100s-pilot/本地四卡全量实验启动评估.md) · [预实验归档](outputs/v100s-pilot/geo-results-rtx4090-20261222.tgz) |
 | 综述与引文 | [Word](文献综述/地质三角网交互渲染文献综述.docx) · [PDF](文献综述/地质三角网交互渲染文献综述.pdf) · [引文记录](文献综述/引文核对与选文记录.csv) · [说明](文献综述/综述方法与引文说明.md) |
 | 导入文献管理器 | [总库 BibTeX](地质渲染文献库.bib) · [RIS](地质渲染文献库.ris) · [实际引用 51 篇](文献综述/综述引用文献.bib) · [检索记录](地质渲染检索记录.md) |
 
-## 先验证哪些内容
+## 在新节点复现
 
-首次按部署说明用 CUDA 12.x devel 工具链编译 sm_70，确认同一节点四张卡。服务器解压到独立目录并进入 geo-v100s 后执行以下短测。R1 原包随附，R2 按第 4 节准备。
+本轮使用 RTX 4090、CUDA 13.2 和 `sm_89`。解压[本轮服务器包](outputs/v100s-pilot/geo-v100s.tar.gz)到空目录，进入 `geo-v100s` 后可做以下短测。R1 原包随附，R2 按[部署说明](deploy/v100s/README.md)第 4 节准备。V100S 另用 CUDA 12.x 和 `sm_70`。
 
 ```bash
 set -e
+unset PYTHONPATH
+export ARCH=sm_89  # RTX 4090
 sha256sum -c SHA256SUMS
 python3 verify_v3.py
+python3 prepare.py R1
 bash run.sh probe
 bash run.sh check R1 W5 8
 bash research.sh switch R1 W7 60 time
@@ -36,4 +50,4 @@ python3 batch.py --batch V06 --dataset R1
 
 ## 版本与范围
 
-当前版本以 V3 的固定文件名和 191100 快照为准。旧版“初版”、V2 方案及 161244 快照保留用于追溯，原 check_ideas.py 和 check_revision.py 对应早期假设。V3 核验入口为 `python3 deploy/v100s/verify_v3.py`。工作簿含 15 组实验、18 组方法定义、12 个消融和 12 项指标。模型理论界、CPU 逻辑字节与真实设备时间分别记录。研究资料已同步到本工作区，服务器包由 deploy/v100s/package.py 按文件清单构建。
+[项目清单](MANIFEST.md)登记当前成果。V3 原始协议与回放清单保留设计时口径，进度以当前跟踪表为准。旧稿和阶段快照可从 Git 历史追溯。仓库根目录运行 `python3 deploy/v100s/verify_v3.py` 可验算离散模型。历史部署包保持原校验值，重新打包会纳入更新后的文档。
