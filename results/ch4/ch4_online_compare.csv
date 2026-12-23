@@ -1,0 +1,11 @@
+workpoint,scheme,worst_p95_ms,pass_tenants,fairness
+xor,equal,391.876,0,1.112
+xor,heat,112.322,0,1.234
+xor,affinity,112.322,0,1.234
+xor,replay,53.596,0,1.182
+xor,online,403.34,0,1.106
+natural,equal,281.722,0,1.163
+natural,heat,140.327,0,1.292
+natural,affinity,140.327,0,1.292
+natural,replay,94.767,0,1.527
+natural,online,292.644,0,1.149

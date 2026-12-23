@@ -21,8 +21,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.chapter3 import predict, update_layer  # noqa: E402
-from src.chapter4 import capacity, workpoint  # noqa: E402
+from src.chapter3 import compare, determine, predict, update_layer  # noqa: E402
+from src.chapter4 import baselines, capacity, workpoint  # noqa: E402
 from src.common import io  # noqa: E402
 
 TILE = 32
@@ -87,12 +87,32 @@ def verify_ch4(repo: Path):
     check("4-3 pairwise balanced", xor["pairwise_rate"][0] > 0.15,
           f"pairwise={xor['pairwise_rate']}")
 
+    tr = workpoint.trace(12, 224, xor=True)
+    comp = {r["scheme"]: r for r in baselines.compare(tr, cal, xor=True)}
+    check("4-3 replay beats equal", comp["replay"]["worst_p95_ms"] < comp["equal"]["worst_p95_ms"],
+          f"replay={comp['replay']['worst_p95_ms']} equal={comp['equal']['worst_p95_ms']}")
+
+
+def verify_ch3_compare(out: Path):
+    for tr in ("W1", "W2"):
+        rows = compare.compare(out, "R1", tr, base_modes=("420",), w=1920)
+        m = {r["scheme"]: r for r in rows}
+        check(f"3-2 compare {tr} update rate 1.0", m["420+update"]["keeping_rate"] == 1.0)
+        check(f"3-2 compare {tr} update < all_changed bytes",
+              m["420+update"]["total_bytes"] <= m["420+all_changed"]["total_bytes"],
+              f"update={m['420+update']['total_bytes']} all={m['420+all_changed']['total_bytes']}")
+        schemes, tiles = determine.determine(out, "R1", tr, 1920)
+        det = {r["scheme"]: r for r in determine.aggregate(schemes, tiles)}
+        check(f"3-1 compare {tr} 3-1 zero false reuse", det["3-1"]["false_reuse"] == 0)
+        check(f"3-1 compare {tr} full_redraw zero reuse", det["full_redraw"]["reuse"] == 0)
+
 
 def main():
     repo = Path(__file__).resolve().parents[1]
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/tmp/smoke")
     verify_ch3_predict(out)
     verify_ch3_update(out)
+    verify_ch3_compare(out)
     verify_ch4(repo)
     print("ALL SMOKE CHECKS PASSED")
 

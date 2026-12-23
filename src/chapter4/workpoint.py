@@ -45,7 +45,11 @@ def trace(tenants: int = 12, slots: int = 224, xor: bool = True, seed: int = 0) 
     for g in range(groups):
         for m in range(3):
             t = g * 3 + m
-            out[t, :, 0] = (base + ph[g, m]) % BLOCKS
+            # offset 4*phase so the shared hotspots collide on (block % 4):
+            # the triple's co-accessed blocks map to the same card under the
+            # naive equal sharding, creating the contention the online
+            # dispatcher must relieve.
+            out[t, :, 0] = (base + 4 * ph[g, m]) % BLOCKS
             out[t, :, 1] = (np.arange(slots) + 3 * t) % STATES
     return out
 

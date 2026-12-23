@@ -1,0 +1,5 @@
+scenario,static_worst_p95_ms,static_pass,online_worst_p95_ms,online_pass
+hotspot_move,4302.744,0,4406.483,0
+sync_recovery,215.235,0,401.213,0
+phase_switch,116.035,0,403.521,0
+tenant_leave,84.019,0,232.146,0

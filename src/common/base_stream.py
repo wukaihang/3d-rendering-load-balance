@@ -92,7 +92,37 @@ def payload_lowres(rgb: np.ndarray, scale: float = 0.5) -> int:
     return len(zlib.compress(small.astype(np.uint8).tobytes(), 1))
 
 
-MODES = {"420": (decode_420, payload_420), "lowres": (decode_lowres, payload_lowres)}
+def decode_444(rgb: np.ndarray) -> np.ndarray:
+    """YCbCr 4:4:4 round-trip (no chroma subsampling, still lossy)."""
+    y, cb, cr = _ycbcr(rgb[..., :3])
+    return _rgb(y, cb, cr)
+
+
+def payload_444(rgb: np.ndarray) -> int:
+    y, cb, cr = _ycbcr(rgb[..., :3])
+    y8 = np.clip(np.rint(y), 16, 235).astype(np.uint8)
+    c8 = np.clip(np.rint(cb), 16, 240).astype(np.uint8)
+    c8r = np.clip(np.rint(cr), 16, 240).astype(np.uint8)
+    return len(zlib.compress(y8.tobytes(), 1)) + len(zlib.compress(c8.tobytes(), 1)) + len(
+        zlib.compress(c8r.tobytes(), 1)
+    )
+
+
+def decode_rgb_lossless(rgb: np.ndarray) -> np.ndarray:
+    """RGB lossless: the reference is reproduced exactly."""
+    return rgb[..., :3].astype(np.uint8)
+
+
+def payload_rgb_lossless(rgb: np.ndarray) -> int:
+    return len(zlib.compress(rgb[..., :3].astype(np.uint8).tobytes(), 1))
+
+
+MODES = {
+    "420": (decode_420, payload_420),
+    "lowres": (decode_lowres, payload_lowres),
+    "444": (decode_444, payload_444),
+    "rgb_lossless": (decode_rgb_lossless, payload_rgb_lossless),
+}
 
 
 def decode(rgb: np.ndarray, mode: str) -> np.ndarray:

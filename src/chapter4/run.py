@@ -1,11 +1,10 @@
-"""Chapter 4 primary experiment harness (, no ablation / no comparison).
+"""Chapter 4 experiment harness (main + 对比 + 消融).
 
-Runs the capacity model (4-1), the benefit condition & phase transition (4-2)
-and the correlation-aware online dispatcher (4-3) over the archived M00 trace
-and the 3.61e8-face pressure summaries, and writes the primary metrics.
-Baseline arms (fixed equal/hot sharding, heat+affinity, phase co-location,
-learning/rolling prediction, full-window replay, DRF/max-min) and the C4-E6
-reconfiguration & ablation study are intentionally deferred.
+Runs the capacity model (4-1), the benefit condition & phase transition (4-2),
+the XOR-triplet hard work point, the online dispatcher and its fixed-sharding
+baselines (equal / heat / affinity / full-window replay, 4-3) and the C4-E6
+reconfiguration ablation (moving hotspot / sync recovery / phase switch /
+tenant departure; static vs online).
 """
 from __future__ import annotations
 
@@ -14,7 +13,7 @@ import csv
 import json
 from pathlib import Path
 
-from . import benefit, capacity, online, workpoint
+from . import baselines, benefit, capacity, online, workpoint
 
 
 def run(repo: Path, report: Path):
@@ -57,21 +56,34 @@ def run(repo: Path, report: Path):
     with (report / "ch4_phase_transition.json").open("w") as f:
         json.dump(trans, f, indent=2)
 
-    # 4-3 semi-synthetic XOR triplet hard work point + online dispatcher.
+    # 4-3 semi-synthetic XOR triplet hard work point + online dispatcher + baselines.
     stats = {"xor": None, "natural": None}
     for name, flag in (("xor", True), ("natural", False)):
         tr = workpoint.trace(12, 224, xor=flag)
         stats[name] = workpoint.statistics(tr, xor=flag)
 
-    with (report / "ch4_online.csv").open("w", newline="") as f:
-        w = csv.writer(f, lineterminator="\n")
-        w.writerow(["workpoint", "gpus", "tenants", "worst_p95_ms", "worst_late_pct", "pass_tenants", "all_pass"])
-        for name, flag in (("xor", True), ("natural", False)):
-            tr = workpoint.trace(12, 224, xor=flag)
-            r = online.evaluate(tr, cal, online.OnlineConfig(gpus=4))
-            w.writerow([name, 4, 12, r["worst_p95_ms"], r["worst_late_pct"], r["pass_tenants"], r["all_pass"]])
     with (report / "ch4_workpoint.json").open("w") as f:
         json.dump(stats, f, indent=2)
+
+    # 4-3 online comparison (fixed equal / heat / affinity / replay vs online).
+    with (report / "ch4_online_compare.csv").open("w", newline="") as f:
+        fields = ["workpoint", "scheme", "worst_p95_ms", "pass_tenants", "fairness"]
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        w.writeheader()
+        for flag in (True, False):
+            tr = workpoint.trace(12, 224, xor=flag)
+            for r in baselines.compare(tr, cal, xor=flag):
+                w.writerow({k: r.get(k) for k in fields})
+
+    # 4-6 reconfiguration ablation (static vs online under workload change).
+    tr = workpoint.trace(12, 224, xor=True)
+    with (report / "ch4_reconfig.csv").open("w", newline="") as f:
+        fields = ["scenario", "static_worst_p95_ms", "static_pass",
+                  "online_worst_p95_ms", "online_pass"]
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        w.writeheader()
+        for r in baselines.reconfiguration(tr, cal):
+            w.writerow({k: r[k] for k in fields})
     return report
 
 

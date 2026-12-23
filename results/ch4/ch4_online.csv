@@ -1,3 +1,0 @@
-workpoint,gpus,tenants,worst_p95_ms,worst_late_pct,pass_tenants,all_pass
-xor,4,12,747.202,1.0,0,False
-natural,4,12,722.842,1.0,0,False
