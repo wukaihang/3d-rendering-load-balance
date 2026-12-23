@@ -1,8 +1,27 @@
-# 四张 RTX 4090 的部署与首轮验证
+# 四张 RTX 4090 的云渲染容量预实验与历史回放
+
+## V4　重跑 M00
+
+在仓库 `deploy/rtx4090` 或解压后的服务器包根目录执行。需要四张空闲 RTX 4090、CUDA 13.2、Python 3 和足够主存。生成的 56 GiB 高程仅驻留在主存和各卡分片中，建议至少 64 GiB 空闲主存。两卡组每卡使用 23 GiB 几何，另有 CUDA 上下文和图像缓冲，本机运行后剩余仅约 110 MiB。请先核对空闲量。数据按公式生成，不依赖 R1、R2。程序只在 127.0.0.1 建立临时 TCP 连接，结束即关闭。
+
+```bash
+set -e
+nvidia-smi
+free -h
+out=$(mktemp -d)
+bash cloud/run.sh "$out/pair"
+bash cloud/run.sh "$out/three" --three
+python3 cloud/audit.py "$out/pair" "$out/stats" --three "$out/three"
+cat "$out/stats/rounds.csv"
+```
+
+第一条回放比较两卡和四卡，第二条为独立的三卡补测。每次传入未创建的输出目录。每组输出运行日志、校验摘要、逐请求时钟。复核无须 GPU，可直接读归档的 requests.csv.gz。查看 rounds.csv 中的 pass_tenants、worst_p95_ms、gpu_equiv 与 upload_GiB，再回查 tenants.csv。M00 只校准固定分片的容量边界。新两章的正式实验按 V4 方案执行。
+
+## V3　单会话实验复现
 
 本方案固定用于单节点四张 NVIDIA GeForce RTX 4090（计算能力 8.9，`sm_89`）。包内用同一套 CUDA C++ 绘制代码比较一、二、四卡。输入为真实地层面和断层面，输出为分组着色的不透明图像，支持固定正交投影、按组显隐和半空间剖切。采用单进程多设备、离屏计算与主卡合成。启动路径不依赖 X11、EGL、MPI、PyTorch 或桌面。程序只在前台运行，不租用、续租或关闭机器。
 
-先按第 1 节验证硬件，再按第 6 节验证两章。源码、说明和数据以当前源码生成、需要时用第 5 节命令重新打包的 geo-rtx4090.tar.gz 为准，仓库不保存该压缩包。服务器包中的 theory.md、protocol.md、baselines.md、tracker.md、matrix.xlsx 和 review.pdf 对应同一版。R1 原包随附，R2 需另取。
+先按第 1 节验证硬件，再按第 6 节复现旧版两章。第 5 节说明如何生成 geo-rtx4090.tar.gz，仓库不保存该压缩包。包中 theory.md、protocol.md、baselines.md、tracker.md 以 V4 为准，V3 原协议附在文末。matrix.xlsx、runs.csv 和 review.pdf 保留 V3 口径。R1 原包随附，R2 需另取。
 
 ## 1　建议先跑通最小闭环
 
@@ -118,7 +137,7 @@ ZOOM=2 表示以图像中心放大两倍。改变缩放后，建图和渲染都�
 
 [源数据 R2](https://www.swisstopo.admin.ch/en/swissjura3d-en) 来自瑞士联邦地形局 swisstopo，swissJURA3D MA1，GOCAD 2026-03-18 版。原模型通过官方链接另取。两套模型都以官方包及固定对象编号为准。
 
-## 6　先验证第三章和第四章
+## 6　验证 V3 第三章和第四章
 
 下面在解压后的 geo-rtx4090 目录运行。验机命令和传输方式见第 1、2 节。按顺序执行，前项失败就先保留结果与设备日志。
 
@@ -163,7 +182,7 @@ done
 
 ## 8　尚需验证的边界
 
-V01–V09 共 490 条，含校验、标定和计时。本地四张 RTX 4090 已在 CUDA 13.2、`ARCH=sm_89` 和主机中转配置下完成全部 490 条，详见项目进度表。T31–T43 是论文研究任务，其中已有离散核验和独立求解，仍需实现大规模增量、P4F 像素划分、多层与压缩对照、多粒度真实回包和联合调度。X01 单列。cpu_checks.csv 和 v3_cpu_checks.csv 是主机端验算。峰值显存与论文主实验的剩余项仍待验证。
+V01–V09 共 490 条，含校验、标定和计时。本地四张 RTX 4090 已在 CUDA 13.2、`ARCH=sm_89` 和主机中转配置下完成全部 490 条，详见项目进度表。T31–T43 和 X01 保留为旧版研究任务。cpu_checks.csv 和 v3_cpu_checks.csv 是主机端验算。
 
 ## 9　优先挑战论文主张的两组补充对照
 

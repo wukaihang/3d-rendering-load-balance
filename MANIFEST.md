@@ -1,10 +1,18 @@
 # 项目成果清单
 
-2026-12-22　[项目入口](README.md) · [实验进度](refine-logs/EXPERIMENT_TRACKER.md)
+2026-12-23　[项目入口](README.md) · [实验进度](refine-logs/EXPERIMENT_TRACKER.md)
 
 本清单保留当前研究资料与复现实验所需的原始记录。早期提案、过程文件、旧清单快照和旧研究打包件可在 Git 提交 `256bec7` 中查阅。实验设备固定为本机四卡 RTX 4090。结果归档保留实验当时的内容与校验值；部署包由当前源码重新生成。
 
-## 实验成果
+## V4　多租户云渲染
+
+| 范围 | 资料与复核 |
+|---|---|
+| 研究主线 | [数据分配与交互感知调度](四卡地质渲染创新点建议.md) · [相近工作](refine-logs/RECENT_BASELINES.md) · [M00–M43](refine-logs/EXPERIMENT_PLAN.md) · [审稿复核](地质渲染审稿复核.md) |
+| M00 真机容量预实验 | [报告](outputs/rtx4090-cloud-20261223/多租户容量预实验.md) · [逐轮](outputs/rtx4090-cloud-20261223/rounds.csv) · [逐租户](outputs/rtx4090-cloud-20261223/tenants.csv) · [两卡和四卡原始数据](outputs/rtx4090-cloud-20261223/requests.csv.gz) · [三卡补测](outputs/rtx4090-cloud-20261223/three/) |
+| 服务器端探针 | [启动](deploy/rtx4090/cloud/run.sh) · [断块生成和绘制](deploy/rtx4090/cloud/blocks.cu) · [并发回放](deploy/rtx4090/cloud/replay.py) · [离线复核](deploy/rtx4090/cloud/audit.py) · [部署](deploy/rtx4090/README.md) |
+
+## V3　历史实验成果
 
 | 范围 | 报告与数据 | 运行与核验 |
 |---|---|---|
@@ -34,9 +42,7 @@
 | 2026-12-22 20:06 | /experiment-plan | 地质渲染文献库.ris | implementation | V3 研究资料与引用核对 |
 | 2026-12-22 20:06 | /experiment-plan | 地质渲染检索记录.md | implementation | V3 研究资料与引用核对 |
 | 2026-12-22 20:06 | /literature-review | 文献综述/图1_绘制与合成累计耗时.png | implementation | V3 综述与引文，51 篇实际引用 |
-| 2026-12-22 20:06 | /literature-review | 文献综述/地质三角网交互渲染文献综述.docx | implementation | V3 综述与引文，51 篇实际引用 |
 | 2026-12-22 20:06 | /literature-review | 文献综述/地质三角网交互渲染文献综述.md | implementation | V3 综述与引文，51 篇实际引用 |
-| 2026-12-22 20:06 | /literature-review | 文献综述/地质三角网交互渲染文献综述.pdf | implementation | V3 综述与引文，51 篇实际引用 |
 | 2026-12-22 20:06 | /literature-review | 文献综述/引文核对与选文记录.csv | implementation | V3 综述与引文，51 篇实际引用 |
 | 2026-12-22 20:06 | /literature-review | 文献综述/综述引用文献.bib | implementation | V3 综述与引文，51 篇实际引用 |
 | 2026-12-22 20:06 | /literature-review | 文献综述/综述方法与引文说明.md | implementation | V3 综述与引文，51 篇实际引用 |

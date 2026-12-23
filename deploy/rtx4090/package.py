@@ -16,7 +16,8 @@ FILES = ('run.sh', 'probe.cu', 'render.cu', 'geometry.hpp', 'transfer.cuh',
          'partition.py', 'prepare.py', 'report.py', 'Dockerfile', 'README.md',
          'partitions/R1.part', 'partitions/R2.part', 'cpu_checks.csv',
          'cache.cu','switch.cu','feedback.cu','policy.py','research.sh','verify_v3.py',
-         'batch.py','tree.py','separate.py','summarize.py','v3_cpu_checks.csv')
+         'batch.py','tree.py','separate.py','summarize.py','v3_cpu_checks.csv',
+         'cloud/run.sh', 'cloud/blocks.cu', 'cloud/replay.py', 'cloud/audit.py')
 
 def main():
     args = argparse.ArgumentParser()
@@ -33,7 +34,7 @@ def main():
     paths['theory.md'] = PROJECT/'四卡地质渲染创新点建议.md'
     paths['runs.csv'] = MATRIX/'GPU回放清单.csv'
     paths['matrix.xlsx'] = MATRIX/'四卡地质渲染实验矩阵.xlsx'
-    paths['review.pdf'] = PROJECT/'文献综述/地质三角网交互渲染文献综述.pdf'
+    paths['review.md'] = PROJECT/'文献综述/地质三角网交互渲染文献综述.md'
     paths['audit.md'] = PROJECT/'地质渲染审稿复核.md'
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
@@ -45,7 +46,6 @@ def main():
             for dest,original in paths.items():
                 target = os.path.relpath(original,src.parent)
                 doc = doc.replace(']('+target+')',']('+dest+')')
-            doc = doc.replace('](文献综述/地质三角网交互渲染文献综述.md)','](review.pdf)')
             # Experiment results stay in the repository, outside the portable kit.
             if alias == 'tracker.md':
                 doc = re.sub(r'\[([^\]]+)\]\(\.\./(outputs/rtx4090-[^)]+)\)',
