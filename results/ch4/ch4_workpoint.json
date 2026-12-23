@@ -1,0 +1,32 @@
+{
+  "xor": {
+    "heat_unique_blocks": [
+      28,
+      28
+    ],
+    "pairwise_rate": [
+      0.1875,
+      0.3304
+    ],
+    "triple_rate_mean": 0.0547,
+    "triple_alignment": [
+      1.0,
+      1.0
+    ]
+  },
+  "natural": {
+    "heat_unique_blocks": [
+      28,
+      28
+    ],
+    "pairwise_rate": [
+      0.183,
+      0.3304
+    ],
+    "triple_rate_mean": 0.0614,
+    "triple_alignment": [
+      0.2232,
+      0.2902
+    ]
+  }
+}

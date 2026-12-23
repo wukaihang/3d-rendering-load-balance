@@ -1,3 +1,0 @@
-﻿dataset,transitions,distinct_tables,single_best,min_lead_ms,same_as_single,cycle_rho_ns,solver,solver_rho_ns
-R1,640,4,32,1.97949,fixed0 steady greedy hold250 cycle,0.0,optimal_rho,0
-R2,640,6,32,1.950532,fixed0 steady greedy hold250 cycle,0.0,optimal_rho,0

@@ -1,0 +1,7 @@
+# 大型真实模型数据（可用 src/renderer/prepare.py 重新下载）
+/data/R1/
+/data/R2/
+
+# Python 字节码
+__pycache__/
+*.pyc
