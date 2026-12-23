@@ -48,3 +48,15 @@ for ds in ['R1','R2']:
         total=count(v,'base_B')
         j=min((count(a,'base_B')+count(a,'correct_B'),m) for m,a in by.items())
         print(ds,tr,*[round(val/1000,1) for val in (count(v,'sparse_lossless_B'),count(by['lossless'],'base_B'),total,total+count(v,'correct_B'),total+count(v,'bound_B'),total+count(v,'support_B'),j[0])],j[1])
+
+if '--waits' in sys.argv:
+    data=read('waits')
+    assert len(data)==3456
+    print('Previous-image rule, equal phase weights. Deadline, display, shared %, conditional %, gap pp')
+    for d in [33,50,100]:
+        for policy in ['latest','reserved']:
+            subset=[r for r in data if r['rule']=='previous' and r['display']==policy and int(r['deadline'])==d]
+            assert len(subset)==288
+            assert all(float(r['loss_pp'])>=0 for r in subset)
+            print(d,policy,*[round(st.mean(float(r[k]) for r in subset),5)
+                             for k in ('shared_plan_error_pct','conditional_error_pct','loss_pp')])

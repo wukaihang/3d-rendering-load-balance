@@ -26,7 +26,16 @@ out=$(mktemp -d)
 cp joint/results/{*.npz,codec.csv,render.csv,repair.csv} "$out"
 for step in replay delivery ablate; do python3 "joint/$step.py" "$out"; done
 for file in oracle delivery ablation; do cmp "$out/$file.csv" "joint/results/$file.csv"; done
+python3 joint/wait_sensitivity.py "$out" > "$out/waits.csv"
+cmp "$out/waits.csv" joint/results/waits.csv
+python3 joint/report.py joint/results --waits | tail -7
 ```
+
+## 额外等待与显示节奏
+
+`joint/wait_sensitivity.py` 在 `ablate.py` 的基础上改变请求进入渲染前的固定偏移，每个条件为 0、4、8、12、16 ms 五档等权。偏移不占用 GPU，不能推断真实系统排队分布。固定修复准备 5 ms。额外比较传输完毕后呈现最新可用版本与为每帧保留最后一个可用时隙两种规则。后者故意延后部分本可更早显示的帧，适合检验按期评价的局限。脚本同时验证零偏移、零相位、最新帧规则与原联合枚举一致。
+
+`results/waits.csv` 有 3,456 行。每行对应一个模型、轨迹、链路、期限、修复规则、呈现方式及相位。四种相位分别为 0、1/4、1/2、3/4 个 60 Hz 刷新周期。`shared_plan_error_pct` 为一条四段路径在五档等待下的最低平均失败比例。`conditional_error_pct` 对每个等待档单独取最优后求平均。`loss_pp` 为两者相差的百分点，未对相位和条件加权。期限栏 33 为 1000/30 ms 的简写。`report.py` 加上 `--waits` 时输出四相位汇总。先前的 `tables.txt` 仅对应原始实验。
 
 ## 原始实验
 
