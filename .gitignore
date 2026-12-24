@@ -5,3 +5,8 @@
 # Python 字节码
 __pycache__/
 *.pyc
+
+# 中间渲染产物（可重新生成）
+/results/render/
+/results/render_session
+/results/run.log

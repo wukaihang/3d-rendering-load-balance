@@ -37,10 +37,12 @@ def _dist2(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 def _scheme(out: Path, ds: str, tr: str, base_mode: str, repair: str, persist: bool, w: int = 1920):
-    """Return (changed, flipped, base_bytes, repair_bytes) for one scheme.
+    """Return (changed, flipped, flipped_after, base_bytes, repair_bytes).
 
     ``repair`` is ``none`` / ``direction`` (only flipped tiles) / ``all`` (all
-    changed tiles); ``persist`` keeps repair tiles across frames.
+    changed tiles); ``persist`` keeps repair tiles across frames.  ``flipped`` is
+    the base-stream failure count and ``flipped_after`` the count measured after
+    the repair patches are composited (computed, not asserted).
     """
     truth = io.load_rgba(out, ds, tr, w)
     h, wpx = truth.shape[1], truth.shape[2]
@@ -49,7 +51,7 @@ def _scheme(out: Path, ds: str, tr: str, base_mode: str, repair: str, persist: b
 
     ny, nx = (h + PATCH - 1) // PATCH, (wpx + PATCH - 1) // PATCH
     cache = {} if persist else None
-    changed_total = flipped_total = 0
+    changed_total = flipped_total = flipped_after_total = 0
     repair_bytes = 0
     for frame, op, pixels, colors in io.read_diff(out, ds, tr, w):
         if pixels.size == 0:
@@ -66,11 +68,13 @@ def _scheme(out: Path, ds: str, tr: str, base_mode: str, repair: str, persist: b
         changed_total += pixels.size
         flipped_total += flipped.size
         if repair == "none":
+            flipped_after_total += flipped.size
             continue
         target = flipped if repair == "direction" else pixels
         py, px = divmod(target, wpx)
         tiles = np.unique((py // PATCH) * nx + (px // PATCH))
         ty, tx = divmod(tiles, nx)
+        patched_this = set()
         for i in range(tiles.size):
             y0, x0 = ty[i] * PATCH, tx[i] * PATCH
             patch = truth[frame][y0 : y0 + PATCH, x0 : x0 + PATCH, :3].tobytes()
@@ -78,8 +82,31 @@ def _scheme(out: Path, ds: str, tr: str, base_mode: str, repair: str, persist: b
                 if cache.get((ty[i], tx[i])) == patch:
                     continue
                 cache[(ty[i], tx[i])] = patch
+            patched_this.add((int(ty[i]), int(tx[i])))
             repair_bytes += 4 + len(zlib.compress(patch, 1))
-    return changed_total, flipped_total, base_bytes, repair_bytes
+
+        # Honest post-repair measurement: a changed pixel is kept iff its tile is
+        # covered by a valid patch (exact truth) or its base value is already
+        # closer to X than to B.
+        py, px = divmod(pixels, wpx)
+        tile_ids = (py // PATCH) * nx + (px // PATCH)
+        unique_tiles, inverse = np.unique(tile_ids, return_inverse=True)
+        valid = np.zeros(unique_tiles.size, dtype=bool)
+        for i, tid in enumerate(unique_tiles):
+            tyi, txi = divmod(int(tid), nx)
+            y0, x0 = tyi * PATCH, txi * PATCH
+            patch = truth[frame][y0 : y0 + PATCH, x0 : x0 + PATCH, :3].tobytes()
+            if cache is not None:
+                valid[i] = cache.get((tyi, txi)) == patch
+            else:
+                valid[i] = (tyi, txi) in patched_this
+        covered = valid[inverse]
+        uncovered = pixels[~covered]
+        if uncovered.size:
+            d2 = _dist2(Y.reshape(-1, 3)[uncovered], Xf[uncovered])
+            b2 = _dist2(Y.reshape(-1, 3)[uncovered], B.reshape(-1, 3)[uncovered])
+            flipped_after_total += int((d2 >= b2).sum())
+    return changed_total, flipped_total, flipped_after_total, base_bytes, repair_bytes
 
 
 def _sparse_lossless(out: Path, ds: str, tr: str, w: int = 1920):
@@ -122,13 +149,13 @@ def compare(out: Path, ds: str, tr: str, base_modes=("420", "444"), w: int = 192
             ("direction", False, f"{base_mode}+update_nopersist"),
             ("all", True, f"{base_mode}+all_changed"),
         ):
-            changed, flipped, base_b, rep_b = _scheme(out, ds, tr, base_mode, repair, persist, w)
+            changed, flipped, flipped_after, base_b, rep_b = _scheme(out, ds, tr, base_mode, repair, persist, w)
             rows.append({
                 "ds": ds, "tr": tr, "base_mode": base_mode, "scheme": scheme,
                 "changed": changed, "flipped": flipped,
                 "base_bytes": base_b, "repair_bytes": rep_b,
                 "total_bytes": base_b + rep_b,
-                "keeping_rate": 1.0 if repair != "none" else (1 - flipped / changed if changed else 1.0),
+                "keeping_rate": 1 - flipped_after / changed if changed else 1.0,
             })
     return rows
 
@@ -143,10 +170,10 @@ def ablation(out: Path, ds: str, tr: str, base_mode: str = "420", w: int = 1920)
     }
     out_rows = {}
     for name, (repair, persist) in schemes.items():
-        changed, flipped, base_b, rep_b = _scheme(out, ds, tr, base_mode, repair, persist, w)
+        changed, flipped, flipped_after, base_b, rep_b = _scheme(out, ds, tr, base_mode, repair, persist, w)
         out_rows[name] = {
             "changed": changed, "flipped": flipped,
             "base_bytes": base_b, "repair_bytes": rep_b, "total_bytes": base_b + rep_b,
-            "keeping_rate": 1.0 if repair != "none" else (1 - flipped / changed if changed else 1.0),
+            "keeping_rate": 1 - flipped_after / changed if changed else 1.0,
         }
     return out_rows

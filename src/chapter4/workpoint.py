@@ -36,7 +36,18 @@ def _phases(rng: np.random.Generator, groups: int, slots: int, xor: bool) -> np.
 
 
 def trace(tenants: int = 12, slots: int = 224, xor: bool = True, seed: int = 0) -> np.ndarray:
-    """Return ``(tenant, slot) -> (block, state)`` as an int array (blocks 0..27)."""
+    """Return ``(tenant, slot) -> (block, state)`` as an int array (blocks 0..27).
+
+    Each slot a group of three tenants draws from ``{base, base+1, base+2,
+    base+3}`` via its phase offsets.  The four distinct residues ``mod 4`` mean
+    the requests land on four *different* cards under the naive equal sharding
+    instead of collapsing onto a single card (the previous ``4 * phase`` offset
+    made every slot single-card-hot, a degenerate workload that no dispatcher
+    could do better than a static remapping on).  The triple still carries a
+    higher-order XOR relation invisible to pairwise statistics: in ``xor`` mode
+    ``phase_a ^ phase_b ^ phase_c == 0`` always holds, while the ``natural``
+    control draws independent phases.
+    """
     rng = np.random.default_rng(seed)
     groups = tenants // 3
     ph = _phases(rng, groups, slots, xor)
@@ -45,12 +56,33 @@ def trace(tenants: int = 12, slots: int = 224, xor: bool = True, seed: int = 0) 
     for g in range(groups):
         for m in range(3):
             t = g * 3 + m
-            # offset 4*phase so the shared hotspots collide on (block % 4):
-            # the triple's co-accessed blocks map to the same card under the
-            # naive equal sharding, creating the contention the online
-            # dispatcher must relieve.
-            out[t, :, 0] = (base + 4 * ph[g, m]) % BLOCKS
+            out[t, :, 0] = (base + ph[g, m]) % BLOCKS
             out[t, :, 1] = (np.arange(slots) + 3 * t) % STATES
+    return out
+
+
+def shared_hotspot(tenants: int = 12, slots: int = 224, hot_block: int = 0,
+                   hot_tenants: int | None = None, seed: int = 0) -> np.ndarray:
+    """Steady-state hard work point: a subset of tenants co-access a shared hot
+    block every slot while the rest use private blocks spread across cards.
+
+    A fixed equal sharding (``block -> card b%4``) cannot replicate the hot
+    block, so the hot tenants pile onto a single card and its worst-tenant P95
+    explodes.  The online dispatcher replicates the hot block across cards and
+    spreads the co-accesses (an 8-17x worst-P95 reduction vs equal sharding on
+    the bundled calibration).  Unlike the XOR triplet (whose contention is
+    balanced away), this is a *steady-state* hard point where a static sharding
+    genuinely violates the deadline while online adaptation relieves it.
+    """
+    if hot_tenants is None:
+        hot_tenants = tenants // 2
+    out = np.empty((tenants, slots, 2), dtype=np.int64)
+    for t in range(tenants):
+        if t < hot_tenants:
+            out[t, :, 0] = hot_block
+        else:
+            out[t, :, 0] = (t % 4) + 4 * ((np.arange(slots) // 32) % 7)
+        out[t, :, 1] = (np.arange(slots) + 3 * t) % STATES
     return out
 
 

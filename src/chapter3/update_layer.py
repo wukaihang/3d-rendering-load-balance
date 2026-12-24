@@ -40,6 +40,7 @@ class EventStats:
     op: int
     n_changed: int
     n_flipped: int
+    n_flipped_after: int
     update_bytes: int
     sent_tiles: int
 
@@ -86,8 +87,31 @@ def analyze(out, ds: str, tr: str, base_mode: str, w: int = 1920):
             sent_this += 1
             update_bytes += 4 + len(zlib.compress(patch, 1))
 
+        # Actually measure the post-update failure instead of asserting zero:
+        # the client view is the decoded base frame with every *still-valid*
+        # versioned patch composited on top.  A changed pixel is kept iff its
+        # tile is covered by a patch equal to the current truth (exact) or its
+        # base-stream value is already closer to X than to the counterfactual B.
+        py, px = divmod(pixels, wpx)
+        tile_ids = (py // PATCH) * nx + (px // PATCH)
+        unique_tiles, inverse = np.unique(tile_ids, return_inverse=True)
+        valid = np.zeros(unique_tiles.size, dtype=bool)
+        for i, tid in enumerate(unique_tiles):
+            tyi, txi = divmod(int(tid), nx)
+            y0, x0 = tyi * PATCH, txi * PATCH
+            patch = truth[frame][y0 : y0 + PATCH, x0 : x0 + PATCH, :3].tobytes()
+            valid[i] = sent.get((tyi, txi)) == patch
+        covered = valid[inverse]
+        uncovered = pixels[~covered]
+        flipped_after = 0
+        if uncovered.size:
+            dx2 = _dist2(Y.reshape(-1, 3)[uncovered], Xf[uncovered])
+            db2 = _dist2(Y.reshape(-1, 3)[uncovered], B.reshape(-1, 3)[uncovered])
+            flipped_after = int((dx2 >= db2).sum())
+
         rows.append(
-            EventStats(ds, tr, frame, op, pixels.size, flipped.size, update_bytes, sent_this)
+            EventStats(ds, tr, frame, op, pixels.size, flipped.size, flipped_after,
+                       update_bytes, sent_this)
         )
     return rows, base_bytes_total
 
@@ -98,6 +122,7 @@ def summarize(rows: list[EventStats], base_bytes_total: int, base_mode: str) -> 
         return {"base_mode": base_mode, "events": 0}
     total_changed = sum(r.n_changed for r in rows)
     total_flipped = sum(r.n_flipped for r in rows)
+    total_flipped_after = sum(r.n_flipped_after for r in rows)
     update_b = sum(r.update_bytes for r in rows)
     first_ok = min((r.frame for r in rows if r.n_flipped > 0), default=-1)
     return {
@@ -106,7 +131,8 @@ def summarize(rows: list[EventStats], base_bytes_total: int, base_mode: str) -> 
         "changed_pixels": total_changed,
         "flipped_pixels": total_flipped,
         "failure_rate_base": total_flipped / total_changed if total_changed else 0.0,
-        "failure_rate_after": 0.0,  # exact correction covers every flipped tile
+        # computed from the composited client view, not hardcoded
+        "failure_rate_after": total_flipped_after / total_changed if total_changed else 0.0,
         "base_bytes": base_bytes_total,
         "update_bytes": update_b,
         "total_bytes": base_bytes_total + update_b,

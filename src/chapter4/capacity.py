@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import csv
 import gzip
-import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -83,24 +82,50 @@ def calibrate(rows: list[dict], gpus: int | None = None) -> Calibration:
     ``load_ms`` and ``return_ms`` are hardware constants calibrated over *all*
     card counts (they do not depend on the placement); only ``draw_ms`` is
     filtered by ``gpus``.
+
+    ``draw_ms`` is the *per-request GPU occupancy* ``ready - start`` minus the
+    miss upload (which the simulation adds separately), i.e. the draw plus its
+    ~0.35 ms launch/readback overhead.  Calibrating from ``gpu_ms`` alone drops
+    that overhead and under-predicts the queue in the overloaded 2-card case
+    (1233 ms predicted vs 1730 ms measured; the overhead closes most of the gap).
     """
     sel = [r for r in rows if gpus is None or r["gpus"] == gpus]
-    draw = {}
-    for r in sel:
-        draw.setdefault(r["state"], []).append(r["gpu_ms"])
     misses = [(r["loaded"] - r["start"]) / 1e6 for r in rows if r["miss"]]
     ret = [(r["received"] - r["ready"]) / 1e6 for r in rows]
     load = float(np.median(misses)) if misses else 113.0  # 1 GiB sync upload
     retm = float(np.median(ret)) if ret else 0.0
+    draw = {}
+    for r in sel:
+        service = (r["ready"] - r["start"]) / 1e6 - (load if r["miss"] else 0.0)
+        draw.setdefault(r["state"], []).append(service)
     draws = {s: float(np.median(v)) for s, v in draw.items()}
-    sd = float(np.std([r["gpu_ms"] for r in sel])) if sel else 0.0
+    all_service = [v for vals in draw.values() for v in vals]
+    sd = float(np.std(all_service)) if all_service else 0.0
     mean = float(np.mean(list(draws.values()))) or 1.0
     return Calibration(draws, load, retm, sd / mean)
 
 
-def default_budget(gpus: int) -> int:
-    """Per-card block budget: a 23 GiB geometry cap, else the equal split."""
-    return min(23, math.ceil(BLOCKS / gpus))
+def resident_blocks(tenants: int, gpus: int, mode: str) -> int:
+    """Max unique blocks any single card must hold under the fixed ``t % gpus`` sharding.
+
+    The M00 placement pins tenant ``t`` to card ``t % gpus`` and each tenant
+    touches a fixed block set (``request`` depends on ``mode``).  The true
+    per-card residency is that maximum, capped by the ~23-block physical VRAM
+    ceiling.  ``ceil(BLOCKS / gpus)`` is *not* the residency: with 8 tenants on
+    3 cards the fixed sharding needs 21 / 21 / 14 blocks, not 19.
+    """
+    per_card = [set() for _ in range(gpus)]
+    for t in range(tenants):
+        g = t % gpus
+        for f in range(FRAMES):
+            _, block, _ = request(t, f, mode)
+            per_card[g].add(block)
+    return min(23, max(len(s) for s in per_card))
+
+
+def default_budget(gpus: int, tenants: int = TENANTS, mode: str = "wide") -> int:
+    """Per-card block budget: the actual fixed-sharding residency, capped at 23."""
+    return resident_blocks(tenants, gpus, mode)
 
 
 def simulate(cal: Calibration, tenants: int, hz: int, gpus: int, mode: str,
@@ -114,7 +139,7 @@ def simulate(cal: Calibration, tenants: int, hz: int, gpus: int, mode: str,
     rng = np.random.default_rng(seed)
     busy = [0.0] * gpus                       # per-GPU next-free time (ms)
     cache = [{} for _ in range(gpus)]         # block -> last-use frame (LRU order)
-    budget = slots_per_gpu if slots_per_gpu is not None else default_budget(gpus)
+    budget = slots_per_gpu if slots_per_gpu is not None else default_budget(gpus, tenants, mode)
 
     # Preload the fixed sharding (block bound to the tenant's card) before the
     # measurement, matching M00's "每组开始前预装和预热".  Blocks that do not

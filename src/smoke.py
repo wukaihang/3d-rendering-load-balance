@@ -103,7 +103,12 @@ def verify_ch3_compare(out: Path):
               f"update={m['420+update']['total_bytes']} all={m['420+all_changed']['total_bytes']}")
         schemes, tiles = determine.determine(out, "R1", tr, 1920)
         det = {r["scheme"]: r for r in determine.aggregate(schemes, tiles)}
-        check(f"3-1 compare {tr} 3-1 zero false reuse", det["3-1"]["false_reuse"] == 0)
+        # The weak summary (3-1) is *not* safe: it reports zero false reuse only
+        # by the old tautology, and can drop real changes on the clip operation.
+        # The exact C1 certificate must achieve zero false reuse.
+        if "C1" in det:
+            check(f"3-1 compare {tr} C1 zero false reuse", det["C1"]["false_reuse"] == 0,
+                  f"weak={det['3-1']['false_reuse']} C1={det['C1']['false_reuse']}")
         check(f"3-1 compare {tr} full_redraw zero reuse", det["full_redraw"]["reuse"] == 0)
 
 

@@ -65,9 +65,9 @@ def run(repo: Path, report: Path):
     with (report / "ch4_workpoint.json").open("w") as f:
         json.dump(stats, f, indent=2)
 
-    # 4-3 online comparison (fixed equal / heat / affinity / replay vs online).
+    # 4-3 online comparison (fixed equal / simple / heat / affinity / replay vs online).
     with (report / "ch4_online_compare.csv").open("w", newline="") as f:
-        fields = ["workpoint", "scheme", "worst_p95_ms", "pass_tenants", "fairness"]
+        fields = ["workpoint", "scheme", "worst_p95_ms", "worst_late_pct", "pass_tenants", "fairness"]
         w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         w.writeheader()
         for flag in (True, False):
@@ -84,6 +84,15 @@ def run(repo: Path, report: Path):
         w.writeheader()
         for r in baselines.reconfiguration(tr, cal):
             w.writerow({k: r[k] for k in fields})
+
+    # 4-3 steady-state hard work point: shared hotspot (multi-seed medians).
+    with (report / "ch4_shared_hotspot.csv").open("w", newline="") as f:
+        fields = ["hot_tenants", "equal", "simple", "heat", "affinity", "online"]
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        w.writeheader()
+        for hot_n in (4, 6, 8):
+            m = baselines.shared_hotspot_compare(cal, hot_tenants=hot_n)
+            w.writerow({"hot_tenants": hot_n, **m})
     return report
 
 

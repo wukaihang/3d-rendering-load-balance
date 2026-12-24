@@ -18,6 +18,7 @@
 #define GEO_EMBED
 #include "render.cu"
 #include <cstdlib>
+#include "certificate.hpp"
 
 // Face-normal diffuse shading, identical to the exploratory V5 Relief script.
 __global__ void relief(const Tri* tris, Image img){
@@ -119,6 +120,18 @@ int main(int argc,char** argv){
                     ofstream tiles(base+".tiles",ios::binary);
                     int header[4]={nx,ny,tile,groupWords};
                     tiles.write((char*)header,sizeof(header));
+                    // C1 exact validity certificate: per-tile reuse mask vs the
+                    // anchor frame (recomputed whenever the view changes).
+                    ofstream cert(base+".cert",ios::binary);
+                    size_t nt=(size_t)nx*ny;
+                    Key* anchorKeys=nullptr;cudaMalloc(&anchorKeys,8ull*n);
+                    unsigned *dLow=nullptr,*dWins=nullptr,*dTau=nullptr;
+                    cudaMalloc(&dLow,nt*4);cudaMalloc(&dWins,nt*64*4);cudaMalloc(&dTau,nt*2048*4);
+                    CertRecord* dRec=nullptr;cudaMalloc(&dRec,nt*sizeof(CertRecord));
+                    vector<CertRecord> hRec(nt);
+                    vector<unsigned char> certMask(nt);
+                    Camera baseCam{};bool haveCert=false;
+                    int anchorFrame=0;
                     Camera prev{};
                     vector<unsigned> truth(n),out(n);
                     auto draw=[&](Camera q,vector<unsigned>& img,bool lit){
@@ -146,6 +159,26 @@ int main(int argc,char** argv){
                         cudaMemcpy(tileBuf.data()+gw,ddmin,dw*4,cudaMemcpyDeviceToHost);
                         cudaMemcpy(tileBuf.data()+gw+dw,ddmax,dw*4,cudaMemcpyDeviceToHost);
                         tiles.write((char*)tileBuf.data(),(gw+2*dw)*4);
+                        // C1 reuse decision: no reuse on reset (view change /
+                        // 3 hidden groups); otherwise check the exact certificate.
+                        bool reset=!haveCert||!sameViewCert(c,baseCam)||c.hidden[2]!=0;
+                        if(reset)fill(certMask.begin(),certMask.end(),0);
+                        else for(size_t i=0;i<nt;i++)certMask[i]=validCert(hRec[i],c,true)?1:0;
+                        cert.write((char*)&anchorFrame,4);           // anchor for this frame
+                        cert.write((char*)certMask.data(),certMask.size());
+                        if(reset){
+                            cudaMemcpy(anchorKeys,g.img.keys,8ull*n,cudaMemcpyDeviceToDevice);
+                            cudaMemset(dLow,0,nt*4);cudaMemset(dWins,0,nt*64*4);
+                            cudaMemset(dTau,255,nt*2048*4);   // ~0u
+                            CertRaw raw{anchorKeys,dLow,dWins,dTau,32,nx};
+                            int ntri=(int)sc.tris.size();
+                            certificateKernel<<<(ntri+127)/128,128>>>(g.tris,ntri,c,raw);
+                            CU(cudaGetLastError());
+                            reduceKernel<<<(nt+127)/128,128>>>(raw,(int)nt,dRec,true);
+                            CU(cudaGetLastError());
+                            cudaMemcpy(hRec.data(),dRec,nt*sizeof(CertRecord),cudaMemcpyDeviceToHost);
+                            baseCam=c;haveCert=true;anchorFrame=f;
+                        }
                         if(f){
                             vector<unsigned> sparse;
                             for(int op=0;op<4;++op){
@@ -169,8 +202,10 @@ int main(int argc,char** argv){
                         }
                         cout<<ds<<","<<id<<","<<w<<","<<f<<","<<fs[f].action<<","<<ms<<"\n";
                     }
+                    cert.close();
+                    cudaFree(anchorKeys);cudaFree(dLow);cudaFree(dWins);cudaFree(dTau);cudaFree(dRec);
                     rgba.close();frames.close();diff.close();tiles.close();
-                    require(!rgba.fail()&&!frames.fail()&&!diff.fail()&&!tiles.fail(),"file write");
+                    require(!rgba.fail()&&!frames.fail()&&!diff.fail()&&!tiles.fail()&&!cert.fail(),"file write");
                     cout.flush();
                 }
                 CU(cudaEventDestroy(t0));CU(cudaEventDestroy(t1));

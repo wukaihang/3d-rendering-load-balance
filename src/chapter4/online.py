@@ -1,20 +1,28 @@
-"""Chapter 4, 创新点 4-3: correlation-aware online sharding and dispatch.
+"""Chapter 4, 创新点 4-3: contention-aware online sharding and dispatch.
 
 An online decision layer over the FIFO service model.  It observes the request
-stream one slot at a time (no future), maintains a per-GPU LRU block residency
-under a fixed VRAM budget, detects *shared hotspots* (blocks co-accessed by
-several tenants inside a sliding window) and, for those blocks only, replicates
-them to an additional card to relieve contention; every request is then
-dispatched to the least-loaded card that already hosts its block.  The objective
-is the worst-tenant P95, i.e. the deliverable capacity, not the average wait.
+stream one slot at a time (no future information), maintains a per-GPU LRU block
+residency under a fixed VRAM budget, and from a sliding window of *past* block
+accesses it (1) marks blocks whose access rate is anomalously high as hot,
+(2) proactively replicates a hot block onto an idle card *before* its demand
+peaks, and (3) dispatches every request to the least-loaded card that already
+hosts its block.  Replication runs in the background (it does not block serving;
+only a demand miss on an absent block pays the upload latency).  The objective
+is the worst-tenant P95 -- the deliverable capacity -- not the average wait.
 
-The baselines (fixed equal/hot sharding, heat+affinity, phase co-location,
-learning/rolling prediction, full-window replay) are *comparison* arms and are
-deferred, per the current scope.
+Design notes (vs. the earlier version):
+
+  * The heat test is *relative*: a block is hot only when its count in the
+    sliding window exceeds ``hot_factor`` times the uniform per-block rate.
+    A balanced workload therefore triggers no replication, while a synchronized
+    burst (many tenants hitting one block) spikes the rate and is replicated
+    before the queue grows.
+  * A block's *home* card (``b % gpus``) never evicts its copy, so replication
+    cannot thrash the base residency; only replica copies are evicted, LRU first.
 """
 from __future__ import annotations
 
-from collections import defaultdict, deque
+from collections import Counter, deque
 from dataclasses import dataclass
 
 import numpy as np
@@ -25,32 +33,29 @@ from .capacity import Calibration
 @dataclass
 class OnlineConfig:
     gpus: int = 4
-    budget: int = 14           # resident blocks per card (M00 four-card: 14)
-    window: int = 32           # hotspot detection window (slots)
-    threshold: int = 3         # co-access count that marks a block as shared
-    max_replicas: int = 3      # max cards hosting one shared block
-    max_total_replicas: int = 8  # global replication budget (spare slots)
+    budget: int = 14           # resident blocks per card (home + replicas)
+    window: int = 32           # sliding window (slots) for the heat estimate
+    hot_factor: float = 2.0    # hot iff rate > hot_factor * uniform per-block rate
+    max_replicas: int = 4      # max cards hosting one hot block
     seed: int = 0
 
 
-def simulate_online(trace: np.ndarray, cal: Calibration, cfg: OnlineConfig) -> list[tuple[int, int, float]]:
+def simulate_online(trace: np.ndarray, cal: Calibration, cfg: OnlineConfig) -> tuple[list[tuple[int, int, float]], float]:
     """Run the online dispatcher over a (tenant, slot, 2) block/state trace.
 
-    Returns ``(tenant, slot, latency_ms)`` with latency measured from the due
-    time ``(slot + tenant/N) / hz`` (60 Hz).
+    Returns ``(events, replication_ms)`` with latency measured from the due time
+    ``(slot + tenant/N) / 60`` seconds (60 Hz).
     """
     tenants, slots, _ = trace.shape
+    n_blocks = int(trace[:, :, 0].max()) + 1
     rng = np.random.default_rng(cfg.seed)
     busy = [0.0] * cfg.gpus
-    residency = [{} for _ in range(cfg.gpus)]          # block -> last-use slot
-    window: deque[int] = deque(maxlen=cfg.window)      # recent block accesses
+    residency = [dict() for _ in range(cfg.gpus)]   # block -> last-use slot (LRU order)
+    home = {b: b % cfg.gpus for b in range(n_blocks)}
+    # `window` is measured in *slots*; the deque therefore holds window*tenants
+    # block accesses, not `window` accesses.
+    recent: deque[int] = deque(maxlen=cfg.window * tenants)
     result = []
-
-    # Initial sharding: block b -> card b % gpus, preloaded before measurement.
-    for b in range(trace[:, :, 0].max() + 1):
-        g = b % cfg.gpus
-        if len(residency[g]) < cfg.budget:
-            residency[g][int(b)] = 0
 
     def draw_time(state):
         mu = cal.draw_ms.get(state) or float(np.mean(list(cal.draw_ms.values())))
@@ -59,38 +64,60 @@ def simulate_online(trace: np.ndarray, cal: Calibration, cfg: OnlineConfig) -> l
     def hosts(block):
         return [g for g in range(cfg.gpus) if block in residency[g]]
 
-    def shared(block):
-        return sum(1 for b in window if b == block) >= cfg.threshold
+    def touch(g, block, slot):
+        if block in residency[g]:
+            residency[g].pop(block)
+        residency[g][block] = slot
 
-    replicas_done = 0
+    def evict_replica(g):
+        """Drop the least-recently-used *replica* (non-home) block on card g."""
+        for b in list(residency[g]):
+            if b != home.get(b):
+                residency[g].pop(b)
+                return True
+        return False
+
+    # Initial home sharding, preloaded before measurement.  The home copy is pinned.
+    for b in range(n_blocks):
+        g = home[b]
+        if len(residency[g]) < cfg.budget:
+            residency[g][b] = 0
+
     replication_ms = 0.0
+    uniform_rate = cfg.window * tenants / n_blocks  # accesses per block in a full window
     for s in range(slots):
+        # Proactively replicate the current hot blocks (past window only -- no
+        # future peek).  Background prefetch: does not block serving.
+        heat = Counter(recent)
+        hot = [b for b, c in heat.items() if c >= cfg.hot_factor * uniform_rate]
+        for block in hot:
+            if len(hosts(block)) >= cfg.max_replicas:
+                continue
+            candidates = [g for g in range(cfg.gpus) if block not in residency[g]]
+            if not candidates:
+                continue
+            g = min(candidates, key=lambda x: busy[x])
+            if len(residency[g]) >= cfg.budget and not evict_replica(g):
+                continue
+            residency[g][block] = s
+            replication_ms += cal.load_ms
+
         for t in range(tenants):
             block, state = int(trace[t, s, 0]), int(trace[t, s, 1])
-            window.append(block)
+            recent.append(block)
 
             hs = hosts(block)
-            # Replicate a shared hotspot to the least-loaded card as a background
-            # prefetch (does not block serving; only demand misses block).
-            if (shared(block) and len(hs) < cfg.max_replicas
-                    and replicas_done < cfg.max_total_replicas):
-                candidates = [g for g in range(cfg.gpus)
-                              if block not in residency[g] and len(residency[g]) < cfg.budget]
-                if candidates:
-                    g = min(candidates, key=lambda x: busy[x])
-                    residency[g][block] = s
-                    replication_ms += cal.load_ms
-                    replicas_done += 1
-                    hs = hosts(block)
-
             if hs:
                 g = min(hs, key=lambda x: busy[x])
             else:
+                # demand miss: load onto the least-loaded card (pay the upload).
                 g = min(range(cfg.gpus), key=lambda x: busy[x])
-                if len(residency[g]) >= cfg.budget:
-                    residency[g].pop(next(iter(residency[g])))
-                residency[g][block] = s
+                if len(residency[g]) >= cfg.budget and not evict_replica(g):
+                    evict_replica(g)
+                touch(g, block, s)
                 busy[g] += cal.load_ms
+            touch(g, block, s)
+
             due = (s + t / tenants) * 1000.0 / 60.0
             start = max(due, busy[g])
             ready = start + draw_time(state)

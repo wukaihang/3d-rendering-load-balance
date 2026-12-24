@@ -46,12 +46,20 @@
 环境：CUDA 13.2（`sm_89`）、g++ 11、Python 3.12、NumPy；数据已随仓库提供（`data/`）。
 
 ```bash
-# 冒烟测试（最小范围，约 3–5 分钟）
+# 无 GPU 环境的可验证检查：C1 图块证书反例 + 第四章容量/在线复算
+bash scripts/check_cpu.sh
+
+# 阶段评估复核（纯 Python 断言）
+PYTHONDONTWRITEBYTECODE=1 python3 docs/阶段评估-50981ea/recheck.py
+
+# 冒烟测试（最小范围，需 GPU，约 3–5 分钟）
 bash scripts/smoke.sh
 
-# 完整主实验（R1 + R2，六类脚本，1080p/540p，含对比与消融）
+# 完整主实验（R1 + R2，六类脚本，1080p/540p，含对比与消融；需 GPU）
 bash scripts/run_main.sh
 ```
+
+> 调整后的第三、四章研究主线与 P0–P3 实施计划见 [docs/阶段评估-50981ea/README.md](docs/阶段评估-50981ea/README.md)。
 
 ## 数据来源
 
