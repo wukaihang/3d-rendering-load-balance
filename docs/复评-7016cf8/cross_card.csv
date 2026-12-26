@@ -1,0 +1,7 @@
+fit,test,predicted_ms,pooled_observed_ms,absolute_relative_error_pct,predicted_pass,observed_pass
+2,3,11.24,8.27,35.91,8,8
+2,4,6.78,5.78,17.3,8,8
+3,2,1523.18,1730.78,11.99,0,0
+3,4,5.65,5.78,2.25,8,8
+4,2,1510.96,1730.78,12.7,0,0
+4,3,6.89,8.27,16.69,8,8

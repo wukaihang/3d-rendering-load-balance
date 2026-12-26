@@ -1,6 +1,9 @@
 # 大型真实模型数据（可用 src/renderer/prepare.py 重新下载）
 /data/R1/
 /data/R2/
+# REGIS II 原始 NetCDF 和下载中的临时文件
+/data/REGIS/*.nc
+/data/REGIS/*.nc.part
 
 # Python 字节码
 __pycache__/
