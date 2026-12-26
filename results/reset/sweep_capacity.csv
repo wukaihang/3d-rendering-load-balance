@@ -1,0 +1,13 @@
+mix,method,strict,majority,tested_max
+sweep,affinity,3,3,12
+sweep,burst,3,3,12
+sweep,equal,3,3,12
+sweep,frey,3,3,12
+sweep,heat,3,3,12
+sweep,jaros,3,3,12
+sweep,opposite,3,3,12
+sweep,pair,3,3,12
+sweep,readers,3,3,12
+sweep,rescue,3,3,12
+sweep,wait,3,3,12
+sweep,window,3,3,12

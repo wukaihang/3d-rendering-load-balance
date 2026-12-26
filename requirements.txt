@@ -1,2 +1,5 @@
 # Python 运行时依赖
 numpy>=2.0
+
+h5py>=3.10
+pandas>=2.2

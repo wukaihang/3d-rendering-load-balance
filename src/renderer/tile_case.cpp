@@ -1,65 +1,9 @@
-// CPU counterexample for the Chapter 3 pre-render tile determination.
-//
-// The weak per-tile summary (visible-group bitmask + min/max winner depth)
-// emitted by `tileSummary` is *not* a sufficient condition for pixel-identical
-// reuse.  A clipping-plane advance can remove a whole strip of a flat group
-// (pixels become background) while the visible-group set and the min/max depth
-// interval stay exactly the same, so the weak summary declares the tile
-// reusable even though its pixels changed.
-//
-// The exact certificate of the old `cache.cu` (C1) stores, per tile, the
-// tallest clip height of the anchor winners (`low`) and the nearest clip height
-// at which any other group would poke through (`tau`).  Its `valid` check
-// refuses reuse the moment `clip_d < low`, catching this case.
-//
-// Build (no CUDA needed; uses the renderer's CPU raster path):
-//   g++ -O2 -std=c++17 -I src/renderer src/renderer/tile_case.cpp -o /tmp/tile_case
-//   /tmp/tile_case
-#include "geometry.hpp"
+// A flat surface loses pixels while its group mask and depth interval stay constant.
+// Exercise the same certificate routines used by the GPU renderer.
+#include "certificate.hpp"
 
 namespace {
-
 constexpr int TILE = 32;
-
-struct Record {
-    unsigned a = 0xffffffffu;
-    unsigned wins[64] = {0};
-    unsigned thresholds[3] = {~0u, ~0u, ~0u};
-    int group[3] = {-1, -1, -1};
-};
-
-void summarize(const CertRaw& raw, int t, Record& r, bool exact) {
-    r.a = raw.low[t];
-    for (int i = 0; i < 64; i++) r.wins[i] = raw.wins[64 * t + i];
-    for (int i = 0; i < 3; i++) { r.thresholds[i] = ~0u; r.group[i] = -1; }
-    if (!exact) return;
-    for (int g = 1; g < 2048; g++) {
-        unsigned h = raw.tau[t * 2048 + g];
-        if (h >= r.thresholds[2]) continue;
-        int i = 2;
-        while (i && r.thresholds[i - 1] > h) {
-            r.thresholds[i] = r.thresholds[i - 1];
-            r.group[i] = r.group[i - 1];
-            --i;
-        }
-        r.thresholds[i] = h;
-        r.group[i] = g;
-    }
-}
-
-bool hides(const Camera& c, int g) {
-    return g == c.hidden[0] || g == c.hidden[1] || g == c.hidden[2];
-}
-
-bool valid(const Record& r, const Camera& c, bool exact) {
-    if (c.hidden[2] || orderedHeight(c.d) < r.a) return false;
-    for (int g : c.hidden)
-        if (g && (r.wins[g / 32] & (1u << (g % 32)))) return false;
-    if (!exact) return true;
-    for (int i = 0; i < 3; i++)
-        if (r.thresholds[i] <= orderedHeight(c.d) && !hides(c, r.group[i])) return false;
-    return true;
-}
 
 void render(const vector<Tri>& tris, const Camera& cam, Image img) {
     for (unsigned i = 0; i < tris.size(); i++) raster(tris[i], i, cam, img);
@@ -141,12 +85,12 @@ int main() {
     vector<unsigned> low(nt, 0u), wins(nt * 64, 0u), tau(nt * 2048, ~0u);
     CertRaw raw{aKeys.data(), low.data(), wins.data(), tau.data(), TILE, nx};
     for (unsigned i = 0; i < tris.size(); i++)
-        raster<true>(tris[i], i, cand, {nullptr, nullptr, 0, w * h}, raw);
-    Record rec;
-    summarize(raw, 0, rec, /*exact=*/true);
+        raster<true>(tris[i], i, base, {nullptr, nullptr, 0, w * h}, raw);
+    CertRecord rec;
+    summarizeCert(raw, 0, rec);
 
     bool weakSame = (gA == gC) && (dminA == dminC) && (dmaxA == dmaxC);
-    bool certReuse = valid(rec, cand, /*exact=*/true);
+    bool certReuse = validCert(rec, cand);
 
     std::cout << "visible_pixels   anchor=" << visA << " candidate=" << visC << "\n";
     std::cout << "group_mask       anchor=0x" << std::hex << gA
@@ -157,7 +101,7 @@ int main() {
     std::cout << "weak_summary     " << (weakSame ? "REUSE (declares reusable)" : "re-render") << "\n";
     std::cout << "C1_certificate   " << (certReuse ? "reuse" : "RE-RENDER (correct)") << "\n";
 
-    if (!weakSame || certReuse) {
+    if (!changed || !weakSame || certReuse || !validCert(rec, base)) {
         std::cerr << "FAIL: expected weak summary to falsely reuse while C1 re-renders\n";
         return 1;
     }

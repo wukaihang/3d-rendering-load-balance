@@ -1,27 +1,30 @@
 #!/usr/bin/env bash
-# 无 GPU 环境的可验证检查：C1 图块证书反例 + 第四章纯 Python 复算。
-# 用法：bash scripts/check_cpu.sh
 set -euo pipefail
-cd "$(dirname "$0")/.."   # project root
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+g++ -O2 -std=c++17 -I src/renderer src/renderer/tile_case.cpp -o "$work/tile_case"
+"$work/tile_case"
 
-echo "=== 1) C1 图块证书反例（CPU 光栅，验证弱摘要不足、C1 正确）==="
-g++ -O2 -std=c++17 -I src/renderer src/renderer/tile_case.cpp -o /tmp/tile_case
-/tmp/tile_case
+python3 -B - <<'PY'
+import csv
+from src.reset.policy import CAP, METHODS, layout, score, trace
 
-echo
-echo "=== 2) 第四章容量模型 + 在线算法复算（纯 Python）==="
-PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
-  python3 -m src.chapter4.run . /tmp/ch4_cpu
-
-echo
-echo "=== 关键断言 ==="
-PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
-from pathlib import Path
-from src.chapter4 import capacity
-rows = capacity.load_rows(Path('data/m00'))
-cal = capacity.calibrate(rows)
-r = capacity.capacity(cal, 8, 60, 3, 'wide', None)
-assert r['pass_tenants'] == 8 and r['worst_p95_ms'] < 12.0, r
-print(f"3卡 wide: worst_p95={r['worst_p95_ms']:.2f}ms pass={r['pass_tenants']}/8  (修复前为 156.5ms/2)")
-print("check_cpu OK")
+with open('data/交互状态序列.csv', encoding='utf-8-sig') as f:
+    rows = list(csv.DictReader(f))
+for name in ('W5', 'W6'):
+    assert [int(r['frame']) for r in rows if r['dataset']=='R2' and r['trace']==name] == list(range(600))
+pilot = trace('shared', 16, 41, 8)
+assert pilot == trace('shared', 16, 41, 8)
+assert trace('surprise', 16, 41) != trace('surprise', 16, 42)
+for method in METHODS:
+    cards = layout(method, pilot, 41)
+    assert len(cards) == 4 and set().union(*cards) == set(range(16))
+    assert all(len(c) == len(set(c)) <= CAP for c in cards)
+    if method in ('rescue', 'window', 'burst', 'readers'):
+        assert cards == layout('pair', pilot, 41)
+for users, duration in [(1, 32), (8, 4)]:
+    result = score(users, duration, 1, [(0, 6)]*2, 6, 4, 0, 0.2)
+    assert (result[-1] > 0) == (users == 8)
+print('Trace, placement and equal-hit checks passed')
 PY

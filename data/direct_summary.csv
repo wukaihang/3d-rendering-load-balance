@@ -1,5 +1,0 @@
-zoom,method,p95_ms,min_round_p95_ms,max_round_p95_ms,mean_ms,miss60_pct_all,miss30_pct_all,mean_remote_B,paired_total_speedup,wins_p95,wins_total
-1,single,16.743502,16.742625,16.744852,16.134246,14.125,0,0,1.0,0,0
-1,direct,15.237856,15.236601,15.238882,14.629416,0,0,0,1.103,5,5
-2,single,16.945226,16.944241,16.946035,16.255011,38.0,0,0,1.0,0,0
-2,direct,15.433931,15.432438,15.434825,14.746333,0,0,0,1.1023,5,5
