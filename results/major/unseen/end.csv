@@ -1,0 +1,5 @@
+index, temperature.gpu, clocks.current.sm [MHz], power.draw [W]
+0, 48, 2700 MHz, 164.60 W
+1, 41, 2730 MHz, 120.64 W
+2, 43, 2760 MHz, 112.85 W
+3, 41, 2520 MHz, 84.29 W

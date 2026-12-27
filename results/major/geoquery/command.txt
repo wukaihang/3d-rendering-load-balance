@@ -1,0 +1,1 @@
+bash scripts/major_query.sh /tmp/mrev/geo-model /root/projects/3d-rendering-load-balance/results/major/geoquery geomol

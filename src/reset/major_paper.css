@@ -1,0 +1,31 @@
+:root{color-scheme:light;--text:#172c40;--accent:#006761;--line:#c4d6dc;--muted:#41566a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:#fafcfb;font:17px/1.82 Georgia,"Noto Serif CJK SC","Songti SC","SimSun",serif}
+.layout{display:grid;grid-template-columns:16em minmax(0,59em);max-width:83em;margin:auto;padding:2em 2.4em;gap:3.4em}
+aside{position:sticky;top:2em;align-self:start;max-height:calc(100vh - 5em);overflow:auto;border-left:3px solid var(--line);padding-left:1.2em}
+aside,table,h1,h2,h3,strong,.caption{font-family:Arial,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+aside span{display:block;color:var(--accent);font-weight:bold;font-size:1.06em;border-bottom:1px solid var(--line);padding-bottom:.55em;margin-bottom:.75em}
+aside a{display:block;color:var(--muted);font-size:.87em;text-decoration:none;padding:.38em 0;line-height:1.55}
+main{min-width:0;background:white;box-shadow:0 6px 40px #173a4a0a;padding:1.5em 2.5em 3em}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.2em;overflow-wrap:anywhere}
+a:hover,a:focus{color:#95432a;text-decoration:underline}
+h1{font-size:1.65em;line-height:1.45;text-align:center;margin:1.2em 0}
+h2{font-size:1.34em;border-bottom:1px solid var(--line);padding-bottom:.35em;margin:2.1em 0 .85em}
+h3{font-size:1.16em;color:var(--accent);margin-top:1.65em}
+p{margin:.75em 0;text-align:justify}
+p:has(img){text-align:center}
+p.caption{font-size:.91em;line-height:1.7;color:var(--muted);margin:.55em 0 .7em}
+img{max-width:100%;height:auto}
+.scroll,pre,math[display="block"]{overflow:auto}
+.scroll{margin:.8em 0 1.5em}
+table{width:100%;border-collapse:collapse;font-size:.858em;font-variant-numeric:tabular-nums;line-height:1.55;border-top:1.5px solid var(--text);border-bottom:1.5px solid var(--text)}
+thead{color:var(--text);background:#dfebef;border-bottom:1px solid var(--line)}
+tr:nth-child(even){background-color:#f3f7f9}
+th,td{padding:.49em .55em;min-width:3.0em;word-break:normal}
+td:first-child,th:first-child{text-align:left}
+code,pre{font: .9em/1.57 "DejaVu Sans Mono",Consolas,monospace;color:#184751}
+pre{background:#f3f7f9;border-left:3px solid var(--accent);padding:1em;font-size:1em}
+math{font-size:1.09em}
+math[display="block"]{padding:.4em 0}
+@media(max-width:1020px){.layout{display:block;padding:.6em}aside{position:static;max-height:none;margin-bottom:1.25em}nav{display:flex;flex-flow:row wrap;gap:.2em 1em}aside>a{display:none}main{padding:1em}body{font-size:16px}}
+@media print{body{font-size:10pt;background:white}main{padding:0;box-shadow:none}.layout{display:block;padding:0}aside{display:none}h2,h3,.caption{break-after:avoid}tr,img,pre{break-inside:avoid}a{text-decoration:none}table{font-size:8pt}}

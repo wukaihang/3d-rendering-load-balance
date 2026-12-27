@@ -1,0 +1,7 @@
+version,layout,cards,initial_rows,invalid_counts,max_discrepancy,checked_outputs,mismatches
+before,one,1,216,15,433,432,0
+after,one,1,216,0,0,432,0
+before,row,4,864,16,164,432,0
+after,row,4,864,0,0,432,0
+before,layer,4,864,21,192,432,0
+after,layer,4,864,0,0,432,0

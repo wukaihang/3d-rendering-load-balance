@@ -1,25 +1,35 @@
-# 多 GPU 剖切渲染与多租户容量实验
+# 多 GPU 地层裁剪与多租户渲染
 
-[实验方案、结果与论文裁决](docs/方案重设-7016cf8/README.md) · [复算说明与数据索引](docs/方案重设-7016cf8/复算.md) · [原始记录与统计表](results/reset/)
+| 内容 | 文档 | 实验记录 |
+|---|---|---|
+| 第三章　面向交互式地层裁剪的多 GPU 增量可见性维护方法 | [论文](docs/第三章小论文/中文稿.md) · [第三章](docs/第三章小论文/第三章.md) · [配套材料](docs/第三章小论文/README.md) · [审稿回复](docs/第三章小论文/审稿回复.md) | [实验索引](results/major/README.md) · [版本清单](docs/第三章小论文/实验版本清单.md) |
+| 第四章　数据驻留、请求调度与容量 | [实验结果](docs/第四章/README.md) · [复算说明](docs/第四章/复算.md) | [多租户实验及借卡回放](results/reset/) |
 
-第三章验证固定正交投影下的剖切与显隐证书，测量跳过几何簇对光栅化和整段成图的影响。第四章用真实地层和地形块回放多租户脚本，测量全员达标容量。准入与借卡采用离线回放。保留所有对照、消融及失败轮。
+## 复算与检查
 
-## 复算
+在仓库根目录执行。复算使用保存的测量记录，无需显卡或原始模型。构造器和 CPU 反例需要支持 C++17 的 g++。
 
-在仓库根目录执行，统计复算无需显卡和原始模型。CPU 反例需要支持 C++17 的 g++。
+第三章大修版包含两批历史补测及新增实验，统一入口核验封存文件并在新目录中复算。
+
+```bash
+python3 -m pip install -r requirements-major.txt
+bash scripts/major_recompute.sh
+python3 src/reset/major_plans.py
+```
+
+原有分项检查与第四章复算仍可单独执行。
 
 ```bash
 python3 -m pip install -r requirements.txt
 bash scripts/check_cpu.sh
+bash scripts/coord.sh stats
+python3 src/reset/revision_exhaustive.py
+python3 src/reset/revision_stats.py
 bash scripts/reset.sh stats
 ```
 
-[实验入口](scripts/reset.sh) 默认把统计表写入新的临时目录。传入第二个参数可指定空目录。
-
 ## 真机重测
 
-`bash scripts/reset.sh measure` 按清单下载并校验缺失的输入，导出紧凑几何后运行四卡实验。请先核对[环境与资源要求](docs/方案重设-7016cf8/复算.md)，全量输入需要约 111 GB 锁页主存。
-
-- [REGIS II](data/REGIS/README.md)、[Rockies](data/Rockies/README.md)、[Plains](data/Plains/README.md)、[Midwest](data/Midwest/README.md) 提供数据来源和派生方式。[交互脚本](data/交互状态序列.csv) 保留 R2 的 W5、W6 操作模板，各 600 帧。
-- [渲染基础代码](src/renderer/) 包含几何、证书、传输和弱摘要反例。
-- [实验实现](src/reset/) 包含输入导出、成图、异步换入、放置策略、统计和联合回放。
+- 第三章大修版按[复现说明](docs/第三章小论文/复现说明.md)准备对应模型，使用 `scripts/major_rerun.sh` 从各批冻结快照重测。旧入口 `scripts/coord.sh` 和 `scripts/revision_all.sh` 使用工作树源码。
+- 第四章使用 `bash scripts/reset.sh measure`。全量输入需要约 111 GB 锁页主存，详见[环境与资源要求](docs/第四章/复算.md)。
+- 数据来源见 [REGIS II](data/REGIS/README.md)、[Rockies](data/Rockies/README.md)、[Plains](data/Plains/README.md) 和 [Midwest](data/Midwest/README.md)。

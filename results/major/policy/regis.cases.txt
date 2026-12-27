@@ -1,0 +1,4 @@
+streak1 1 360
+alternating1 1 360
+streak4 4 360
+alternating4 4 360

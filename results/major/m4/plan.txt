@@ -1,0 +1,4 @@
+fresh cells.bin 4 15 dense sparse K11 joint final
+cross dgm/cells.bin 4 15 dense sparse K11 joint final
+control_fresh cells.bin 4 6 V DU costV3 incV fullID final
+control_cross dgm/cells.bin 4 6 V DU costV3 incV fullID final

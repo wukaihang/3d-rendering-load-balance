@@ -1,0 +1,1 @@
+bash scripts/major_geomol.sh /tmp/mrev/geo-model /root/projects/3d-rendering-load-balance/results/major/geo /root/projects/3d-rendering-load-balance/results/major/m5

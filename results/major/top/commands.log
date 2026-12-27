@@ -1,0 +1,55 @@
+++ date -u +%FT%TZ
+++ bash scripts/reset_env.sh /root/projects/3d-rendering-load-balance/results/major/top
+++ nvidia-smi topo -m
+++ nvidia-smi --query-gpu=index,name,memory.used,temperature.gpu,clocks.sm,power.limit --format=csv
+++ lscpu
+++ nvcc --version
+++ g++ --version
+++ files=(src/reset/*.{cu,cuh,py} src/renderer/*.{cuh,hpp} scripts/{major*.sh,reset_env.sh} results/coord/{trace.csv,*.txt} results/revision/{trace.csv,space.txt,parallel/{cases.txt,trace.csv},sources.sha256})
+++ sha256sum src/reset/coord.cu src/reset/major_arch.cu src/reset/major_boundary.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_bands.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/major_top.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_arch.py src/reset/major_cases.py src/reset/major_freeze.py src/reset/major_history.py src/reset/major_layout.py src/reset/major_states.py src/reset/major_stats.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_arch.sh scripts/major_boundary.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_holdout.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_near.sh scripts/major_prefix.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ tar -czf /root/projects/3d-rendering-load-balance/results/major/top/sources.tar.gz src/reset/coord.cu src/reset/major_arch.cu src/reset/major_boundary.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_bands.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/major_top.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_arch.py src/reset/major_cases.py src/reset/major_freeze.py src/reset/major_history.py src/reset/major_layout.py src/reset/major_states.py src/reset/major_stats.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_arch.sh scripts/major_boundary.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_holdout.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_near.sh scripts/major_prefix.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ cd /tmp/ch3
+++ sha256sum cells.bin dgm/cells.bin
+++ diff /dev/fd/63 /dev/fd/62
++++ cut '-d ' -f1 /root/projects/3d-rendering-load-balance/results/major/top/models.sha256
++++ tail -2 results/revision/sources.sha256
++++ cut '-d ' -f1
+++ tar -xzf /root/projects/3d-rendering-load-balance/results/major/top/sources.tar.gz -C /tmp/tmp.pAF4hSWYhC
+++ cd /tmp/tmp.pAF4hSWYhC
+++ sha256sum --quiet -c /root/projects/3d-rendering-load-balance/results/major/top/sources.sha256
+++ flags=(-O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer)
++ compile edges src/reset/revision_edges.cu
++ local target=edges source=src/reset/revision_edges.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer src/reset/revision_edges.cu -o /tmp/tmp.pAF4hSWYhC/edges
++ cd /tmp/tmp.pAF4hSWYhC
++ sha256sum edges
++ for arm in top2 top4
++ /tmp/tmp.pAF4hSWYhC/edges top2
++ for arm in top2 top4
++ /tmp/tmp.pAF4hSWYhC/edges top4
++ compile bench src/reset/coord.cu
++ local target=bench source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer src/reset/coord.cu -o /tmp/tmp.pAF4hSWYhC/bench
++ cd /tmp/tmp.pAF4hSWYhC
++ sha256sum bench
++ export PARALLEL_LISTS=1
++ PARALLEL_LISTS=1
++ PREFIX_DIAG=/tmp/tmp.pAF4hSWYhC/prefix.csv
++ measure parallel cells.bin results/revision/parallel/trace.csv results/revision/parallel/cases.txt 6 V final list sorted top2 top4
++ local tag=parallel model=cells.bin trace=results/revision/parallel/trace.csv cases=results/revision/parallel/cases.txt repeats=6
++ shift 5
++ cp results/revision/parallel/trace.csv /root/projects/3d-rendering-load-balance/results/major/top/parallel.trace.csv
++ cp results/revision/parallel/cases.txt /root/projects/3d-rendering-load-balance/results/major/top/parallel.cases.txt
++ printf '%s %s %s %s %s\n' parallel cells.bin 4 6 'V final list sorted top2 top4'
++ DETAILS=/tmp/tmp.pAF4hSWYhC/parallel.audit
++ gzip -n
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/top/parallel.wall
++ /tmp/tmp.pAF4hSWYhC/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/top/parallel.trace.csv /root/projects/3d-rendering-load-balance/results/major/top/parallel.cases.txt 6 1 V final list sorted top2 top4
++ gzip -nc /tmp/tmp.pAF4hSWYhC/parallel.audit
++ gzip -nc /tmp/tmp.pAF4hSWYhC/prefix.csv
++ finish
++ date -u +%FT%TZ
++ nvidia-smi --query-gpu=index,temperature.gpu,clocks.sm,power.draw --format=csv
++ set +x

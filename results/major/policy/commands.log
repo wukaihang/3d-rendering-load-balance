@@ -1,0 +1,58 @@
+++ date -u +%FT%TZ
+++ bash scripts/reset_env.sh /root/projects/3d-rendering-load-balance/results/major/policy
+++ nvidia-smi topo -m
+++ nvidia-smi --query-gpu=index,name,memory.used,temperature.gpu,clocks.sm,power.limit --format=csv
+++ lscpu
+++ nvcc --version
+++ g++ --version
+++ files=(src/reset/*.{cu,cuh,py} src/renderer/*.{cuh,hpp} scripts/{major*.sh,reset_env.sh} results/coord/{trace.csv,*.txt} results/revision/{trace.csv,space.txt,parallel/{cases.txt,trace.csv},sources.sha256})
+++ sha256sum src/reset/coord.cu src/reset/major_arch.cu src/reset/major_boundary.cu src/reset/major_policy.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_bands.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/major_top.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_arch.py src/reset/major_cases.py src/reset/major_diagnostics.py src/reset/major_freeze.py src/reset/major_history.py src/reset/major_inventory.py src/reset/major_layout.py src/reset/major_policy.py src/reset/major_states.py src/reset/major_stats.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_arch.sh scripts/major_boundary.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_holdout.sh scripts/major_isolate.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_near.sh scripts/major_policy.sh scripts/major_prefix.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ tar -czf /root/projects/3d-rendering-load-balance/results/major/policy/sources.tar.gz src/reset/coord.cu src/reset/major_arch.cu src/reset/major_boundary.cu src/reset/major_policy.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_bands.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/major_top.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_arch.py src/reset/major_cases.py src/reset/major_diagnostics.py src/reset/major_freeze.py src/reset/major_history.py src/reset/major_inventory.py src/reset/major_layout.py src/reset/major_policy.py src/reset/major_states.py src/reset/major_stats.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_arch.sh scripts/major_boundary.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_holdout.sh scripts/major_isolate.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_near.sh scripts/major_policy.sh scripts/major_prefix.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ cd /tmp/ch3
+++ sha256sum cells.bin dgm/cells.bin
+++ diff /dev/fd/63 /dev/fd/62
++++ cut '-d ' -f1 /root/projects/3d-rendering-load-balance/results/major/policy/models.sha256
++++ tail -2 results/revision/sources.sha256
++++ cut '-d ' -f1
+++ tar -xzf /root/projects/3d-rendering-load-balance/results/major/policy/sources.tar.gz -C /tmp/tmp.I1Kt1RLUqO
+++ cd /tmp/tmp.I1Kt1RLUqO
+++ sha256sum --quiet -c /root/projects/3d-rendering-load-balance/results/major/policy/sources.sha256
+++ flags=(-O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer)
++ printf 'bash %q %q %q %q\n' scripts/major_policy.sh /tmp/ch3 /root/projects/3d-rendering-load-balance/results/major/policy /root/projects/3d-rendering-load-balance/results/major/derived/state/training.csv
++ cp /root/projects/3d-rendering-load-balance/results/major/derived/state/training.csv /root/projects/3d-rendering-load-balance/results/major/policy/training.csv
++ cut -d, -f1-4 /root/projects/3d-rendering-load-balance/results/major/policy/training.csv
++ tail -n +2
++ tr , ' '
++ python3 src/reset/major_cases.py /tmp/tmp.I1Kt1RLUqO policy
++ cd /root/projects/3d-rendering-load-balance/results/major/policy
++ sha256sum training.csv prices.txt
++ date -u +%FT%TZ
++ compile policy src/reset/major_policy.cu
++ local target=policy source=src/reset/major_policy.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer src/reset/major_policy.cu -o /tmp/tmp.I1Kt1RLUqO/policy
++ cd /tmp/tmp.I1Kt1RLUqO
++ sha256sum policy
++ for tag in regis dgm
++ model=cells.bin
++ [[ regis == dgm ]]
++ cp /tmp/tmp.I1Kt1RLUqO/policy.csv /root/projects/3d-rendering-load-balance/results/major/policy/regis.trace.csv
++ cp /tmp/tmp.I1Kt1RLUqO/policy.txt /root/projects/3d-rendering-load-balance/results/major/policy/regis.cases.txt
++ echo 'regis cells.bin 4 7 V final list sorted lag known replay'
++ /tmp/tmp.I1Kt1RLUqO/policy /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/policy/regis.trace.csv /root/projects/3d-rendering-load-balance/results/major/policy/regis.cases.txt /root/projects/3d-rendering-load-balance/results/major/policy/prices.txt /root/projects/3d-rendering-load-balance/results/major/policy/regis.wall /tmp/tmp.I1Kt1RLUqO/regis.audit
++ gzip -n
++ gzip -nc /tmp/tmp.I1Kt1RLUqO/regis.audit
++ for tag in regis dgm
++ model=cells.bin
++ [[ dgm == dgm ]]
++ model=dgm/cells.bin
++ cp /tmp/tmp.I1Kt1RLUqO/policy.csv /root/projects/3d-rendering-load-balance/results/major/policy/dgm.trace.csv
++ cp /tmp/tmp.I1Kt1RLUqO/policy.txt /root/projects/3d-rendering-load-balance/results/major/policy/dgm.cases.txt
++ echo 'dgm dgm/cells.bin 4 7 V final list sorted lag known replay'
++ /tmp/tmp.I1Kt1RLUqO/policy /tmp/ch3/dgm/cells.bin /root/projects/3d-rendering-load-balance/results/major/policy/dgm.trace.csv /root/projects/3d-rendering-load-balance/results/major/policy/dgm.cases.txt /root/projects/3d-rendering-load-balance/results/major/policy/prices.txt /root/projects/3d-rendering-load-balance/results/major/policy/dgm.wall /tmp/tmp.I1Kt1RLUqO/dgm.audit
++ gzip -n
++ gzip -nc /tmp/tmp.I1Kt1RLUqO/dgm.audit
++ finish
++ date -u +%FT%TZ
++ nvidia-smi --query-gpu=index,temperature.gpu,clocks.sm,power.draw --format=csv
++ set +x

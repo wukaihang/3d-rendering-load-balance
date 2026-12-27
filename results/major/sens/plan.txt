@@ -1,0 +1,7 @@
+t32c128 cells.bin 4 5 V final
+t8c128 cells.bin 4 5 V final
+t16c128 cells.bin 4 5 V final
+t64c128 cells.bin 4 5 V final
+t32c32 cells.bin 4 5 V final
+t32c64 cells.bin 4 5 V final
+t32c256 cells.bin 4 5 V final

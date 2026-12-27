@@ -1,0 +1,9 @@
+r1 regis dev 3 1 V DU 00 01 10 11
+r2 regis dev 3 1 V DU 11 incV inc
+r3 regis dev 3 1 V DU sDU incV inc sparse
+r4 regis dev 3 1 V incV sDU sparse idDU joint
+r5 regis dev 3 1 V incV idDU joint fullID final
+fresh regis fresh 5 1 V DU costV3 incV fullID final
+cross dgm cross 5 1 V DU costV3 incV fullID final
+pressure regis pressure 5 4 V incV fullID final
+replay regis replay 5 1 V DU costV3 incV fullID final

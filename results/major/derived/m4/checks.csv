@@ -1,0 +1,5 @@
+batch,frames,audit_gpu_frames,wrong,mask_errors
+fresh,45900,10800,0,0
+cross,30600,7200,0,0
+control_fresh,25920,12960,0,0
+control_cross,17280,8640,0,0

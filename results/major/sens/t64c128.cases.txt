@@ -1,0 +1,3 @@
+low 1 60
+high 4 60
+rapid 2 60

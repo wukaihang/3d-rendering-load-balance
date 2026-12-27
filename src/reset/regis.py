@@ -35,17 +35,17 @@ def get_file():
     verify(MODEL)
 
 
-def export(out):
+def export(out, model_path=MODEL, layers=132):
     # Keep one top per mapped unit. Use a quad iff all four native samples exist.
     # Row bins permit spatial partitioning without reordering cells between arms.
     rows = [[] for _ in range(3250)]
-    with h5py.File(MODEL) as model, (out / "layers.csv").open("w") as f:
-        assert model["top"].shape == (132, 3250, 2800)
+    with h5py.File(model_path) as model, (out / "layers.csv").open("w") as f:
+        assert model["top"].shape == (layers, 3250, 2800)
         assert np.array_equal(model["x"][:], 100 * np.arange(2800))
         assert np.array_equal(model["y"][:], 300000 + 100 * np.arange(3250))
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["group", "layer", "samples", "quads", "min_z_m", "max_z_m"])
-        for layer in range(132):
+        for layer in range(layers):
             z = model["top"][layer]
             valid = np.isfinite(z) & (z != -9999)
             assert np.all((z[valid] > -1400) & (z[valid] < 400))

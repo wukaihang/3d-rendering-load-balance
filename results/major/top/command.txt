@@ -1,0 +1,1 @@
+bash scripts/major_prefix.sh /tmp/ch3 /root/projects/3d-rendering-load-balance/results/major/top

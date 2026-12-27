@@ -1,0 +1,107 @@
+++ date -u +%FT%TZ
+++ bash scripts/reset_env.sh /root/projects/3d-rendering-load-balance/results/major/m4
+++ nvidia-smi topo -m
+++ nvidia-smi --query-gpu=index,name,memory.used,temperature.gpu,clocks.sm,power.limit --format=csv
+++ lscpu
+++ nvcc --version
+++ g++ --version
+++ files=(src/reset/*.{cu,cuh,py} src/renderer/*.{cuh,hpp} scripts/{major*.sh,reset_env.sh} results/coord/{trace.csv,*.txt} results/revision/{trace.csv,space.txt,parallel/{cases.txt,trace.csv},sources.sha256})
+++ sha256sum src/reset/coord.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_freeze.py src/reset/major_history.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_common.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ tar -czf /root/projects/3d-rendering-load-balance/results/major/m4/sources.tar.gz src/reset/coord.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_freeze.py src/reset/major_history.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_common.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ cd /tmp/ch3
+++ sha256sum cells.bin dgm/cells.bin
+++ diff /dev/fd/63 /dev/fd/62
++++ cut '-d ' -f1 /root/projects/3d-rendering-load-balance/results/major/m4/models.sha256
++++ tail -2 results/revision/sources.sha256
++++ cut '-d ' -f1
+++ flags=(-O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer)
++ arms=(dense sparse K11 joint final)
++ compile edges src/reset/revision_edges.cu
++ local target=edges source=src/reset/revision_edges.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer src/reset/revision_edges.cu -o /tmp/tmp.fX3aKpIJZk/edges
++ cd /tmp/tmp.fX3aKpIJZk
++ sha256sum edges
++ for method in "${arms[@]}"
++ echo dense
++ /tmp/tmp.fX3aKpIJZk/edges dense
++ for method in "${arms[@]}"
++ echo sparse
++ /tmp/tmp.fX3aKpIJZk/edges sparse
++ for method in "${arms[@]}"
++ echo K11
++ /tmp/tmp.fX3aKpIJZk/edges K11
++ for method in "${arms[@]}"
++ echo joint
++ /tmp/tmp.fX3aKpIJZk/edges joint
++ for method in "${arms[@]}"
++ echo final
++ /tmp/tmp.fX3aKpIJZk/edges final
++ compile bench src/reset/coord.cu
++ local target=bench source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer src/reset/coord.cu -o /tmp/tmp.fX3aKpIJZk/bench
++ cd /tmp/tmp.fX3aKpIJZk
++ sha256sum bench
++ for dataset in fresh cross
++ file=cells.bin
++ [[ fresh == cross ]]
++ measure fresh cells.bin results/coord/trace.csv results/coord/fresh.txt 15 dense sparse K11 joint final
++ local tag=fresh model=cells.bin trace=results/coord/trace.csv cases=results/coord/fresh.txt repeats=15
++ shift 5
++ cp results/coord/trace.csv /root/projects/3d-rendering-load-balance/results/major/m4/fresh.trace.csv
++ cp results/coord/fresh.txt /root/projects/3d-rendering-load-balance/results/major/m4/fresh.cases.txt
++ printf '%s %s %s %s %s\n' fresh cells.bin 4 15 'dense sparse K11 joint final'
++ DETAILS=/tmp/tmp.fX3aKpIJZk/fresh.audit
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/m4/fresh.wall
++ /tmp/tmp.fX3aKpIJZk/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/m4/fresh.trace.csv /root/projects/3d-rendering-load-balance/results/major/m4/fresh.cases.txt 15 1 dense sparse K11 joint final
++ gzip -n
++ gzip -nc /tmp/tmp.fX3aKpIJZk/fresh.audit
++ for dataset in fresh cross
++ file=cells.bin
++ [[ cross == cross ]]
++ file=dgm/cells.bin
++ measure cross dgm/cells.bin results/coord/trace.csv results/coord/cross.txt 15 dense sparse K11 joint final
++ local tag=cross model=dgm/cells.bin trace=results/coord/trace.csv cases=results/coord/cross.txt repeats=15
++ shift 5
++ cp results/coord/trace.csv /root/projects/3d-rendering-load-balance/results/major/m4/cross.trace.csv
++ cp results/coord/cross.txt /root/projects/3d-rendering-load-balance/results/major/m4/cross.cases.txt
++ printf '%s %s %s %s %s\n' cross dgm/cells.bin 4 15 'dense sparse K11 joint final'
++ DETAILS=/tmp/tmp.fX3aKpIJZk/cross.audit
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/m4/cross.wall
++ /tmp/tmp.fX3aKpIJZk/bench /tmp/ch3/dgm/cells.bin /root/projects/3d-rendering-load-balance/results/major/m4/cross.trace.csv /root/projects/3d-rendering-load-balance/results/major/m4/cross.cases.txt 15 1 dense sparse K11 joint final
++ gzip -n
++ gzip -nc /tmp/tmp.fX3aKpIJZk/cross.audit
++ for dataset in fresh cross
++ file=cells.bin
++ [[ fresh == cross ]]
++ measure control_fresh cells.bin results/coord/trace.csv results/coord/fresh.txt 6 V DU costV3 incV fullID final
++ local tag=control_fresh model=cells.bin trace=results/coord/trace.csv cases=results/coord/fresh.txt repeats=6
++ shift 5
++ cp results/coord/trace.csv /root/projects/3d-rendering-load-balance/results/major/m4/control_fresh.trace.csv
++ cp results/coord/fresh.txt /root/projects/3d-rendering-load-balance/results/major/m4/control_fresh.cases.txt
++ printf '%s %s %s %s %s\n' control_fresh cells.bin 4 6 'V DU costV3 incV fullID final'
++ DETAILS=/tmp/tmp.fX3aKpIJZk/control_fresh.audit
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/m4/control_fresh.wall
++ /tmp/tmp.fX3aKpIJZk/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/m4/control_fresh.trace.csv /root/projects/3d-rendering-load-balance/results/major/m4/control_fresh.cases.txt 6 1 V DU costV3 incV fullID final
++ gzip -n
++ gzip -nc /tmp/tmp.fX3aKpIJZk/control_fresh.audit
++ for dataset in fresh cross
++ file=cells.bin
++ [[ cross == cross ]]
++ file=dgm/cells.bin
++ measure control_cross dgm/cells.bin results/coord/trace.csv results/coord/cross.txt 6 V DU costV3 incV fullID final
++ local tag=control_cross model=dgm/cells.bin trace=results/coord/trace.csv cases=results/coord/cross.txt repeats=6
++ shift 5
++ cp results/coord/trace.csv /root/projects/3d-rendering-load-balance/results/major/m4/control_cross.trace.csv
++ cp results/coord/cross.txt /root/projects/3d-rendering-load-balance/results/major/m4/control_cross.cases.txt
++ printf '%s %s %s %s %s\n' control_cross dgm/cells.bin 4 6 'V DU costV3 incV fullID final'
++ DETAILS=/tmp/tmp.fX3aKpIJZk/control_cross.audit
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/m4/control_cross.wall
++ gzip -n
++ /tmp/tmp.fX3aKpIJZk/bench /tmp/ch3/dgm/cells.bin /root/projects/3d-rendering-load-balance/results/major/m4/control_cross.trace.csv /root/projects/3d-rendering-load-balance/results/major/m4/control_cross.cases.txt 6 1 V DU costV3 incV fullID final
++ gzip -nc /tmp/tmp.fX3aKpIJZk/control_cross.audit
++ finish
++ date -u +%FT%TZ
++ nvidia-smi --query-gpu=index,temperature.gpu,clocks.sm,power.draw --format=csv
++ set +x

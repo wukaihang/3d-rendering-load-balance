@@ -1,0 +1,4 @@
+projection,eligible,required,old,invalid,cull_error,keep_error,local_error,cache_error,global_error,tile_edge,viewport_edge,near_threshold,admitted,samples,lost_valid,near_samples,near_eligible,near_old
+3,29076,24550,8094,6229,0,0,0,0,0,35035,2205,6282,11393,81935,0,0,0,0
+4,38079,33185,9013,7214,0,0,0,0,0,51100,2205,5624,15725,113295,0,31360,11156,2500
+5,52263,47771,14027,12305,0,0,0,0,0,66640,4655,7512,22952,162015,0,80080,26172,9214

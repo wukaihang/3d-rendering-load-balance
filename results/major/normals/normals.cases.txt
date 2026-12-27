@@ -1,0 +1,12 @@
+oblique1a213 1 180
+horizontal1a213 1 180
+open1a213 1 180
+oblique1a250 1 180
+horizontal1a250 1 180
+open1a250 1 180
+oblique4a213 4 180
+horizontal4a213 4 180
+open4a213 4 180
+oblique4a250 4 180
+horizontal4a250 4 180
+open4a250 4 180

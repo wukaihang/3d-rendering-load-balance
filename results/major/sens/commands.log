@@ -1,0 +1,179 @@
+++ date -u +%FT%TZ
+++ bash scripts/reset_env.sh /root/projects/3d-rendering-load-balance/results/major/sens
+++ nvidia-smi topo -m
+++ nvidia-smi --query-gpu=index,name,memory.used,temperature.gpu,clocks.sm,power.limit --format=csv
+++ lscpu
+++ nvcc --version
+++ g++ --version
+++ files=(src/reset/*.{cu,cuh,py} src/renderer/*.{cuh,hpp} scripts/{major*.sh,reset_env.sh} results/coord/{trace.csv,*.txt} results/revision/{trace.csv,space.txt,parallel/{cases.txt,trace.csv},sources.sha256})
+++ sha256sum src/reset/coord.cu src/reset/major_boundary.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_cases.py src/reset/major_freeze.py src/reset/major_history.py src/reset/major_layout.py src/reset/major_states.py src/reset/major_stats.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_boundary.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_holdout.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_near.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ tar -czf /root/projects/3d-rendering-load-balance/results/major/sens/sources.tar.gz src/reset/coord.cu src/reset/major_boundary.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_cases.py src/reset/major_freeze.py src/reset/major_history.py src/reset/major_layout.py src/reset/major_states.py src/reset/major_stats.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_boundary.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_holdout.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_near.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ cd /tmp/ch3
+++ sha256sum cells.bin dgm/cells.bin
+++ diff /dev/fd/63 /dev/fd/62
++++ cut '-d ' -f1 /root/projects/3d-rendering-load-balance/results/major/sens/models.sha256
++++ tail -2 results/revision/sources.sha256
++++ cut '-d ' -f1
+++ tar -xzf /root/projects/3d-rendering-load-balance/results/major/sens/sources.tar.gz -C /tmp/tmp.8xziLoOURd
+++ cd /tmp/tmp.8xziLoOURd
+++ sha256sum --quiet -c /root/projects/3d-rendering-load-balance/results/major/sens/sources.sha256
+++ flags=(-O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer)
++ python3 src/reset/major_cases.py /tmp/tmp.8xziLoOURd representative
++ for pair in 32:128 8:128 16:128 64:128 32:32 32:64 32:256
++ tile=32
++ cluster=128
++ tag=t32c128
++ compile t32c128 src/reset/coord.cu -DTILE_SIDE=32 -DCLUSTER=128
++ local target=t32c128 source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -DTILE_SIDE=32 -DCLUSTER=128 src/reset/coord.cu -o /tmp/tmp.8xziLoOURd/t32c128
++ cd /tmp/tmp.8xziLoOURd
++ sha256sum t32c128
++ ln -sfn t32c128 /tmp/tmp.8xziLoOURd/bench
++ measure t32c128 cells.bin /tmp/tmp.8xziLoOURd/representative.csv /tmp/tmp.8xziLoOURd/representative.txt 5 V final
++ local tag=t32c128 model=cells.bin trace=/tmp/tmp.8xziLoOURd/representative.csv cases=/tmp/tmp.8xziLoOURd/representative.txt repeats=5
++ shift 5
++ cp /tmp/tmp.8xziLoOURd/representative.csv /root/projects/3d-rendering-load-balance/results/major/sens/t32c128.trace.csv
++ cp /tmp/tmp.8xziLoOURd/representative.txt /root/projects/3d-rendering-load-balance/results/major/sens/t32c128.cases.txt
++ printf '%s %s %s %s %s\n' t32c128 cells.bin 4 5 'V final'
++ DETAILS=/tmp/tmp.8xziLoOURd/t32c128.audit
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/sens/t32c128.wall
++ /tmp/tmp.8xziLoOURd/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/sens/t32c128.trace.csv /root/projects/3d-rendering-load-balance/results/major/sens/t32c128.cases.txt 5 1 V final
++ gzip -n
++ gzip -nc /tmp/tmp.8xziLoOURd/t32c128.audit
++ for pair in 32:128 8:128 16:128 64:128 32:32 32:64 32:256
++ tile=8
++ cluster=128
++ tag=t8c128
++ compile t8c128 src/reset/coord.cu -DTILE_SIDE=8 -DCLUSTER=128
++ local target=t8c128 source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -DTILE_SIDE=8 -DCLUSTER=128 src/reset/coord.cu -o /tmp/tmp.8xziLoOURd/t8c128
++ cd /tmp/tmp.8xziLoOURd
++ sha256sum t8c128
++ ln -sfn t8c128 /tmp/tmp.8xziLoOURd/bench
++ measure t8c128 cells.bin /tmp/tmp.8xziLoOURd/representative.csv /tmp/tmp.8xziLoOURd/representative.txt 5 V final
++ local tag=t8c128 model=cells.bin trace=/tmp/tmp.8xziLoOURd/representative.csv cases=/tmp/tmp.8xziLoOURd/representative.txt repeats=5
++ shift 5
++ cp /tmp/tmp.8xziLoOURd/representative.csv /root/projects/3d-rendering-load-balance/results/major/sens/t8c128.trace.csv
++ cp /tmp/tmp.8xziLoOURd/representative.txt /root/projects/3d-rendering-load-balance/results/major/sens/t8c128.cases.txt
++ printf '%s %s %s %s %s\n' t8c128 cells.bin 4 5 'V final'
++ DETAILS=/tmp/tmp.8xziLoOURd/t8c128.audit
++ gzip -n
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/sens/t8c128.wall
++ /tmp/tmp.8xziLoOURd/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/sens/t8c128.trace.csv /root/projects/3d-rendering-load-balance/results/major/sens/t8c128.cases.txt 5 1 V final
++ gzip -nc /tmp/tmp.8xziLoOURd/t8c128.audit
++ for pair in 32:128 8:128 16:128 64:128 32:32 32:64 32:256
++ tile=16
++ cluster=128
++ tag=t16c128
++ compile t16c128 src/reset/coord.cu -DTILE_SIDE=16 -DCLUSTER=128
++ local target=t16c128 source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -DTILE_SIDE=16 -DCLUSTER=128 src/reset/coord.cu -o /tmp/tmp.8xziLoOURd/t16c128
++ cd /tmp/tmp.8xziLoOURd
++ sha256sum t16c128
++ ln -sfn t16c128 /tmp/tmp.8xziLoOURd/bench
++ measure t16c128 cells.bin /tmp/tmp.8xziLoOURd/representative.csv /tmp/tmp.8xziLoOURd/representative.txt 5 V final
++ local tag=t16c128 model=cells.bin trace=/tmp/tmp.8xziLoOURd/representative.csv cases=/tmp/tmp.8xziLoOURd/representative.txt repeats=5
++ shift 5
++ cp /tmp/tmp.8xziLoOURd/representative.csv /root/projects/3d-rendering-load-balance/results/major/sens/t16c128.trace.csv
++ cp /tmp/tmp.8xziLoOURd/representative.txt /root/projects/3d-rendering-load-balance/results/major/sens/t16c128.cases.txt
++ printf '%s %s %s %s %s\n' t16c128 cells.bin 4 5 'V final'
++ DETAILS=/tmp/tmp.8xziLoOURd/t16c128.audit
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/sens/t16c128.wall
++ /tmp/tmp.8xziLoOURd/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/sens/t16c128.trace.csv /root/projects/3d-rendering-load-balance/results/major/sens/t16c128.cases.txt 5 1 V final
++ gzip -n
++ gzip -nc /tmp/tmp.8xziLoOURd/t16c128.audit
++ for pair in 32:128 8:128 16:128 64:128 32:32 32:64 32:256
++ tile=64
++ cluster=128
++ tag=t64c128
++ compile t64c128 src/reset/coord.cu -DTILE_SIDE=64 -DCLUSTER=128
++ local target=t64c128 source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -DTILE_SIDE=64 -DCLUSTER=128 src/reset/coord.cu -o /tmp/tmp.8xziLoOURd/t64c128
++ cd /tmp/tmp.8xziLoOURd
++ sha256sum t64c128
++ ln -sfn t64c128 /tmp/tmp.8xziLoOURd/bench
++ measure t64c128 cells.bin /tmp/tmp.8xziLoOURd/representative.csv /tmp/tmp.8xziLoOURd/representative.txt 5 V final
++ local tag=t64c128 model=cells.bin trace=/tmp/tmp.8xziLoOURd/representative.csv cases=/tmp/tmp.8xziLoOURd/representative.txt repeats=5
++ shift 5
++ cp /tmp/tmp.8xziLoOURd/representative.csv /root/projects/3d-rendering-load-balance/results/major/sens/t64c128.trace.csv
++ cp /tmp/tmp.8xziLoOURd/representative.txt /root/projects/3d-rendering-load-balance/results/major/sens/t64c128.cases.txt
++ printf '%s %s %s %s %s\n' t64c128 cells.bin 4 5 'V final'
++ gzip -n
++ DETAILS=/tmp/tmp.8xziLoOURd/t64c128.audit
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/sens/t64c128.wall
++ /tmp/tmp.8xziLoOURd/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/sens/t64c128.trace.csv /root/projects/3d-rendering-load-balance/results/major/sens/t64c128.cases.txt 5 1 V final
++ gzip -nc /tmp/tmp.8xziLoOURd/t64c128.audit
++ for pair in 32:128 8:128 16:128 64:128 32:32 32:64 32:256
++ tile=32
++ cluster=32
++ tag=t32c32
++ compile t32c32 src/reset/coord.cu -DTILE_SIDE=32 -DCLUSTER=32
++ local target=t32c32 source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -DTILE_SIDE=32 -DCLUSTER=32 src/reset/coord.cu -o /tmp/tmp.8xziLoOURd/t32c32
++ cd /tmp/tmp.8xziLoOURd
++ sha256sum t32c32
++ ln -sfn t32c32 /tmp/tmp.8xziLoOURd/bench
++ measure t32c32 cells.bin /tmp/tmp.8xziLoOURd/representative.csv /tmp/tmp.8xziLoOURd/representative.txt 5 V final
++ local tag=t32c32 model=cells.bin trace=/tmp/tmp.8xziLoOURd/representative.csv cases=/tmp/tmp.8xziLoOURd/representative.txt repeats=5
++ shift 5
++ cp /tmp/tmp.8xziLoOURd/representative.csv /root/projects/3d-rendering-load-balance/results/major/sens/t32c32.trace.csv
++ cp /tmp/tmp.8xziLoOURd/representative.txt /root/projects/3d-rendering-load-balance/results/major/sens/t32c32.cases.txt
++ printf '%s %s %s %s %s\n' t32c32 cells.bin 4 5 'V final'
++ DETAILS=/tmp/tmp.8xziLoOURd/t32c32.audit
++ gzip -n
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/sens/t32c32.wall
++ /tmp/tmp.8xziLoOURd/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/sens/t32c32.trace.csv /root/projects/3d-rendering-load-balance/results/major/sens/t32c32.cases.txt 5 1 V final
++ gzip -nc /tmp/tmp.8xziLoOURd/t32c32.audit
++ for pair in 32:128 8:128 16:128 64:128 32:32 32:64 32:256
++ tile=32
++ cluster=64
++ tag=t32c64
++ compile t32c64 src/reset/coord.cu -DTILE_SIDE=32 -DCLUSTER=64
++ local target=t32c64 source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -DTILE_SIDE=32 -DCLUSTER=64 src/reset/coord.cu -o /tmp/tmp.8xziLoOURd/t32c64
++ cd /tmp/tmp.8xziLoOURd
++ sha256sum t32c64
++ ln -sfn t32c64 /tmp/tmp.8xziLoOURd/bench
++ measure t32c64 cells.bin /tmp/tmp.8xziLoOURd/representative.csv /tmp/tmp.8xziLoOURd/representative.txt 5 V final
++ local tag=t32c64 model=cells.bin trace=/tmp/tmp.8xziLoOURd/representative.csv cases=/tmp/tmp.8xziLoOURd/representative.txt repeats=5
++ shift 5
++ cp /tmp/tmp.8xziLoOURd/representative.csv /root/projects/3d-rendering-load-balance/results/major/sens/t32c64.trace.csv
++ cp /tmp/tmp.8xziLoOURd/representative.txt /root/projects/3d-rendering-load-balance/results/major/sens/t32c64.cases.txt
++ printf '%s %s %s %s %s\n' t32c64 cells.bin 4 5 'V final'
++ DETAILS=/tmp/tmp.8xziLoOURd/t32c64.audit
++ gzip -n
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/sens/t32c64.wall
++ /tmp/tmp.8xziLoOURd/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/sens/t32c64.trace.csv /root/projects/3d-rendering-load-balance/results/major/sens/t32c64.cases.txt 5 1 V final
++ gzip -nc /tmp/tmp.8xziLoOURd/t32c64.audit
++ for pair in 32:128 8:128 16:128 64:128 32:32 32:64 32:256
++ tile=32
++ cluster=256
++ tag=t32c256
++ compile t32c256 src/reset/coord.cu -DTILE_SIDE=32 -DCLUSTER=256
++ local target=t32c256 source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -DTILE_SIDE=32 -DCLUSTER=256 src/reset/coord.cu -o /tmp/tmp.8xziLoOURd/t32c256
++ cd /tmp/tmp.8xziLoOURd
++ sha256sum t32c256
++ ln -sfn t32c256 /tmp/tmp.8xziLoOURd/bench
++ measure t32c256 cells.bin /tmp/tmp.8xziLoOURd/representative.csv /tmp/tmp.8xziLoOURd/representative.txt 5 V final
++ local tag=t32c256 model=cells.bin trace=/tmp/tmp.8xziLoOURd/representative.csv cases=/tmp/tmp.8xziLoOURd/representative.txt repeats=5
++ shift 5
++ cp /tmp/tmp.8xziLoOURd/representative.csv /root/projects/3d-rendering-load-balance/results/major/sens/t32c256.trace.csv
++ cp /tmp/tmp.8xziLoOURd/representative.txt /root/projects/3d-rendering-load-balance/results/major/sens/t32c256.cases.txt
++ printf '%s %s %s %s %s\n' t32c256 cells.bin 4 5 'V final'
++ DETAILS=/tmp/tmp.8xziLoOURd/t32c256.audit
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/sens/t32c256.wall
++ /tmp/tmp.8xziLoOURd/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/sens/t32c256.trace.csv /root/projects/3d-rendering-load-balance/results/major/sens/t32c256.cases.txt 5 1 V final
++ gzip -n
++ gzip -nc /tmp/tmp.8xziLoOURd/t32c256.audit
++ finish
++ date -u +%FT%TZ
++ nvidia-smi --query-gpu=index,temperature.gpu,clocks.sm,power.draw --format=csv
++ set +x

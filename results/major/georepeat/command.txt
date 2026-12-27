@@ -1,0 +1,1 @@
+bash scripts/major_georepeat.sh /tmp/mrev/geo-model /root/projects/3d-rendering-load-balance/results/major/georepeat

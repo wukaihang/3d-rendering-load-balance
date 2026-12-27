@@ -13,23 +13,36 @@ struct Runs {
     uint2 sizes{};
     size_t indexBytes() const { return sizes.y * sizeof(uint2); }
     size_t bytes(bool key) const { return sizes.x * (key ? 8ull : 12ull); }
-    void init(int g, Packet *data) {
+    void init(int g, Packet *data, bool delta) {
         selectGpu(g);
         pixels = (unsigned *)data;
         counter = (U64 *)allocateGpu(8);
-        last = (Key *)allocateGpu(8ull * N);
+        if (delta)
+            last = (Key *)allocateGpu(8ull * N);
         index = (uint2 *)allocateGpu(8ull * N / 2);
         scan.init(g, index, 8ull * N / 2, true);
         selectGpu(0);
-        cache = (Key *)allocateGpu(8ull * N);
+        if (delta)
+            cache = (Key *)allocateGpu(8ull * N);
     }
 };
-template <bool onlyKey, bool delta, bool bare = false>
+template <bool onlyKey, bool delta, bool bare = false, bool idOnly = false, bool directory = false>
 __global__ void encode(Image img, const unsigned char *mask, U64 *count, uint2 *idx, unsigned *pix,
-                       Key *last) {
-    constexpr int stride = onlyKey ? 2 : 3;
+                       Key *last, unsigned *occupied = nullptr) {
+    constexpr int stride = idOnly ? 1 : onlyKey ? 2 : 3;
     int p = blockIdx.x * blockDim.x + threadIdx.x, l = p & 31;
     Key k = img.keys[p];
+    if constexpr (directory) {
+        static_assert(bare && delta);
+        // Only lane zero updates the flag. Broadcast its old value before writing.
+        unsigned old = l == 0 ? occupied[p / 32] : 0;
+        old = __shfl_sync(0xffffffff, old, 0);
+        unsigned now = __ballot_sync(0xffffffff, k != ~Key(0));
+        if (!l && bool(now) != bool(old))
+            occupied[p / 32] = bool(now);
+        if (!old && !now)
+            return;
+    }
     bool good = bare || !mask[(p / W / B) * NX + p % W / B];
     bool send = good && (delta ? k != last[p] : k != ~Key(0));
     if (delta && send)
@@ -51,7 +64,7 @@ __global__ void encode(Image img, const unsigned char *mask, U64 *count, uint2 *
         idx[unsigned(offset >> 32) + __popc(starts & prior)] = make_uint2((unsigned(p) << 5) | (n - 1), dst);
     }
     pix[dst * stride] = unsigned(k);
-    pix[dst * stride + 1] = unsigned(k >> 32);
+    if constexpr (!idOnly) pix[dst * stride + 1] = unsigned(k >> 32);
     if (!onlyKey)
         pix[dst * stride + 2] = img.color[p];
 }
@@ -81,11 +94,13 @@ __global__ void resolve(Image out, const Cell *cells, const Key *a, const Key *b
     int p = blockIdx.x * blockDim.x + threadIdx.x;
     Key k = !bare && mask[(p / W / B) * NX + p % W / B] ? anchor[p] : out.keys[p];
     if (a && (bare || !mask[(p / W / B) * NX + p % W / B])) {
-        k = min(k, min(a[p], min(b[p], c[p])));
+        k = min(k, a[p]);
+        if (b)
+            k = min(k, min(b[p], c[p]));
         out.keys[p] = k;
     }
     out.keys[p] = k;
-    out.color[p] = k == ~Key(0) ? 0xff261e17u : rgba(1 + cells[unsigned(k) / 2].loc / (DX * DY));
+    out.color[p] = k == ~Key(0) ? 0xff261e17u : rgba(1 + cells[cellOfKey(unsigned(k))].loc / (DX * DY));
 }
 // Independent query over the full per-group input to the top-three reduction.
 // Only for correctness passes, never read the whole table in a timed pass.
@@ -102,26 +117,26 @@ struct FullTable {
     }
     bool reusable(Camera cam, int tile) const {
         unsigned q = orderedHeight(cam.d);
-        if (q < low[tile] || cam.hidden[2])
+        if (q < low[tile])
             return false;
         for (int g : cam.hidden)
             if (g && (wins[tile * 64 + g / 32] >> (g % 32) & 1))
                 return false;
         for (int g = 1; g < 2048; g++)
-            if (tau[tile * 2048 + g] <= q && g != cam.hidden[0] && g != cam.hidden[1])
+            if (tau[tile * 2048 + g] <= q && !hidesCert(cam, g))
                 return false;
         return true;
     }
 };
 
 // All 132 group IDs of REGIS. Read every candidate in parallel. No top-k.
-__global__ void directCheck(CertRaw r, Camera cam, unsigned char *mask) {
+template <bool three> __global__ void directCheck(CertRaw r, Camera cam, unsigned char *mask) {
     int g = threadIdx.x + 1, tile = blockIdx.x;
     unsigned q = orderedHeight(cam.d);
-    bool hidden = g == cam.hidden[0] || g == cam.hidden[1];
+    bool hidden = g == cam.hidden[0] || g == cam.hidden[1] || (three && g == cam.hidden[2]);
     bool bad = g <= 132 &&
                (hidden ? (r.wins[64 * tile + g / 32] & (1u << (g % 32))) != 0 : r.tau[2048 * tile + g] <= q);
     bool fail = __syncthreads_or(bad);
     if (g == 1)
-        mask[tile] = !fail && !cam.hidden[2] && q >= r.low[tile];
+        mask[tile] = !fail && (three || !cam.hidden[2]) && q >= r.low[tile];
 }

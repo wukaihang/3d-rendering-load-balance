@@ -1,0 +1,32 @@
+++ date -u +%FT%TZ
+++ bash scripts/reset_env.sh /root/projects/3d-rendering-load-balance/results/major/near
+++ nvidia-smi topo -m
+++ nvidia-smi --query-gpu=index,name,memory.used,temperature.gpu,clocks.sm,power.limit --format=csv
+++ lscpu
+++ nvcc --version
+++ g++ --version
+++ files=(src/reset/*.{cu,cuh,py} src/renderer/*.{cuh,hpp} scripts/{major*.sh,reset_env.sh} results/coord/{trace.csv,*.txt} results/revision/{trace.csv,space.txt,parallel/{cases.txt,trace.csv},sources.sha256})
+++ sha256sum src/reset/coord.cu src/reset/major_boundary.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_cases.py src/reset/major_freeze.py src/reset/major_history.py src/reset/major_layout.py src/reset/major_states.py src/reset/major_stats.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_boundary.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_holdout.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_near.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ tar -czf /root/projects/3d-rendering-load-balance/results/major/near/sources.tar.gz src/reset/coord.cu src/reset/major_boundary.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_cases.py src/reset/major_freeze.py src/reset/major_history.py src/reset/major_layout.py src/reset/major_states.py src/reset/major_stats.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_boundary.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_holdout.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_near.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ cd /tmp/ch3
+++ sha256sum cells.bin dgm/cells.bin
+++ diff /dev/fd/63 /dev/fd/62
++++ cut '-d ' -f1 /root/projects/3d-rendering-load-balance/results/major/near/models.sha256
++++ tail -2 results/revision/sources.sha256
++++ cut '-d ' -f1
+++ tar -xzf /root/projects/3d-rendering-load-balance/results/major/near/sources.tar.gz -C /tmp/tmp.J2dzUKg3Yh
+++ cd /tmp/tmp.J2dzUKg3Yh
+++ sha256sum --quiet -c /root/projects/3d-rendering-load-balance/results/major/near/sources.sha256
+++ flags=(-O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer)
++ compile stress src/reset/major_boundary.cu -DNEAR_CONTROL
++ local target=stress source=src/reset/major_boundary.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -DNEAR_CONTROL src/reset/major_boundary.cu -o /tmp/tmp.J2dzUKg3Yh/stress
++ cd /tmp/tmp.J2dzUKg3Yh
++ sha256sum stress
++ /tmp/tmp.J2dzUKg3Yh/stress
++ python3 - /root/projects/3d-rendering-load-balance/results/major/near
++ finish
++ date -u +%FT%TZ
++ nvidia-smi --query-gpu=index,temperature.gpu,clocks.sm,power.draw --format=csv
++ set +x

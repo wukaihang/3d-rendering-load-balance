@@ -1,0 +1,136 @@
+++ date -u +%FT%TZ
+++ bash scripts/reset_env.sh /root/projects/3d-rendering-load-balance/results/major/reset
+++ nvidia-smi topo -m
+++ nvidia-smi --query-gpu=index,name,memory.used,temperature.gpu,clocks.sm,power.limit --format=csv
+++ lscpu
+++ nvcc --version
+++ g++ --version
+++ files=(src/reset/*.{cu,cuh,py} src/renderer/*.{cuh,hpp} scripts/{major*.sh,reset_env.sh} results/coord/{trace.csv,*.txt} results/revision/{trace.csv,space.txt,parallel/{cases.txt,trace.csv},sources.sha256})
+++ [[ dutch == geomol ]]
+++ [[ reset == reset ]]
+++ files+=(results/major/equality/{sources.sha256,sources.tar.gz})
+++ [[ reset == height ]]
+++ sha256sum src/reset/coord.cu src/reset/major_arch.cu src/reset/major_boundary.cu src/reset/major_equivalence.cu src/reset/major_policy.cu src/reset/major_reset.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_bands.cuh src/reset/major_compact.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/major_top.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_arch.py src/reset/major_archive.py src/reset/major_bounds.py src/reset/major_bundle.py src/reset/major_cases.py src/reset/major_diagnostics.py src/reset/major_equivalence.py src/reset/major_figures.py src/reset/major_freeze.py src/reset/major_geometrics.py src/reset/major_geomol.py src/reset/major_height.py src/reset/major_history.py src/reset/major_inventory.py src/reset/major_layout.py src/reset/major_plans.py src/reset/major_policy.py src/reset/major_publish.py src/reset/major_query.py src/reset/major_recompute.py src/reset/major_replay.py src/reset/major_states.py src/reset/major_stats.py src/reset/major_tables.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_arch.sh scripts/major_boundary.sh scripts/major_bounds.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_equality.sh scripts/major_geomol.sh scripts/major_georepeat.sh scripts/major_height.sh scripts/major_holdout.sh scripts/major_isolate.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_models.sh scripts/major_near.sh scripts/major_normals.sh scripts/major_policy.sh scripts/major_prefix.sh scripts/major_query.sh scripts/major_recompute.sh scripts/major_rerun.sh scripts/major_reset.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256 results/major/equality/sources.sha256 results/major/equality/sources.tar.gz
+++ tar -czf /root/projects/3d-rendering-load-balance/results/major/reset/sources.tar.gz src/reset/coord.cu src/reset/major_arch.cu src/reset/major_boundary.cu src/reset/major_equivalence.cu src/reset/major_policy.cu src/reset/major_reset.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_bands.cuh src/reset/major_compact.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/major_top.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_arch.py src/reset/major_archive.py src/reset/major_bounds.py src/reset/major_bundle.py src/reset/major_cases.py src/reset/major_diagnostics.py src/reset/major_equivalence.py src/reset/major_figures.py src/reset/major_freeze.py src/reset/major_geometrics.py src/reset/major_geomol.py src/reset/major_height.py src/reset/major_history.py src/reset/major_inventory.py src/reset/major_layout.py src/reset/major_plans.py src/reset/major_policy.py src/reset/major_publish.py src/reset/major_query.py src/reset/major_recompute.py src/reset/major_replay.py src/reset/major_states.py src/reset/major_stats.py src/reset/major_tables.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_arch.sh scripts/major_boundary.sh scripts/major_bounds.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_equality.sh scripts/major_geomol.sh scripts/major_georepeat.sh scripts/major_height.sh scripts/major_holdout.sh scripts/major_isolate.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_models.sh scripts/major_near.sh scripts/major_normals.sh scripts/major_policy.sh scripts/major_prefix.sh scripts/major_query.sh scripts/major_recompute.sh scripts/major_rerun.sh scripts/major_reset.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256 results/major/equality/sources.sha256 results/major/equality/sources.tar.gz
+++ [[ dutch == synthetic ]]
+++ [[ dutch == geomol ]]
+++ cd /tmp/ch3
+++ sha256sum cells.bin dgm/cells.bin
+++ diff /dev/fd/63 /dev/fd/62
++++ tail -2 results/revision/sources.sha256
++++ cut '-d ' -f1 /root/projects/3d-rendering-load-balance/results/major/reset/models.sha256
++++ cut '-d ' -f1
+++ tar -xzf /root/projects/3d-rendering-load-balance/results/major/reset/sources.tar.gz -C /tmp/tmp.RIut6wY5nH
+++ cd /tmp/tmp.RIut6wY5nH
+++ sha256sum --quiet -c /root/projects/3d-rendering-load-balance/results/major/reset/sources.sha256
+++ flags=(-O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer)
++ mkdir /tmp/tmp.RIut6wY5nH/original
++ tar -xzf results/major/equality/sources.tar.gz -C /tmp/tmp.RIut6wY5nH/original
++ cd /tmp/tmp.RIut6wY5nH/original
++ sha256sum --quiet -c /tmp/tmp.RIut6wY5nH/results/major/equality/sources.sha256
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/affected.cuh src/reset/affected.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/incremental.cuh src/reset/incremental.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/major_bands.cuh src/reset/major_bands.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/major_compact.cuh src/reset/major_compact.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/major_direct.cuh src/reset/major_direct.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/major_layout.cuh src/reset/major_layout.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/major_sorted.cuh src/reset/major_sorted.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/major_top.cuh src/reset/major_top.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/pack.cuh src/reset/pack.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/revision.cuh src/reset/revision.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/whole.cuh src/reset/whole.cuh
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/reset/whole.cu src/reset/whole.cu
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/renderer/certificate.hpp src/renderer/certificate.hpp
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/renderer/geometry.hpp src/renderer/geometry.hpp
++ for path in src/reset/*.cuh src/reset/whole.cu src/renderer/*.{hpp,cuh}
++ cmp /tmp/tmp.RIut6wY5nH/original/src/renderer/transfer.cuh src/renderer/transfer.cuh
++ compile before src/reset/major_reset.cu -I/tmp/tmp.RIut6wY5nH/original/src/reset
++ local target=before source=src/reset/major_reset.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -I/tmp/tmp.RIut6wY5nH/original/src/reset src/reset/major_reset.cu -o /tmp/tmp.RIut6wY5nH/before
++ cd /tmp/tmp.RIut6wY5nH
++ sha256sum before
++ compile after src/reset/major_reset.cu -I/tmp/tmp.RIut6wY5nH/src/reset
++ local target=after source=src/reset/major_reset.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -I/tmp/tmp.RIut6wY5nH/src/reset src/reset/major_reset.cu -o /tmp/tmp.RIut6wY5nH/after
++ cd /tmp/tmp.RIut6wY5nH
++ sha256sum after
++ for version in before after
++ for setup in one row layer
++ cards=4
++ layer=0
++ [[ one == one ]]
++ cards=1
++ [[ one == layer ]]
++ tag=before.one
++ DETAILS=/tmp/tmp.RIut6wY5nH/before.one.audit
++ /tmp/tmp.RIut6wY5nH/before /tmp/ch3/cells.bin results/revision/trace.csv 1 0
++ gzip -nc /tmp/tmp.RIut6wY5nH/before.one.audit
++ for setup in one row layer
++ cards=4
++ layer=0
++ [[ row == one ]]
++ [[ row == layer ]]
++ tag=before.row
++ DETAILS=/tmp/tmp.RIut6wY5nH/before.row.audit
++ /tmp/tmp.RIut6wY5nH/before /tmp/ch3/cells.bin results/revision/trace.csv 4 0
++ gzip -nc /tmp/tmp.RIut6wY5nH/before.row.audit
++ for setup in one row layer
++ cards=4
++ layer=0
++ [[ layer == one ]]
++ [[ layer == layer ]]
++ layer=1
++ tag=before.layer
++ DETAILS=/tmp/tmp.RIut6wY5nH/before.layer.audit
++ /tmp/tmp.RIut6wY5nH/before /tmp/ch3/cells.bin results/revision/trace.csv 4 1
++ gzip -nc /tmp/tmp.RIut6wY5nH/before.layer.audit
++ for version in before after
++ for setup in one row layer
++ cards=4
++ layer=0
++ [[ one == one ]]
++ cards=1
++ [[ one == layer ]]
++ tag=after.one
++ DETAILS=/tmp/tmp.RIut6wY5nH/after.one.audit
++ /tmp/tmp.RIut6wY5nH/after /tmp/ch3/cells.bin results/revision/trace.csv 1 0
++ gzip -nc /tmp/tmp.RIut6wY5nH/after.one.audit
++ for setup in one row layer
++ cards=4
++ layer=0
++ [[ row == one ]]
++ [[ row == layer ]]
++ tag=after.row
++ DETAILS=/tmp/tmp.RIut6wY5nH/after.row.audit
++ /tmp/tmp.RIut6wY5nH/after /tmp/ch3/cells.bin results/revision/trace.csv 4 0
++ gzip -nc /tmp/tmp.RIut6wY5nH/after.row.audit
++ for setup in one row layer
++ cards=4
++ layer=0
++ [[ layer == one ]]
++ [[ layer == layer ]]
++ layer=1
++ tag=after.layer
++ DETAILS=/tmp/tmp.RIut6wY5nH/after.layer.audit
++ /tmp/tmp.RIut6wY5nH/after /tmp/ch3/cells.bin results/revision/trace.csv 4 1
++ gzip -nc /tmp/tmp.RIut6wY5nH/after.layer.audit
++ finish
++ date -u +%FT%TZ
++ nvidia-smi --query-gpu=index,temperature.gpu,clocks.sm,power.draw --format=csv
++ set +x

@@ -1,0 +1,17 @@
+trace,method,frame,gpu,live,changed,record,source
+z4e88,incV,0,0,1213147,1213115,row,historical
+z4e88,V,0,0,1213147,1213131,one,historical
+z4d60,V,0,0,1117758,1117726,m2/parallel,major
+s4d15,V,0,0,1117758,1117726,m6/hd,major
+high,V,0,0,1213147,1213051,sens/t32c128,major
+high,V,0,0,1213147,1213115,sens/t16c128,major
+high,V,0,0,1213147,1213099,sens/t32c64,major
+z4d15,V,0,0,1117758,1117742,top/parallel,major
+z4e88p13,incV,0,0,1555288,1555256,isolate/controlled,major
+h4d9,V,0,0,2073600,2073552,geo/geo,major
+h4d30,V,0,0,2073600,2073536,geo/geo,major
+h4d30,V,0,2,864339,864323,geo/geo,major
+s4d180,V,0,0,1536607,1536223,georepeat/hd,major
+s4d180,V,0,2,639299,639219,georepeat/hd,major
+s4d180,V,0,0,1536607,1536479,geoseq/hd,major
+s4d180,V,0,2,639299,639283,geoseq/hd,major

@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <type_traits>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -80,8 +81,8 @@ BOTH inline unsigned orderedHeight(float h){
 #endif
     return (u>>31)?~u:(u^0x80000000u);
 }
-template<bool Certify=false>
-BOTH inline void raster(const Tri& tri,unsigned id,Camera c,Image img,CertRaw raw={},unsigned long long* fragments=nullptr){
+template<bool Certify=false, class Sink=std::nullptr_t>
+BOTH inline void raster(const Tri& tri,unsigned id,Camera c,Image img,CertRaw raw={},unsigned long long* fragments=nullptr, Sink sink=nullptr){
     if(!Certify)for(int k=0;k<3;++k) if(tri.group==c.hidden[k])return;
     V v=tri.v[0],a=minus3(tri.v[1],v),b=minus3(tri.v[2],v);
     float x0=dot3(v,c.r)+.5f*c.w,y0=dot3(v,c.u)+.5f*c.h;
@@ -103,7 +104,7 @@ BOTH inline void raster(const Tri& tri,unsigned id,Camera c,Image img,CertRaw ra
         if(s<0||t<0||s+t>1.f)continue;
         V p{v.x+s*a.x+t*b.x,v.y+s*a.y+t*b.y,v.z+s*a.z+t*b.z};
         const float h=dot3(c.n,p);
-        if(!Certify && h>c.d)continue;
+        if(!Certify && std::is_same_v<Sink,std::nullptr_t> && h>c.d)continue;
         float depth=2.f-dot3(c.eye,p); // strictly positive, binary32 sorts as unsigned
         unsigned bits;
 #ifdef __CUDA_ARCH__
@@ -112,6 +113,12 @@ BOTH inline void raster(const Tri& tri,unsigned id,Camera c,Image img,CertRaw ra
         memcpy(&bits,&depth,4);
 #endif
         Key key=(Key(bits)<<32)|id;int idx=(y-img.offset)*c.w+x;
+        if constexpr(!std::is_same_v<Sink,std::nullptr_t>){
+#ifdef __CUDA_ARCH__
+            sink(idx,key,h,tri.group);
+#endif
+            continue;
+        }
         if constexpr(Certify){
             int tile=(y/raw.block)*raw.nx+(x/raw.block);
             unsigned q=orderedHeight(h), bit=1u<<(tri.group%32);

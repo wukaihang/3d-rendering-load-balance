@@ -1,0 +1,40 @@
+dense
+GPU 1 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 3 -> 0: host staged
+edge checks passed
+sparse
+GPU 1 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 3 -> 0: host staged
+edge checks passed
+K11
+GPU 1 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 3 -> 0: host staged
+edge checks passed
+joint
+GPU 1 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 3 -> 0: host staged
+edge checks passed
+final
+GPU 1 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 3 -> 0: host staged
+edge checks passed

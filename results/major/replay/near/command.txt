@@ -1,0 +1,1 @@
+bash scripts/major_near.sh /tmp/ch3 /tmp/mrev/near-repro

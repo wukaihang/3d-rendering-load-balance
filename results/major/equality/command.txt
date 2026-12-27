@@ -1,0 +1,1 @@
+bash scripts/major_equality.sh /root/projects/3d-rendering-load-balance /root/projects/3d-rendering-load-balance/results/major/equality

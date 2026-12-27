@@ -1,0 +1,51 @@
+GPU 1 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 3 -> 0: host staged
+low reference
+low -1 V
+low -1 final
+low 0 final
+low 0 V
+low 1 V
+low 1 final
+low 2 final
+low 2 V
+low 3 V
+low 3 final
+low 4 final
+low 4 V
+low 5 V
+low 5 final
+high reference
+high -1 V
+high -1 final
+high 0 final
+high 0 V
+high 1 V
+high 1 final
+high 2 final
+high 2 V
+high 3 V
+high 3 final
+high 4 final
+high 4 V
+high 5 V
+high 5 final
+rapid reference
+rapid -1 V
+rapid -1 final
+rapid 0 final
+rapid 0 V
+rapid 1 V
+rapid 1 final
+rapid 2 final
+rapid 2 V
+rapid 3 V
+rapid 3 final
+rapid 4 final
+rapid 4 V
+rapid 5 V
+rapid 5 final

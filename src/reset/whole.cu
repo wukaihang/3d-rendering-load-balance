@@ -12,7 +12,18 @@ static Image imageAt(void *raw, int pos, int n) {
     Key *ptr = static_cast<Key *>(raw);
     return {ptr, reinterpret_cast<unsigned *>(ptr + n), pos, n};
 }
-constexpr int W = 1920, H = 1080, B = 32, N = W * H, NX = (W + B - 1) / B, NT = NX * ((H + B - 1) / B);
+#ifndef SCREEN_W
+#define SCREEN_W 1920
+#define SCREEN_H 1080
+#endif
+#ifndef TILE_SIDE
+#define TILE_SIDE 32
+#endif
+#ifndef CLUSTER
+#define CLUSTER 128
+#endif
+constexpr int W = SCREEN_W, H = SCREEN_H, B = TILE_SIDE, N = W * H, NX = (W + B - 1) / B,
+              NT = NX * ((H + B - 1) / B);
 #include "pack.cuh"
 
 struct Cell {
@@ -27,7 +38,20 @@ constexpr int DX = 2800, DY = 3250;
 #endif
 constexpr float Scale = 220000.f;
 
-// Optional stronger control for all GPU counts. Each 128-cell block has a
+// A partition experiment may physically reorder cells. Keep the original file
+// index as the visibility key, and use the inverse map for all key lookups.
+#ifdef STABLE_LAYOUT
+__device__ __constant__ const unsigned *physicalToFile;
+__device__ __constant__ const unsigned *fileToPhysical;
+#endif
+__device__ inline unsigned cellOfKey(unsigned id) {
+#ifdef STABLE_LAYOUT
+    if (fileToPhysical) return fileToPhysical[id / 2];
+#endif
+    return id / 2;
+}
+
+// Optional stronger control for all GPU counts. Each fixed-size block has a
 // conservative object-space bounding box. Keep borderline boxes. Check the
 // culled results against full single-card rasterization for every camera.
 struct Bounds {
@@ -37,10 +61,10 @@ struct Bounds {
 #ifdef REGIS_CULL
 static vector<Bounds> makeBoxes(const vector<Cell> &cells) {
     vector<Bounds> out;
-    for (size_t start = 0; start < cells.size(); start += 128) {
+    for (size_t start = 0; start < cells.size(); start += CLUSTER) {
         V lo{2, 2, 2}, hi{-2, -2, -2};
         int group = 1 + cells[start].loc / (DX * DY);
-        for (size_t i = start; i < min(start + 128, cells.size()); i++) {
+        for (size_t i = start; i < min(start + CLUSTER, cells.size()); i++) {
             Cell q = cells[i];
             if (int(1 + q.loc / (DX * DY)) != group)
                 group = -1;
@@ -81,20 +105,54 @@ __device__ bool dirty(Bounds box, Camera c, const unsigned char *reuse) {
                 return true;
     return false;
 }
-template <bool cert, bool skip = false, bool audit = false>
+__device__ inline bool enterUpdate(Bounds b, Camera cam, Camera prior, const unsigned char *reuse) {
+    bool reveal = b.group < 0 || hidesCert(prior, b.group);
+    bool advance = cam.d > prior.d &&
+                   dot3(cam.n, b.center) + projectedExtent(cam.n, b.radius) >= prior.d - 1.e-5f;
+    return reveal || advance || dirty(b, cam, reuse);
+}
+#ifdef ARCH_CONTRAST
+// Only the separate architecture experiment binds this pointer in its audit pass.
+__device__ unsigned char *architectureMarks;
+#endif
+template <bool cert, bool skip = false, bool audit = false, bool incremental = false,
+          class Sink = std::nullptr_t, int indexing = 0>
 __global__ void cellsKernel(const Cell *cells, int first, int end, Camera cam, Image image, CertRaw raw,
-                            const Bounds *boxes, const unsigned char *reuse = nullptr, Key *work = nullptr) {
+                            const Bounds *boxes, const unsigned char *reuse = nullptr, Key *work = nullptr, Camera prior = {}, Sink sink = nullptr,
+                            const int *workset = nullptr) {
 #ifdef REGIS_CULL
-    int block = first / 128 + blockIdx.x;
+    // 0 = physical order, 1 = fixed viewport list, 2 = count followed by live indices.
+    static_assert(indexing >= 0 && indexing <= 2);
+    if constexpr (indexing == 2)
+        if (blockIdx.x >= unsigned(workset[0])) return;
+    int block = indexing ? workset[blockIdx.x + (indexing == 2)] : first / CLUSTER + blockIdx.x;
+    // Even hidden and clipped geometry can become visible in a future query.
+    // Only the viewport is invariant over the lifetime of a certificate.
+    if (cert && boxes) {
+        Bounds b = boxes[block];
+        if (fabsf(dot3(cam.r, b.center)) > W * .5f + projectedExtent(cam.r, b.radius) + 1.f ||
+            fabsf(dot3(cam.u, b.center)) > H * .5f + projectedExtent(cam.u, b.radius) + 1.f)
+            return;
+    }
     if (!cert && boxes && discard(boxes[block], cam))
         return;
+    if constexpr (incremental) {
+        // Only newly admitted fragments can beat a surviving previous minimum.
+        // On mixed-group clusters conservatively keep all possible reveals.
+        if (!enterUpdate(boxes[block], cam, prior, reuse))
+            return;
+    }
     if constexpr (skip)
         if (!dirty(boxes[block], cam, reuse))
             return;
     if constexpr (audit)
-        if (!threadIdx.x)
+        if (!threadIdx.x) {
             atomicAdd(work, 1ull);
-    int i = block * 128 + threadIdx.x;
+#ifdef ARCH_CONTRAST
+            if (architectureMarks) architectureMarks[block] = 1;
+#endif
+        }
+    int i = block * CLUSTER + threadIdx.x;
     if (i < first)
         return;
 #else
@@ -113,15 +171,19 @@ __global__ void cellsKernel(const Cell *cells, int first, int end, Camera cam, I
     float l = (100.f * x) / Scale, r = (100.f * (x + 1)) / Scale, s = (100.f * y) / Scale,
           t = (100.f * (y + 1)) / Scale;
     V a{l, s, q.a / Scale}, b{r, s, q.b / Scale}, c{r, t, q.c / Scale}, d{l, t, q.d / Scale};
-    raster<cert>(Tri{{a, b, c}, group}, 2u * i, cam, image, raw, audit ? work + 1 : nullptr);
-    raster<cert>(Tri{{a, c, d}, group}, 2u * i + 1, cam, image, raw, audit ? work + 1 : nullptr);
+    unsigned original = unsigned(i);
+#ifdef STABLE_LAYOUT
+    if (physicalToFile) original = physicalToFile[i];
+#endif
+    raster<cert>(Tri{{a, b, c}, group}, 2u * original, cam, image, raw, audit ? work + 1 : nullptr, sink);
+    raster<cert>(Tri{{a, c, d}, group}, 2u * original + 1, cam, image, raw, audit ? work + 1 : nullptr, sink);
 }
 
 __global__ void cellColors(const Cell *cells, Image img) {
     int i = blockDim.x * blockIdx.x + threadIdx.x;
     if (i < N) {
         Key k = img.keys[i];
-        img.color[i] = k == ~Key(0) ? 0xff261e17u : rgba(1 + cells[unsigned(k) / 2].loc / (DX * DY));
+        img.color[i] = k == ~Key(0) ? 0xff261e17u : rgba(1 + cells[cellOfKey(unsigned(k))].loc / (DX * DY));
     }
 }
 
@@ -150,7 +212,7 @@ struct Test {
     Device gpu[4]{};
     Image snapshot, result;
     CertRaw raw{};
-    CertRecord *rec;
+    CertRecord *rec = nullptr;
     vector<CertRecord> cpu = vector<CertRecord>(NT);
     vector<unsigned char> mask = vector<unsigned char>(NT);
     Camera base{};
@@ -159,17 +221,23 @@ struct Test {
     long long remote = 0;
     bool rebuild = false;
     bool useBoxes = true;
-    explicit Test(vector<Cell> &data) : count(int(data.size())) {
+    // Timed comparisons share the original workspace. A fresh process with
+    // arm >= 0 allocates only the buffers used by that algorithm.
+    explicit Test(vector<Cell> &data, int arm = -1, int cards = 4) : count(int(data.size())) {
+        bool runs = arm < 0 || arm >= 3, delta = arm < 0 || arm >= 7;
+        bool cert = arm < 0 || arm == 2 || arm == 8 || arm == 9 || arm >= 11;
+        bool key = arm >= 5;
 #ifdef REGIS_CULL
         auto boxes = makeBoxes(data);
 #endif
-        for (int g = 0; g < 4; g++) {
+        for (int g = 0; g < cards; g++) {
             selectGpu(g);
             auto &d = gpu[g];
             CU(cudaStreamCreateWithFlags(&d.stream, cudaStreamNonBlocking));
             CU(cudaEventCreate(&d.begin));
             CU(cudaEventCreate(&d.end));
-            d.work = (Key *)allocateGpu(16);
+            if (arm < 0)
+                d.work = (Key *)allocateGpu(16);
             size_t bytes = data.size() * sizeof(Cell);
             d.cells = (Cell *)allocateGpu(bytes);
             CU(cudaMemcpy(d.cells, data.data(), bytes, cudaMemcpyHostToDevice));
@@ -179,16 +247,23 @@ struct Test {
             CU(cudaMemcpy(d.boxes, boxes.data(), boxBytes, cudaMemcpyHostToDevice));
 #endif
             d.image = imageAt(allocateGpu(12ull * N), 0, N);
-            d.reuse = (unsigned char *)allocateGpu(NT);
+            if (arm != 0 && arm != 10)
+                d.reuse = (unsigned char *)allocateGpu(NT);
             if (g) {
-                d.payload = (Packet *)allocateGpu(NT * sizeof(Packet));
-                d.counter = (int *)allocateGpu(4);
-                d.link.init(g, d.payload, NT * sizeof(Packet), true);
-                d.r.init(g, d.payload);
+                size_t capacity = arm >= 0 && runs ? (key ? 8ull : 12ull) * N : NT * sizeof(Packet);
+                d.payload = (Packet *)allocateGpu(capacity);
+                if (arm < 0 || !runs)
+                    d.counter = (int *)allocateGpu(4);
+                d.link.init(g, d.payload, capacity, true);
+                if (runs)
+                    d.r.init(g, d.payload, delta);
             }
         }
         selectGpu(0);
-        result = imageAt(allocateGpu(12ull * N), 0, N);
+        result = !key && cards > 1 ? imageAt(allocateGpu(12ull * N), 0, N) : gpu[0].image;
+        snapshot = result;
+        if (!cert)
+            return;
         snapshot = imageAt(allocateGpu(12ull * N), 0, N);
         raw = {snapshot.keys,
                (unsigned *)allocateGpu(NT * 4),
@@ -196,14 +271,16 @@ struct Test {
                (unsigned *)allocateGpu(NT * 2048 * 4),
                B,
                NX};
-        rec = (CertRecord *)allocateGpu(NT * sizeof(CertRecord));
+        if (arm != 9 && arm != 15)
+            rec = (CertRecord *)allocateGpu(NT * sizeof(CertRecord));
     }
     void construct(Camera cam, bool direct) {
         CU(cudaMemcpy(snapshot.keys, result.keys, 12ull * N, cudaMemcpyDeviceToDevice));
         CU(cudaMemset(raw.low, 0, NT * 4));
         CU(cudaMemset(raw.wins, 0, NT * 64 * 4));
         CU(cudaMemset(raw.tau, 255, NT * 2048 * 4));
-        cellsKernel<true><<<(count + 127) / 128, 128>>>(gpu[0].cells, 0, count, cam, snapshot, raw, nullptr);
+        cellsKernel<true><<<(count + CLUSTER - 1) / CLUSTER, CLUSTER>>>(
+            gpu[0].cells, 0, count, cam, snapshot, raw, nullptr);
         CU(cudaGetLastError());
         if (direct) {
             CU(cudaDeviceSynchronize());
@@ -217,9 +294,11 @@ struct Test {
         valid = true;
         base = cam;
     }
+    Key *cache(int i, int cards) { return i < cards ? gpu[i].r.cache : nullptr; }
     Image draw(Camera cam, int cards, int m, bool force, bool cold = false) {
         auto queryStart = Clock::now();
         buildMs = 0;
+        bool costSwitch = m == 12 || m == 15 || m == 16;
         bool skip = m == 12 || m == 15;
         if (cold) {
             stable = 0;
@@ -231,14 +310,14 @@ struct Test {
         // Simple switch waits four stable frames. Cost switch charges the last
         // rebuild against a conservative 20% saving per future stable frame.
         if (m >= 11) {
-            int wait = (skip || m == 16) ? max(4, min(120, int(lastCost / max(.01, .2 * previous)))) : 4;
+            int wait = costSwitch ? max(4, min(120, int(lastCost / max(.01, .2 * previous)))) : 4;
             // Feedback control: wait for four stable frames, delay building
             // when the previous submission exceeded the 1 ms local budget.
             if (m == 14 && previous > 1.)
                 wait = 120;
             if (!stable)
                 valid = false;
-            m = valid || stable >= wait ? (m == 15 ? 9 : 8) : 10;
+            m = (valid || stable >= wait) ? (m == 15 ? 9 : 8) : 10;
         }
         bool cert = m == 2 || m == 4 || m == 6 || m == 8 || m == 9, direct = m == 9, runs = m >= 3,
              key = m >= 5, delta = m >= 7;
@@ -247,7 +326,7 @@ struct Test {
         rebuild = cert && (!valid || force || !sameViewCert(cam, base) || cam.hidden[2]);
         if (direct && !rebuild) {
             selectGpu(0);
-            directCheck<<<NT, 160>>>(raw, cam, gpu[0].reuse);
+            directCheck<false><<<NT, 160>>>(raw, cam, gpu[0].reuse);
             CU(cudaMemcpy(mask.data(), gpu[0].reuse, NT, cudaMemcpyDeviceToHost));
         } else if (cert) {
             for (int t = 0; t < NT; t++)
@@ -257,7 +336,7 @@ struct Test {
         if (check && cert && !rebuild) {
             for (int t = 0; t < NT; t++) {
                 bool v = full.reusable(cam, t);
-                require(v == bool(mask[t]), "top-3 mismatch");
+                require(v == bool(mask[t]), "certificate query mismatch");
                 checked++;
                 hit += int(v);
             }
@@ -269,7 +348,7 @@ struct Test {
             int end = int(static_cast<long long>(g + 1) * count / cards);
             CU(cudaMemsetAsync(d.image.keys, 255, 8ull * N, d.stream));
 #ifdef REGIS_CULL
-            int blocks = (end + 127) / 128 - first / 128;
+            int blocks = (end + CLUSTER - 1) / CLUSTER - first / CLUSTER;
 #else
             int blocks = (end - first + 127) / 128;
 #endif
@@ -283,8 +362,8 @@ struct Test {
             }
             CU(cudaEventRecord(d.begin, d.stream));
 #define DRAW(S, A)                                                                                           \
-    cellsKernel<false, S, A><<<blocks, 128, 0, d.stream>>>(d.cells, first, end, cam, d.image, {},            \
-                                                           useBoxes ? d.boxes : nullptr, d.reuse, d.work)
+    cellsKernel<false, S, A><<<blocks, CLUSTER, 0, d.stream>>>(                                              \
+        d.cells, first, end, cam, d.image, {}, useBoxes ? d.boxes : nullptr, d.reuse, d.work)
             if (check) {
                 if (prune)
                     DRAW(true, true);
@@ -307,7 +386,7 @@ struct Test {
             selectGpu(g);
             CU(cudaStreamSynchronize(gpu[g].stream));
         }
-        if (cards == 1)
+        if (cards == 1 && !key)
             return gpu[0].image;
         // For key-only methods the root output can overwrite the local image.
         // Keep the separately allocated result for H1/C1/K.
@@ -344,7 +423,7 @@ struct Test {
                 packKernel<<<NT, 256>>>(d.image, W, NX, d.reuse, d.payload, d.counter);
             } else if (key) {
                 if (delta && cold)
-                    for (int j = 1; j < 4; j++)
+                    for (int j = 1; j < cards; j++)
                         CU(cudaMemset(gpu[j].r.cache, 255, 8ull * N));
 
             } else
@@ -413,11 +492,11 @@ struct Test {
         }
         selectGpu(0);
         if (m == 10)
-            resolve<true><<<N / 256, 256>>>(result, gpu[0].cells, gpu[1].r.cache, gpu[2].r.cache,
-                                            gpu[3].r.cache, nullptr, nullptr);
+            resolve<true><<<N / 256, 256>>>(result, gpu[0].cells, cache(1, cards), cache(2, cards),
+                                            cache(3, cards), nullptr, nullptr);
         else if (key)
-            resolve<false><<<N / 256, 256>>>(result, gpu[0].cells, delta ? gpu[1].r.cache : nullptr,
-                                             gpu[2].r.cache, gpu[3].r.cache, gpu[0].reuse, snapshot.keys);
+            resolve<false><<<N / 256, 256>>>(result, gpu[0].cells, delta ? cache(1, cards) : nullptr,
+                                             cache(2, cards), cache(3, cards), gpu[0].reuse, snapshot.keys);
         CU(cudaDeviceSynchronize());
         if (rebuild) {
             auto start = Clock::now();
@@ -484,6 +563,9 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 4; i++)
             cerr << " " << groups.at(i);
         cerr << "\n";
+        vector<string> names = {
+            "single", "H1",      "C1",         "K",     "KC",     "V",        "VC",     "D",        "DC",
+            "DF",     "DU",      "simple",     "skip",  "dual",   "previous", "skipDF", "costOnly"};
         Test test(data);
         size_t peak = 0;
         for (int g = 0; g < 4; g++) {
@@ -497,11 +579,10 @@ int main(int argc, char **argv) {
         Key *truth = (Key *)allocateGpu(600ull * N * 12);
         unsigned *errors = (unsigned *)allocateGpu(4);
         cout << "trace,zoom,round,method,frame,ms,remote_B,rebuild,wrong_pixels,checked_tiles,reused_tiles,"
-                "clusters,fragments,raster_ms,query_ms,build_ms,peak_B\n"
+                "clusters,fragments,raster_ms,query_ms,build_ms,peak_B"
+                "\n"
              << fixed << setprecision(6);
-        vector<string> names = {"single", "H1",   "C1",       "K",      "KC",      "V",
-                                "VC",     "D",    "DC",       "DF",     "DU",      "simple",
-                                "skip",   "dual", "previous", "skipDF", "costOnly"};
+        constexpr int rotation = 4;
 #ifdef TERRAIN
 #ifdef EXTRA
         for (string segment : {"W5", "W6"})
@@ -513,78 +594,79 @@ int main(int argc, char **argv) {
         for (string segment : {"W6", "W5"})
             for (int zoom : {1, 2}) {
 #endif
-                auto frames = trace(argv[2], "R2", segment == "holdout" ? "W6" : segment, 600);
-                vector<Camera> cams;
-                for (auto &f : frames) {
-                    if (segment == "holdout") {
-                        f.az = 19 + 13 * (f.id / 75);
-                        f.el = 49;
-                        f.frac = .55 + .4 * sin(f.id * .068);
-                    }
-                    cams.push_back(camera(f, zoom, groups));
+            auto frames = trace(argv[2], "R2", segment == "holdout" ? "W6" : segment, 600);
+            int length = 600;
+            vector<Camera> cams;
+            for (auto &f : frames) {
+                if (segment == "holdout") {
+                    f.az = 19 + 13 * (f.id / 75);
+                    f.el = 49;
+                    f.frac = .55 + .4 * sin(f.id * .068);
                 }
-                for (int rep = 0; rep <= 3; rep++) {
-                    test.check = !rep;
+                cams.push_back(camera(f, zoom, groups));
+            }
+            int rounds = 3;
+            for (int rep = 0; rep <= rounds; rep++) {
+                test.check = !rep;
 #ifdef CONTROLS
-                    const int arms[] = {0, 12, 14, 15, 16};
+                const int arms[] = {0, 12, 14, 15, 16};
 #else
-                    const int arms[] = {0, 1, 2, 3, 5, 8, 9, 10, 11, 12, 13};
+                const int arms[] = {0, 1, 2, 3, 5, 8, 9, 10, 11, 12, 13};
 #endif
-                    constexpr int methods = sizeof(arms) / sizeof(arms[0]);
-                    for (int pos = rep ? 0 : -1; pos < methods; pos++) {
-                        int arm = arms[(max(0, pos) + rep * 4) % methods];
-                        bool gold = pos < 0;
-                        test.useBoxes = !gold;
-                        int cards = arm == 13 ? 2 : arm ? 4 : 1, m = arm == 13 ? 1 : arm;
-                        string label = gold ? "reference" : names[arm];
-                        cerr << segment << " " << zoom << " " << rep << " " << label << "\n";
-                        for (int warm = 0; warm < 8; warm++)
-                            test.draw(cams[0], cards, m, warm == 0, warm == 0);
-                        test.valid = false;
-                        for (int i = 0; i < 600; i++) {
-                            bool force =
-                                i == 0 || frames[i].action == "anchor" || frames[i].action == "new_view";
-                            auto start = Clock::now();
-                            Image img = test.draw(cams[i], cards, m, force, i == 0);
-                            double ms = test.previous = elapsed(start);
-                            unsigned err = 0;
-                            Key work[2] = {};
-                            float raster = 0;
-                            for (int g = 0; g < cards; g++) {
-                                selectGpu(g);
-                                auto &d = test.gpu[g];
-                                float duration;
-                                CU(cudaEventElapsedTime(&duration, d.begin, d.end));
-                                raster = max(raster, duration);
-                                if (!rep) {
-                                    Key w[2];
-                                    CU(cudaMemcpy(w, d.work, 16, cudaMemcpyDeviceToHost));
-                                    work[0] += w[0];
-                                    work[1] += w[1];
-                                }
+                constexpr int methods = sizeof(arms) / sizeof(arms[0]);
+                for (int pos = rep ? 0 : -1; pos < methods; pos++) {
+                    int arm = arms[(max(0, pos) + rep * rotation) % methods];
+                    bool gold = pos < 0;
+                    test.useBoxes = !gold;
+                    int cards = arm == 13 ? 2 : arm ? 4 : 1, m = arm == 13 ? 1 : arm;
+                    string label = gold ? "reference" : names[arm];
+                    cerr << segment << " " << zoom << " " << rep << " " << label << "\n";
+                    for (int warm = 0; warm < 8; warm++)
+                        test.draw(cams[0], cards, m, warm == 0, warm == 0);
+                    test.valid = false;
+                    for (int i = 0; i < length; i++) {
+                        bool force = i == 0 || frames[i].action == "anchor" || frames[i].action == "new_view";
+                        auto start = Clock::now();
+                        Image img = test.draw(cams[i], cards, m, force, i == 0);
+                        double ms = test.previous = elapsed(start);
+                        unsigned err = 0;
+                        Key work[2] = {};
+                        float raster = 0;
+                        for (int g = 0; g < cards; g++) {
+                            selectGpu(g);
+                            auto &d = test.gpu[g];
+                            float duration;
+                            CU(cudaEventElapsedTime(&duration, d.begin, d.end));
+                            raster = max(raster, duration);
+                            if (!rep) {
+                                Key w[2];
+                                CU(cudaMemcpy(w, d.work, 16, cudaMemcpyDeviceToHost));
+                                work[0] += w[0];
+                                work[1] += w[1];
                             }
-                            selectGpu(0);
-                            Image ref = imageAt(truth + i * 12ull * N / 8, 0, N);
-                            if (gold) {
-                                CU(cudaMemcpy(ref.keys, img.keys, 12ull * N, cudaMemcpyDeviceToDevice));
-                                CU(cudaStreamSynchronize(nullptr));
-                            } else {
-                                CU(cudaMemset(errors, 0, 4));
-                                comparePixels<<<N / 256, 256>>>(ref, img, errors);
-                                CU(cudaMemcpy(&err, errors, 4, cudaMemcpyDeviceToHost));
-                            }
-                            cout << segment << "," << zoom << "," << rep << "," << label << "," << i << ","
-                                 << ms << "," << test.remote << "," << test.rebuild << "," << err << ","
-                                 << test.checked << "," << test.hit << ","
-                                 << (rep ? "NA" : to_string(work[0])) << ","
-                                 << (rep ? "NA" : to_string(work[1])) << "," << raster << "," << test.queryMs
-                                 << "," << test.buildMs << "," << peak << "\n";
-                            require(!err, "different pixels detected");
                         }
-                        cout.flush();
+                        selectGpu(0);
+                        Image ref = imageAt(truth + i * 12ull * N / 8, 0, N);
+                        if (gold) {
+                            CU(cudaMemcpy(ref.keys, img.keys, 12ull * N, cudaMemcpyDeviceToDevice));
+                            CU(cudaStreamSynchronize(nullptr));
+                        } else {
+                            CU(cudaMemset(errors, 0, 4));
+                            comparePixels<<<N / 256, 256>>>(ref, img, errors);
+                            CU(cudaMemcpy(&err, errors, 4, cudaMemcpyDeviceToHost));
+                        }
+                        cout << segment << "," << zoom << "," << rep << "," << label << "," << i << "," << ms
+                             << "," << test.remote << "," << test.rebuild << "," << err << "," << test.checked
+                             << "," << test.hit << "," << (rep ? "NA" : to_string(work[0])) << ","
+                             << (rep ? "NA" : to_string(work[1])) << "," << raster << "," << test.queryMs
+                             << "," << test.buildMs << "," << peak
+                             << "\n";
+                        require(!err, "different pixels detected");
                     }
+                    cout.flush();
                 }
             }
+        }
         return 0;
     } catch (const exception &e) {
         cerr << e.what() << "\n";

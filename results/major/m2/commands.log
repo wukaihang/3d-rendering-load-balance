@@ -1,0 +1,48 @@
+++ date -u +%FT%TZ
+++ bash scripts/reset_env.sh /root/projects/3d-rendering-load-balance/results/major/m2
+++ nvidia-smi topo -m
+++ nvidia-smi --query-gpu=index,name,memory.used,temperature.gpu,clocks.sm,power.limit --format=csv
+++ lscpu
+++ nvcc --version
+++ g++ --version
+++ files=(src/reset/*.{cu,cuh,py} src/renderer/*.{cuh,hpp} scripts/{major*.sh,reset_env.sh} results/coord/{trace.csv,*.txt} results/revision/{trace.csv,space.txt,parallel/{cases.txt,trace.csv},sources.sha256})
+++ sha256sum src/reset/coord.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_sorted.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_freeze.py src/reset/major_history.py src/reset/major_stats.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_common.sh scripts/major_lists.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ tar -czf /root/projects/3d-rendering-load-balance/results/major/m2/sources.tar.gz src/reset/coord.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_sorted.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_freeze.py src/reset/major_history.py src/reset/major_stats.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_common.sh scripts/major_lists.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256
+++ cd /tmp/ch3
+++ sha256sum cells.bin dgm/cells.bin
+++ diff /dev/fd/63 /dev/fd/62
++++ cut '-d ' -f1 /root/projects/3d-rendering-load-balance/results/major/m2/models.sha256
++++ tail -2 results/revision/sources.sha256
++++ cut '-d ' -f1
+++ flags=(-O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer)
++ compile edges src/reset/revision_edges.cu
++ local target=edges source=src/reset/revision_edges.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer src/reset/revision_edges.cu -o /tmp/tmp.58HRv9NhFe/edges
++ cd /tmp/tmp.58HRv9NhFe
++ sha256sum edges
++ /tmp/tmp.58HRv9NhFe/edges sorted
++ compile bench src/reset/coord.cu
++ local target=bench source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer src/reset/coord.cu -o /tmp/tmp.58HRv9NhFe/bench
++ cd /tmp/tmp.58HRv9NhFe
++ sha256sum bench
++ export PARALLEL_LISTS=1
++ PARALLEL_LISTS=1
++ LIST_DIAG=/root/projects/3d-rendering-load-balance/results/major/m2/parallel
++ measure parallel cells.bin results/revision/parallel/trace.csv results/revision/parallel/cases.txt 5 V final list sorted
++ local tag=parallel model=cells.bin trace=results/revision/parallel/trace.csv cases=results/revision/parallel/cases.txt repeats=5
++ shift 5
++ cp results/revision/parallel/trace.csv /root/projects/3d-rendering-load-balance/results/major/m2/parallel.trace.csv
++ cp results/revision/parallel/cases.txt /root/projects/3d-rendering-load-balance/results/major/m2/parallel.cases.txt
++ printf '%s %s %s %s %s\n' parallel cells.bin 4 5 'V final list sorted'
++ DETAILS=/tmp/tmp.58HRv9NhFe/parallel.audit
++ gzip -n
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/m2/parallel.wall
++ /tmp/tmp.58HRv9NhFe/bench /tmp/ch3/cells.bin /root/projects/3d-rendering-load-balance/results/major/m2/parallel.trace.csv /root/projects/3d-rendering-load-balance/results/major/m2/parallel.cases.txt 5 1 V final list sorted
++ gzip -nc /tmp/tmp.58HRv9NhFe/parallel.audit
++ finish
++ date -u +%FT%TZ
++ nvidia-smi --query-gpu=index,temperature.gpu,clocks.sm,power.draw --format=csv
++ set +x

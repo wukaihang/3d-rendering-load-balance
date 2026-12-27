@@ -1,0 +1,7 @@
+GPU 1 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 3 -> 0: host staged
+seed=27021997 determinant_rejected=576 accepted=612 wrong=0

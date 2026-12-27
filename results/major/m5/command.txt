@@ -1,0 +1,1 @@
+bash scripts/major_holdout.sh /tmp/ch3 /root/projects/3d-rendering-load-balance/results/major/m5 /root/projects/3d-rendering-load-balance/results/major/derived/state/forecast.csv

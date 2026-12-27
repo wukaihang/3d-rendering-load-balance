@@ -1,0 +1,64 @@
+++ date -u +%FT%TZ
+++ bash scripts/reset_env.sh /root/projects/3d-rendering-load-balance/results/major/geo
+++ nvidia-smi topo -m
+++ nvidia-smi --query-gpu=index,name,memory.used,temperature.gpu,clocks.sm,power.limit --format=csv
+++ lscpu
+++ nvcc --version
+++ g++ --version
+++ files=(src/reset/*.{cu,cuh,py} src/renderer/*.{cuh,hpp} scripts/{major*.sh,reset_env.sh} results/coord/{trace.csv,*.txt} results/revision/{trace.csv,space.txt,parallel/{cases.txt,trace.csv},sources.sha256})
+++ [[ geomol == geomol ]]
+++ files+=(data/GeoMol17/{sources.csv,geometry.sha256,layers.csv})
+++ sha256sum src/reset/coord.cu src/reset/major_arch.cu src/reset/major_boundary.cu src/reset/major_policy.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_bands.cuh src/reset/major_compact.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/major_top.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_arch.py src/reset/major_archive.py src/reset/major_bounds.py src/reset/major_cases.py src/reset/major_diagnostics.py src/reset/major_freeze.py src/reset/major_geometrics.py src/reset/major_geomol.py src/reset/major_history.py src/reset/major_inventory.py src/reset/major_layout.py src/reset/major_policy.py src/reset/major_recompute.py src/reset/major_states.py src/reset/major_stats.py src/reset/major_tables.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_arch.sh scripts/major_boundary.sh scripts/major_bounds.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_geomol.sh scripts/major_holdout.sh scripts/major_isolate.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_models.sh scripts/major_near.sh scripts/major_policy.sh scripts/major_prefix.sh scripts/major_recompute.sh scripts/major_rerun.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256 data/GeoMol17/sources.csv data/GeoMol17/geometry.sha256 data/GeoMol17/layers.csv
+++ tar -czf /root/projects/3d-rendering-load-balance/results/major/geo/sources.tar.gz src/reset/coord.cu src/reset/major_arch.cu src/reset/major_boundary.cu src/reset/major_policy.cu src/reset/revision_edges.cu src/reset/revision_probe.cu src/reset/service.cu src/reset/whole.cu src/reset/affected.cuh src/reset/incremental.cuh src/reset/major_bands.cuh src/reset/major_compact.cuh src/reset/major_direct.cuh src/reset/major_layout.cuh src/reset/major_sorted.cuh src/reset/major_top.cuh src/reset/pack.cuh src/reset/revision.cuh src/reset/whole.cuh src/reset/coord_stats.py src/reset/joint.py src/reset/major_arch.py src/reset/major_archive.py src/reset/major_bounds.py src/reset/major_cases.py src/reset/major_diagnostics.py src/reset/major_freeze.py src/reset/major_geometrics.py src/reset/major_geomol.py src/reset/major_history.py src/reset/major_inventory.py src/reset/major_layout.py src/reset/major_policy.py src/reset/major_recompute.py src/reset/major_states.py src/reset/major_stats.py src/reset/major_tables.py src/reset/models.py src/reset/policy.py src/reset/regis.py src/reset/replay.py src/reset/report.py src/reset/revision_cases.py src/reset/revision_exhaustive.py src/reset/revision_figures.py src/reset/revision_html.py src/reset/revision_layers.py src/reset/revision_stats.py src/reset/tile.py src/renderer/transfer.cuh src/renderer/certificate.hpp src/renderer/geometry.hpp scripts/major_ablation.sh scripts/major_arch.sh scripts/major_boundary.sh scripts/major_bounds.sh scripts/major_common.sh scripts/major_direct.sh scripts/major_geomol.sh scripts/major_holdout.sh scripts/major_isolate.sh scripts/major_layout.sh scripts/major_lists.sh scripts/major_models.sh scripts/major_near.sh scripts/major_policy.sh scripts/major_prefix.sh scripts/major_recompute.sh scripts/major_rerun.sh scripts/major_screen.sh scripts/major_sensitivity.sh scripts/major_transfer.sh scripts/reset_env.sh results/coord/trace.csv results/coord/cross.txt results/coord/dev.txt results/coord/fresh.txt results/coord/plan.txt results/coord/pressure.txt results/coord/replay.txt results/revision/trace.csv results/revision/space.txt results/revision/parallel/cases.txt results/revision/parallel/trace.csv results/revision/sources.sha256 data/GeoMol17/sources.csv data/GeoMol17/geometry.sha256 data/GeoMol17/layers.csv
+++ [[ geomol == geomol ]]
+++ cd /tmp/mrev/geo-model
+++ sha256sum cells.bin layers.csv
+++ diff data/GeoMol17/geometry.sha256 /root/projects/3d-rendering-load-balance/results/major/geo/models.sha256
+++ tar -xzf /root/projects/3d-rendering-load-balance/results/major/geo/sources.tar.gz -C /tmp/tmp.eFbPehSsWe
+++ cd /tmp/tmp.eFbPehSsWe
+++ sha256sum --quiet -c /root/projects/3d-rendering-load-balance/results/major/geo/sources.sha256
+++ flags=(-O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer)
++ printf 'bash %q %q %q %q\n' scripts/major_geomol.sh /tmp/mrev/geo-model /root/projects/3d-rendering-load-balance/results/major/geo /root/projects/3d-rendering-load-balance/results/major/m5
++ cd /root/projects/3d-rendering-load-balance/results/major/m5
++ sha256sum -c forecast.sha256
++ cp /root/projects/3d-rendering-load-balance/results/major/m5/forecast.csv /root/projects/3d-rendering-load-balance/results/major/geo/forecast.csv
++ cd /root/projects/3d-rendering-load-balance/results/major/geo
++ sha256sum forecast.csv
++ date -u +%FT%TZ
++ compile bench src/reset/coord.cu
++ local target=bench source=src/reset/coord.cu
++ shift 2
++ nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer src/reset/coord.cu -o /tmp/tmp.eFbPehSsWe/bench
++ cd /tmp/tmp.eFbPehSsWe
++ sha256sum bench
++ export PARALLEL_LISTS=1
++ PARALLEL_LISTS=1
++ measure fresh cells.bin results/coord/trace.csv results/coord/fresh.txt 10 V incV fullID K11 final
++ local tag=fresh model=cells.bin trace=results/coord/trace.csv cases=results/coord/fresh.txt repeats=10
++ shift 5
++ cp results/coord/trace.csv /root/projects/3d-rendering-load-balance/results/major/geo/fresh.trace.csv
++ cp results/coord/fresh.txt /root/projects/3d-rendering-load-balance/results/major/geo/fresh.cases.txt
++ printf '%s %s %s %s %s\n' fresh cells.bin 4 10 'V incV fullID K11 final'
++ DETAILS=/tmp/tmp.eFbPehSsWe/fresh.audit
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/geo/fresh.wall
++ /tmp/tmp.eFbPehSsWe/bench /tmp/mrev/geo-model/cells.bin /root/projects/3d-rendering-load-balance/results/major/geo/fresh.trace.csv /root/projects/3d-rendering-load-balance/results/major/geo/fresh.cases.txt 10 1 V incV fullID K11 final
++ gzip -n
++ gzip -nc /tmp/tmp.eFbPehSsWe/fresh.audit
++ LIST_DIAG=/root/projects/3d-rendering-load-balance/results/major/geo/geo
++ PREFIX_DIAG=/tmp/tmp.eFbPehSsWe/geo.prefix
++ measure geo cells.bin /root/projects/3d-rendering-load-balance/results/major/m5/held.trace.csv /root/projects/3d-rendering-load-balance/results/major/m5/held.cases.txt 6 V final list sorted finalC top4HC
++ local tag=geo model=cells.bin trace=/root/projects/3d-rendering-load-balance/results/major/m5/held.trace.csv cases=/root/projects/3d-rendering-load-balance/results/major/m5/held.cases.txt repeats=6
++ shift 5
++ cp /root/projects/3d-rendering-load-balance/results/major/m5/held.trace.csv /root/projects/3d-rendering-load-balance/results/major/geo/geo.trace.csv
++ cp /root/projects/3d-rendering-load-balance/results/major/m5/held.cases.txt /root/projects/3d-rendering-load-balance/results/major/geo/geo.cases.txt
++ printf '%s %s %s %s %s\n' geo cells.bin 4 6 'V final list sorted finalC top4HC'
++ DETAILS=/tmp/tmp.eFbPehSsWe/geo.audit
++ gzip -n
++ CONTINUOUS=/root/projects/3d-rendering-load-balance/results/major/geo/geo.wall
++ /tmp/tmp.eFbPehSsWe/bench /tmp/mrev/geo-model/cells.bin /root/projects/3d-rendering-load-balance/results/major/geo/geo.trace.csv /root/projects/3d-rendering-load-balance/results/major/geo/geo.cases.txt 6 1 V final list sorted finalC top4HC
++ gzip -nc /tmp/tmp.eFbPehSsWe/geo.audit
++ gzip -nc /tmp/tmp.eFbPehSsWe/geo.prefix
++ finish
++ date -u +%FT%TZ
++ nvidia-smi --query-gpu=index,temperature.gpu,clocks.sm,power.draw --format=csv
++ set +x
