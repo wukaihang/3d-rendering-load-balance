@@ -77,13 +77,7 @@ int main(int argc, char **argv) {
         for (int g = 0; g < 4; g++) {
             selectGpu(g);
             auto &l = b.lists[g];
-            l.offset = (unsigned *)allocateGpu(4ull * (N + 1));
-            l.cursor = (unsigned *)allocateGpu(4ull * (N + 1));
-            l.sizeHost = (unsigned *)allocatePinned(4);
-            CU(cub::DeviceScan::ExclusiveSum(nullptr, l.scratch, l.cursor, l.offset, N + 1, b.gpu[g].stream));
-            l.temp = allocateGpu(l.scratch);
-            l.capacity = RESERVE;
-            l.pool = (Fragment *)allocateGpu(16ull * RESERVE);
+            l.reserve(b.gpu[g].stream, RESERVE);
             cerr << "gpu=" << g << " candidate_workspace=" << l.bytes() << "\n";
         }
         selectGpu(0);

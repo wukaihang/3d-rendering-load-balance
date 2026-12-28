@@ -75,6 +75,10 @@ __global__ void listMinimum(const unsigned *offset, const Fragment *pool, unsign
     minimum[p] = low;
 }
 
+BOTH inline bool skipInterval(unsigned minimum, float d) {
+    return minimum > orderedHeight(d);
+}
+
 // Q is the number of logical tests, not the number of executed warp instructions.
 template<bool audit, bool bounded = false, bool ordered = true>
 __global__ void firstEligible(Camera c, const unsigned *offset, const Fragment *pool,
@@ -82,7 +86,7 @@ __global__ void firstEligible(Camera c, const unsigned *offset, const Fragment *
     unsigned p=blockIdx.x*blockDim.x+threadIdx.x;
     bool skip = false;
     if constexpr (bounded) {
-        skip = minimum[p] > orderedHeight(c.d);
+        skip = skipInterval(minimum[p],c.d);
         if constexpr (!audit) {
             if (skip) {
                 out[p] = ~Key(0);
@@ -162,5 +166,36 @@ __global__ void checkOrder(Camera c, Camera prior, bool moved, const unsigned *o
         if (a) atomicAdd(counts+5,a);
         if (b) atomicAdd(counts+6,b);
         if (e) atomicAdd(counts+7,e);
+    }
+}
+
+// Regression only. Exercise the production gate at three different thresholds
+// for every nonempty interval, including +/-0 and subnormal neighbours.
+template<bool sorted>
+__global__ void thresholdEdges(const unsigned *offset,const Fragment *pool,const unsigned *minimum,
+                               unsigned *checks) {
+    unsigned p=blockIdx.x*blockDim.x+threadIdx.x;
+    unsigned first=offset[p], last=offset[p+1];
+    if (first==last) return;
+    float m=pool[first].h;
+    for (unsigned i=first+1;i<last;i++) m=fminf(m,pool[i].h);
+    for (int step=-1;step<=1;step++) {
+        float d = step==0 ? m : nextafterf(m, step<0 ? -INFINITY : INFINITY);
+        Key best=~Key(0), found=~Key(0);
+        for (unsigned i=first;i<last;i++) {
+            auto f=pool[i];
+            if (f.h<=d) best=min(best,f.key);
+        }
+        if (!skipInterval(minimum[p],d)) {
+            for (unsigned i=first;i<last;i++) {
+                auto f=pool[i];
+                if (f.h<=d) {
+                    found=min(found,f.key);
+                    if constexpr (sorted) break;
+                }
+            }
+        }
+        if (best!=found || ((step<0)!=(found==~Key(0)))) atomicAdd(checks+1,1u);
+        atomicAdd(checks,1u);
     }
 }

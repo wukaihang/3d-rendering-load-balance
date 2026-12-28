@@ -1,0 +1,8 @@
+scope,strategy,rule,budget,limit_ms,limit_GB,metric,feasible,own_feasible,predicted_feasible,cards,method,predicted,selected,no_feasible,false_reject,overrun,valid,oracle_cards,oracle_method,S,O,extra_ms,loss_pct,model,trace,frames,zoom,L,camera,peak,worst_peak,worst_start_max,over_frames,over_rounds,over_starts,longest_run
+all,all,strict,peak,2,0,total,5,5,9,2,V,139.928374,True,False,False,True,False,1,V,160.8729895,119.3473815,,,G1,newP4d1,180,4,1,P,1.6981875,2.113572,2.113572,1,1,1,1
+all,all,strict,peak,2,0,total,5,5,9,4,finalC,84.27495776159,True,False,False,True,False,2,finalC,93.141061,83.4872495,,,G1,newP4d10,180,4,10,P,2.2103245,2.86858,2.86858,64,24,64,1
+all,all,strict,peak,2,0,total,6,6,9,4,finalC,81.80074428054,True,False,False,True,False,2,finalC,86.0148625,82.153173,,,G1,newP4d15,180,4,15,P,2.1490125,2.1647,2.1647,48,24,48,1
+all,all,strict,peak,2,0,total,6,6,9,4,finalC,79.32653079949,True,False,False,True,False,2,finalC,85.006776,80.684343,,,G1,newP4d30,180,4,30,P,2.151729,2.304541,2.304541,48,24,48,1
+all,all,strict,peak,2,0,total,6,6,9,4,finalC,91.69759820475,True,False,False,True,False,2,finalC,101.5151285,87.9362745,,,G1,newP4d5,180,4,5,P,2.1533565,2.161453,2.161453,73,24,73,1
+all,all,strict,peak,2,0,total,6,6,9,4,finalC,81.80074428054,True,False,False,True,False,2,finalC,79.5940195,79.8847755,,,G2,newP4d15,180,4,15,P,1.994366,2.031764,2.031764,5,5,5,1
+all,all,strict,peak,2,0,total,7,7,9,4,finalC,79.32653079949,True,False,False,True,False,2,finalC,78.3222255,77.543687,,,G2,newP4d30,180,4,30,P,1.996339,2.093988,2.093988,12,9,12,1

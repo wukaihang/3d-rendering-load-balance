@@ -1,0 +1,16 @@
+GPU 1 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 3 -> 0: host staged
+camera=213 alpha=-0.8 F=36038629 low=7 high=1
+camera=213 alpha=-0.02 F=36038629 low=7 high=1
+camera=213 alpha=0 F=36038629 low=7 high=1
+camera=213 alpha=0.02 F=36038629 low=7 high=1
+camera=213 alpha=0.8 F=36038629 low=7 high=1
+camera=250 alpha=-0.8 F=33680135 low=7 high=1
+camera=250 alpha=-0.02 F=33680135 low=7 high=1
+camera=250 alpha=0 F=33680135 low=7 high=1
+camera=250 alpha=0.02 F=33680135 low=7 high=1
+camera=250 alpha=0.8 F=33680135 low=7 high=1

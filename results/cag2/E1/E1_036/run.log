@@ -1,0 +1,51 @@
+GPU 1 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 3 -> 0: host staged
+gpu=0 slots=67108864 CSR=1090340111 compact=2617800 minimum=8294400 prefix=108086400
+gpu=1 slots=67108864 CSR=1090340111 compact=2617800 minimum=8294400 prefix=108086400
+gpu=2 slots=67108864 CSR=1090340111 compact=2617800 minimum=8294400 prefix=108086400
+gpu=3 slots=67108864 CSR=1090340111 compact=2617800 minimum=8294400 prefix=108086400
+gold_bytes=4478976000
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,0,1,1,4,list,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,0,1,2,4,listH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,0,1,3,4,sortedH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,0,1,4,4,sorted,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,-1,1,1,4,list,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,-1,1,2,4,listH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,-1,1,3,4,sortedH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,-1,1,4,4,sorted,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,1,1,1,4,list,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,1,1,2,4,listH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,1,1,3,4,sortedH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,1,1,4,4,sorted,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,2,1,1,4,listH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,2,1,2,4,sorted,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,2,1,3,4,list,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,2,1,4,4,sortedH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,3,1,1,4,sorted,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,3,1,2,4,sortedH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,3,1,3,4,listH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,3,1,4,4,list,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,4,1,1,4,sortedH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,4,1,2,4,list,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,4,1,3,4,sorted,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,4,1,4,4,listH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,5,1,1,4,list,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,5,1,2,4,listH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,5,1,3,4,sortedH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,5,1,4,4,sorted,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,6,1,1,4,listH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,6,1,2,4,sorted,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,6,1,3,4,list,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,6,1,4,4,sortedH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,7,1,1,4,sorted,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,7,1,2,4,sortedH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,7,1,3,4,listH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,7,1,4,4,list,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,8,1,1,4,sortedH,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,8,1,2,4,list,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,8,1,3,4,sorted,begin
+E1,node-bd6f9c9f2bb5,REGIS,E1_036,e1_074,8,1,4,4,listH,begin

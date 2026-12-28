@@ -2,7 +2,17 @@
 // Two buffers: run index and active samples. Restart at 32 columns so a warp
 // can encode a segment, and use an explicit start instead of an empty count.
 // V stores the visibility key, D compares against the last sent local image.
-static_assert(W % 32 == 0 && N % 256 == 0);
+static_assert(W > 0 && H > 0 && W % 32 == 0 && N % 256 == 0 && 1ull*W*H <= (1ull<<27),
+              "run starts need 27 bits, complete warps and 256-thread grids");
+BOTH constexpr bool validRun(unsigned start, unsigned length, unsigned pixels) {
+    return start < (1u<<27) && length >= 1 && length <= 32 &&
+           (start & 31) + length <= 32 && start + length <= pixels;
+}
+__device__ inline void checkRun(uint2 run) {
+    unsigned length = (run.x & 31) + 1;
+    if (!validRun(run.x >> 5, length, N) || run.y > N-length)
+        asm("trap;");
+}
 using U64 = unsigned long long;
 struct Runs {
     U64 *counter;
@@ -61,6 +71,7 @@ __global__ void encode(Image img, const unsigned char *mask, U64 *count, uint2 *
     unsigned dst = unsigned(offset) + __popc(live & prior);
     if ((starts >> l) & 1) {
         unsigned n = __clz(__brev(~(live >> l)));
+        if (!validRun(p,n,N) || dst>N-n) asm("trap;");
         idx[unsigned(offset >> 32) + __popc(starts & prior)] = make_uint2((unsigned(p) << 5) | (n - 1), dst);
     }
     pix[dst * stride] = unsigned(k);
@@ -75,6 +86,7 @@ __global__ void decode(Image out, unsigned count, const uint2 *idx, const unsign
     if (unsigned(i / 32) >= count)
         return;
     uint2 info = idx[i / 32];
+    checkRun(info);
     int l = i % 32;
     if (unsigned(l) > (info.x & 31))
         return;

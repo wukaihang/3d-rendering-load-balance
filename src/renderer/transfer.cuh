@@ -10,8 +10,17 @@
     std::fprintf(stderr,"%s:%d %s: %s\n",__FILE__,__LINE__,#call,cudaGetErrorString(e_)); \
     std::exit(2);} } while(0)
 inline void selectGpu(int i){ CU(cudaSetDevice(i)); }
+#ifdef CAG_RESOURCE
+// Only the isolated-process probe instruments CUDA allocations.
+void *recordAllocation(size_t bytes,bool pinned,const char *file,int line);
+cudaError_t recordRelease(void *p);
+#define allocateGpu(n) recordAllocation((n),false,__FILE__,__LINE__)
+#define allocatePinned(n) recordAllocation((n),true,__FILE__,__LINE__)
+#else
 inline void* allocateGpu(size_t n){void* p=nullptr; CU(cudaMalloc(&p,n));return p;}
 inline void* allocatePinned(size_t n){void* p=nullptr;CU(cudaHostAlloc(&p,n,cudaHostAllocPortable));return p;}
+inline cudaError_t recordRelease(void *p){ return cudaFree(p); }
+#endif
 
 // All devices are local ordinals within the job. cudaMemcpyPeerAsync is enqueued
 // on a source stream. The root consumes a buffer only after that stream completes.

@@ -1,5 +1,5 @@
 // Audit-only replay of the transition between unmeasured warm-up and frame 0.
-// The old and current translation units are intentionally selected by -I.
+// The historical pre-fix comparison is preserved in the reset snapshot.
 #define COORD_LIBRARY
 #include <coord.cu>
 
@@ -21,8 +21,8 @@ int main(int argc, char **argv) {
         Bench b(cells, cards);
         b.audit = true;
         auto gold = static_cast<Key *>(allocateGpu(2ull * 12 * N));
-        auto errors = static_cast<unsigned *>(allocateGpu(4));
-        cout << "trace,method,frame,wrong,payload,index,control\n";
+
+        cout << "trace,method,frame,wrong,payload,index,control,local,remote,global_key,color\n";
         for (const string view : {"z4e42", "z4e88"}) {
             auto script = trace(argv[2], view, "W6", 2);
             require(script.size() == 2 && !script[0].hidden[0] && !script[1].hidden[0], "two frames");
@@ -45,12 +45,13 @@ int main(int argc, char **argv) {
                         auto img = b.frame(cams[i], p, !i, !i);
                         b.readout(key, p, i);
                         auto ref = imageAt(gold + 3ull * N * i / 2, 0, N);
-                        unsigned wrong;
-                        CU(cudaMemset(errors, 0, 4));
-                        comparePixels<<<N / 256, 256>>>(ref, img, errors);
-                        CU(cudaMemcpy(&wrong, errors, 4, cudaMemcpyDeviceToHost));
+                        auto v=verifyImage<true>(ref,img,b.auditErrors[0],"reset",0);
+                        auto wrong=v.keys+v.colors;
                         cout << key << ',' << p.name << ',' << i << ',' << wrong << ',' << b.row.payload
-                             << ',' << b.row.index << ',' << b.row.control << '\n';
+                             << ',' << b.row.index << ',' << b.row.control
+                             << ',' << audited(b.row.local,0,cards,true) << ','
+                             << audited(b.row.remote,1,cards,cards>1 && p.name=="final")
+                             << ',' << v.keys << ',' << v.colors << '\n';
                         require(wrong == 0, "global key or color mismatch");
                     }
                 }

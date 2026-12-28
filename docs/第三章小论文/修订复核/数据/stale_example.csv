@@ -1,0 +1,6 @@
+trace,layout,frame,reset,global_changes,local_remote_changes,suppressed,stale,wrong_keys,wrong_colors,control_key_errors,control_color_errors,pixels_suppressed,local_errors,remote_errors,global_key_errors,color_errors
+rapid,row,5,0,9317,6738,46,46,0,0,0,0,46,0,0,0,0
+rapid,row,6,0,8693,6276,0,46,0,0,0,0,0,0,0,0,0
+rapid,row,7,0,151645,112801,0,46,45,45,0,0,0,0,0,0,0
+rapid,row,8,0,103346,79174,0,17,17,17,0,0,0,0,0,0,0
+rapid,row,9,0,88088,69530,0,0,0,0,0,0,0,0,0,0,0

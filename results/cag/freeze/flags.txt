@@ -1,0 +1,1 @@
+-O3 -std=c++17 -arch=sm_89 --fmad=false -Isrc/renderer -Isrc/reset

@@ -1,0 +1,17 @@
+<tifffile.TiffPage 0 @2177769088> parsing GDAL_NODATA tag raised ValueError: -3.402823e+38 is not castable to float32
+basis_kaenozoikum 8100946 8091528 -2576.08642578125 530.7783203125
+<tifffile.TiffPage 0 @2177769088> parsing GDAL_NODATA tag raised ValueError: -3.402823e+38 is not castable to float32
+top_oberer_malm 8467297 8459548 -2755.960693359375 395.48187255859375
+<tifffile.TiffPage 0 @2177769088> parsing GDAL_NODATA tag raised ValueError: -3.402823e+38 is not castable to float32
+top_unterer_malm 8695050 8689001 -3343.929931640625 -109.13998413085938
+<tifffile.TiffPage 0 @2177769088> parsing GDAL_NODATA tag raised ValueError: -3.402823e+38 is not castable to float32
+top_dogger 8695050 8689001 -3467.411865234375 -235.57528686523438
+<tifffile.TiffPage 0 @2177769088> parsing GDAL_NODATA tag raised ValueError: -3.402823e+38 is not castable to float32
+top_lias 8695049 8688997 -3611.7568359375 -683.9273071289062
+<tifffile.TiffPage 0 @2177769128> parsing GDAL_NODATA tag raised ValueError: -3.402823e+38 is not castable to float32
+top_muschelkalk 8695050 8689001 -3949.1513671875 -1141.2646484375
+<tifffile.TiffPage 0 @2177769088> parsing GDAL_NODATA tag raised ValueError: -3.402823e+38 is not castable to float32
+basis_mesozoikum 8695050 8689001 -4368.57373046875 -1896.757080078125
+triangles 119992154 4c9a21c3c07ad46d4aedfea22669a9847febbc8ebce2a25384f5c638af5a9ef9  cells.bin
+ 871881cbeb350403afd43814791a8dd27a6cacee6c67564faaf5775a7f5357a1  layers.csv
+

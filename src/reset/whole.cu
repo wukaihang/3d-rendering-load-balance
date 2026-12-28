@@ -2,6 +2,7 @@
 // arms share the same packed cells, projection, stable IDs, and CUDA rasterizer.
 // Based on the 7016cf8 review probe, including the Kendall adaptation in whole.cuh.
 #include "transfer.cuh"
+#include <cfenv>
 #include <iomanip>
 #include "certificate.hpp"
 using Clock = std::chrono::steady_clock;
@@ -37,6 +38,48 @@ constexpr int DX = 3600, DY = 3600;
 constexpr int DX = 2800, DY = 3250;
 #endif
 constexpr float Scale = 220000.f;
+static int checkedCellCount(size_t count) {
+    // File ordinal i produces 2i and 2i+1. Keep both the sentinel and
+    // signed CUDA launch arithmetic out of the set of attainable values.
+    require(count && count <= size_t(INT_MAX - CLUSTER) && 2ull*count <= UINT_MAX,
+            "cell count exceeds stable ID or launch range");
+    return int(count);
+}
+static inline void checkCell(const Cell &q) {
+    if (q.loc/(DX*DY) >= 132 || q.loc%DX >= DX-1 || (q.loc/DX)%DY >= DY-1)
+        throw runtime_error("invalid layer or grid cell location");
+    // Bound all vertices away from the eye plane in every orientation.
+    // A per-sample guard in the rasterizer also checks the interpolated value.
+    for (float z: {q.a,q.b,q.c,q.d})
+        if (!(fabsf(z) <= Scale)) throw runtime_error("nonfinite or out-of-domain elevation");
+}
+static void checkCamera(const Camera &c) {
+    auto finiteAxis = [](V v) { return isfinite(dot3(v,v)) && dot3(v,v)>0; };
+    if (c.w!=W || c.h!=H || !isfinite(c.d) || !finiteAxis(c.n) ||
+        !finiteAxis(c.eye) || !finiteAxis(c.u) || !finiteAxis(c.r) ||
+        fabsf(dot3(c.n,c.n)-1.f)>2.e-6f || fabsf(dot3(c.eye,c.eye)-1.f)>2.e-6f ||
+        max(dot3(c.r,c.r),dot3(c.u,c.u)) > 1.e16f)
+        throw runtime_error("invalid viewport, projection, normal or threshold");
+    for (int g:c.hidden)
+        if (g<0 || g>132) throw runtime_error("invalid hidden group");
+}
+static vector<Cell> loadCells(const string &path, vector<int> &groups) {
+    ifstream file(path, ios::ate | ios::binary);
+    auto bytes = long(file.tellg());
+    require(bytes>0 && bytes%sizeof(Cell)==0, "invalid grid: "+path);
+    vector<Cell> data(checkedCellCount(bytes/sizeof(Cell)));
+    file.seekg(0);
+    file.read(reinterpret_cast<char*>(data.data()),bytes);
+    require(bool(file),"incomplete grid: "+path);
+    vector<unsigned> counts(133);
+    for (const auto &q:data) {
+        checkCell(q);
+        ++counts[1+q.loc/(DX*DY)];
+    }
+    groups.clear();
+    for (int g=1;g<=132;++g) if (counts[g]>=100000) groups.push_back(g);
+    return data;
+}
 
 // A partition experiment may physically reorder cells. Keep the original file
 // index as the visibility key, and use the inverse map for all key lookups.
@@ -66,6 +109,7 @@ static vector<Bounds> makeBoxes(const vector<Cell> &cells) {
         int group = 1 + cells[start].loc / (DX * DY);
         for (size_t i = start; i < min(start + CLUSTER, cells.size()); i++) {
             Cell q = cells[i];
+            checkCell(q);
             if (int(1 + q.loc / (DX * DY)) != group)
                 group = -1;
             int x = int(q.loc % DX) - DX / 2, y = int((q.loc / DX) % DY) - DY / 2;
@@ -189,6 +233,7 @@ __global__ void cellColors(const Cell *cells, Image img) {
 
 #include "whole.cuh"
 struct Device {
+    int compactBlocks = 0;
     Key *work;
     cudaEvent_t begin, end;
     Runs r;
@@ -223,12 +268,15 @@ struct Test {
     bool useBoxes = true;
     // Timed comparisons share the original workspace. A fresh process with
     // arm >= 0 allocates only the buffers used by that algorithm.
-    explicit Test(vector<Cell> &data, int arm = -1, int cards = 4) : count(int(data.size())) {
+    template<class Cells>
+    explicit Test(Cells &data, int arm = -1, int cards = 4) : count(checkedCellCount(data.size())) {
+        require(cards==1 || cards==2 || cards==4, "unsupported partition count");
+        require(fegetround()==FE_TONEAREST, "expected round-to-nearest");
         bool runs = arm < 0 || arm >= 3, delta = arm < 0 || arm >= 7;
         bool cert = arm < 0 || arm == 2 || arm == 8 || arm == 9 || arm >= 11;
         bool key = arm >= 5;
 #ifdef REGIS_CULL
-        auto boxes = makeBoxes(data);
+        const auto &boxes = makeBoxes(data);
 #endif
         for (int g = 0; g < cards; g++) {
             selectGpu(g);
@@ -510,6 +558,9 @@ struct Test {
 };
 
 static Camera camera(const Frame &f, int zoom, const vector<int> &groups) {
+    validateNormal(f.n);
+    require(zoom>0 && zoom<=INT_MAX/H && isfinite(f.az) && isfinite(f.el) &&
+            (f.direct || (f.frac>=0 && f.frac<=1)), "invalid camera input");
     double a = f.az * 3.141592653589793 / 180, b = f.el * 3.141592653589793 / 180;
     V r{float(-sin(a)), float(cos(a)), 0}, u{float(-cos(a) * sin(b)), float(-sin(a) * sin(b)), float(cos(b))};
     V eye{float(cos(a) * cos(b)), float(sin(a) * cos(b)), float(sin(b))};
@@ -520,19 +571,29 @@ static Camera camera(const Frame &f, int zoom, const vector<int> &groups) {
              scaled(r, sc),
              n,
              eye,
-             f.frac >= 1 ? 2.f : float((2 * f.frac - 1) * extent),
+             f.direct ? f.threshold : f.frac >= 1 ? 2.f : float((2 * f.frac - 1) * extent),
              W,
              H,
              {}};
     // Preserve the hide/set pattern. Substitute REGIS groups for Swiss IDs.
     for (int k = 0; k < 3; k++) {
         int id = f.hidden[k];
-        if (id)
-            c.hidden[k] = groups.at(id == 2001 || id == 1747                 ? 0
-                                    : id == 1030 || id == 1936 || id == 1387 ? 1
-                                    : id == 1038                             ? 2
-                                                                             : 3);
+        if (!id) continue;
+        int slot;
+        switch (id) {
+            case 2001: case 1747: slot=0; break;
+            case 1030: case 1936: case 1387: slot=1; break;
+            case 1038: slot=2; break;
+            // Preserve the historical aliases in the development traces.
+            case 1: case 1015: case 1021: case 1070: case 1087: case 1118:
+            case 1140: case 1899: case 1923: case 1935: slot=3; break;
+            default: throw runtime_error("unmapped layer label: "+to_string(id));
+        }
+        require(size_t(slot)<groups.size() && groups[slot]>0 && groups[slot]<=132,
+                "missing or invalid layer mapping");
+        c.hidden[k] = groups[slot];
     }
+    checkCamera(c);
     return c;
 }
 

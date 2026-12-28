@@ -52,6 +52,7 @@ __global__ void applyRuns(unsigned count, const uint2 *index, const Key *keys, K
     if (i >= count)
         return;
     uint2 u = index[i];
+    checkRun(u);
     int p = u.x >> 5;
     if (!lane)
         atomicOr(directory + p / 32, bit);
@@ -62,7 +63,9 @@ __global__ void applyRuns(unsigned count, const uint2 *index, const Key *keys, K
         Key k = ~Key(0);
         if (id != ~0u) {
             V pos = samplePoint(cells, id, p + lane, cam);
-            k = (Key(__float_as_uint(2.f - dot3(cam.eye, pos))) << 32) | id;
+            float depth = 2.f - dot3(cam.eye, pos);
+            if (!(isfinite(depth) && depth>0.f)) asm("trap;");
+            k = (Key(__float_as_uint(depth)) << 32) | id;
         }
         cache[p + lane] = k;
     } else
@@ -71,7 +74,8 @@ __global__ void applyRuns(unsigned count, const uint2 *index, const Key *keys, K
 __global__ void composeActive(Image out, const Key *local, const Cell *cells, const Key *a, const Key *b,
                               const Key *c, const unsigned *directory) {
     int p = blockIdx.x * blockDim.x + threadIdx.x;
-    unsigned mask = directory ? directory[p / 32] : 7u;
+    unsigned mask = directory ? directory[p / 32] : unsigned(a!=nullptr) | (unsigned(b!=nullptr)<<1) |
+                                                    (unsigned(c!=nullptr)<<2);
     Key k = local[p];
     if (mask & 1)
         k = min(k, a[p]);

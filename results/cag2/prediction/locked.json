@@ -1,0 +1,13 @@
+{
+  "algorithm": "a4fa9ffed575dc7b171de45d65bb282c82b703d02d21bb885de0f355c5f4e8b3",
+  "choices": "796da687141c23e52315df5acd42b7bf03882177adcb0d78aafd520b40ac2427",
+  "inputs": {
+    "E2": "eab7b45e14027c0e54b188950a910f07ad590b02f4386bbb8280c4c51fb1587a",
+    "E4_E2": "f24bd8d0a71e796f3884fdc27df9e90ed8905d01007d8b630d9262c910076dc2",
+    "design": "85253c915367cac46c3e45012d81ca63ff3cec867a266df36bdf3c3a1ccdeb74",
+    "freeze": "10e4fc7833356067afa36f6bd1eca48256c2c30be5d3b46a8d54dedb2f102a02"
+  },
+  "predictions": "c22d7c8fd8997f8dccaef1d9a7356e5dcde5b30e8864710ec3a8ba8b21fadfe0",
+  "start": "2026-12-28T05:02:50.091039Z",
+  "utc": "2026-12-28T05:02:50.189552Z"
+}

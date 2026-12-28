@@ -14,6 +14,7 @@ __global__ void indexCurrent(const uint2 *runs, unsigned n, PackedView view) {
     unsigned i=blockDim.x*blockIdx.x+threadIdx.x;
     if (i>=n) return;
     uint2 run=runs[i];
+    checkRun(run);
     unsigned p=run.x>>5;
     unsigned live=(~0u>>(31-(run.x&31)))<<(p&31);
     atomicOr(view.mask+p/32,live);

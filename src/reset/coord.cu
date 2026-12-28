@@ -10,6 +10,7 @@
 #include "major_compact.cuh"
 #include "major_direct.cuh"
 #include "affected.cuh"
+#include "cag_audit.cuh"
 #ifdef ARCH_CONTRAST
 #include "major_bands.cuh"
 #endif
@@ -58,7 +59,7 @@ struct Plan {
           sparse(n == "direct" || n == "K11" || n == "matched" || n == "dense" || id || n == "sparse" || n == "sDU"),
           inc(n == "finalC" || n == "direct" || n == "K11" || n == "tiles" || n == "matched" || n == "dense" || n == "copyID" || n == "final" ||
               n == "joint" || n == "inc" || n == "incV" || n == "sparse"),
-          cert(!sparse && !inc && n != "V" && n != "DU"), skip(n != "00" && n != "01"),
+          cert(!sparse && !inc && n != "V" && n != "DU" && n != "safeFull"), skip(n != "00" && n != "01"),
           delta(n != "direct" && n != "incV" && n != "00" && n != "10") {
         require(!cert || n == "00" || n == "01" || n == "10" || n == "11" || n == "costV3", "unknown arm");
     }
@@ -66,7 +67,11 @@ struct Plan {
 struct Stats {
     string phase = "wait";
     double build = 0, query = 0;
-    int tiles = 0;
+    int tiles = 0, gate = 0;
+    bool moved = false, use = false, fallback = false;
+    // -1 means unavailable, never silently report zero on unchecked paths.
+    int local[4]{-1,-1,-1,-1}, remote[4]{-1,-1,-1,-1};
+    double previousB = 0, previousT = 0;
     long long payload = 0, index = 0, control = 0;
     Key clusters = 0, fragments = 0;
     float seedMs = 0, raster = 0, pack = 0, out = 0, in = 0, unpack = 0, resolveMs = 0;
@@ -85,7 +90,12 @@ __global__ void auditTiles(Image truth, Image anchor, const unsigned char *mask,
 }
 struct Bench : Test {
     bool parallelLists = getenv("PARALLEL_LISTS") != nullptr;
-    int cards;
+    int cards, maxCards, previousCards = 0;
+    string previousMethod;
+    unsigned long long layoutEpoch = 0, previousEpoch = 0;
+    void invalidateLayout() { ++layoutEpoch; }
+    bool forceFull = false;
+    PixelAudit *auditErrors[4]{};
     Lists lists[4];
     Prefix prefixes[4];
     unsigned *lowerBound[4]{};
@@ -100,7 +110,7 @@ struct Bench : Test {
     ofstream details;
     ofstream queries, boundedQueries, linearQueries, listProfile;
     unsigned *queryCounts[4]{};
-    cudaEvent_t filled[4], ordered[4];
+    cudaEvent_t filled[4], sortedAt[4], ordered[4], prefixBuilt[4], prefixRead[4];
     bool listBuild = false;
     Stages s[4];
     Events merge, seed[4];
@@ -112,7 +122,25 @@ struct Bench : Test {
     Camera previousCam{};
     int age = 0;
     Stats row;
-    explicit Bench(vector<Cell> &data, int n) : Test(data, -1, n), cards(n) {
+    // With an isolated arm, allocate only its rendering buffers. The resource
+    // probe has no validation image, certificate table or alternative methods.
+    template<class Cells>
+    explicit Bench(Cells &data, int n, const Plan *only = nullptr)
+        : Test(data, only ? (only->sparse ? 7 : 5) : -1, n), cards(n), maxCards(n) {
+        if (only) {
+            require(only->name=="V" || (only->id && only->fast && only->name!="copyID"),"isolated arm");
+            if (only->sparse) {
+                snapshot = imageAt(allocateGpu(12ull*N),0,N);
+                directory = (unsigned*)allocateGpu(N/32*4);
+            }
+            for (int g=1;g<n;g++) {
+                selectGpu(g);
+                s[g].sizes = (uint2*)allocatePinned(sizeof(uint2));
+                if (only->sparse) occupied[g] = (unsigned*)allocateGpu(N/32*4);
+            }
+            selectGpu(0);
+            return;
+        }
         if (getenv("PREFIX_DIAG")) {
             prefixesLog.open(getenv("PREFIX_DIAG"));
             require(prefixesLog.good(), "prefix diagnostic");
@@ -155,6 +183,10 @@ struct Bench : Test {
             queryCounts[g] = (unsigned *)allocateGpu(10 * sizeof(unsigned));
             CU(cudaEventCreate(&filled[g]));
             CU(cudaEventCreate(&ordered[g]));
+            CU(cudaEventCreate(&sortedAt[g]));
+            CU(cudaEventCreate(&prefixBuilt[g]));
+            CU(cudaEventCreate(&prefixRead[g]));
+            auditErrors[g] = (PixelAudit*)allocateGpu(sizeof(PixelAudit));
             history[g] = (Key *)allocateGpu(8ull * N);
             counts[g] = (unsigned *)allocateGpu(36);
             marked[g] = (unsigned *)allocateGpu(4 * NT);
@@ -168,11 +200,22 @@ struct Bench : Test {
         hostMask = (unsigned char *)allocatePinned(NT);
         result = gpu[0].image;
     }
-    Image frame(Camera cam, const Plan &plan, bool reset, bool force) {
+    Image frame(Camera cam, const Plan &requested, bool reset, bool force) {
+        checkCamera(cam);
+        if ((cards!=1 && cards!=2 && cards!=4) || cards>maxCards)
+            throw runtime_error("partition count outside allocated devices");
+        static const Plan safe("safeFull");
+        const Plan &plan = (forceFull || !useBoxes) ? safe : requested;
+        reset = reset || previousCards!=cards || previousMethod!=plan.name || previousEpoch!=layoutEpoch;
+        previousCards = cards;
+        previousMethod = plan.name;
+        previousEpoch = layoutEpoch;
         row = {};
+        row.fallback = plan.name == "safeFull";
         result = plan.sparse ? snapshot : gpu[0].image;
         auto start = Clock::now();
         bool moved = reset || force || !sameViewCert(cam, previousCam);
+        row.moved = moved;
         if (moved) {
             valid = false;
             age = 0;
@@ -182,14 +225,15 @@ struct Bench : Test {
                          equal(begin(cam.hidden), end(cam.hidden), begin(previousCam.hidden));
         Camera prior = previousCam;
         previousCam = cam;
+        if (reset) lastCost = previous = 0;
+        row.previousB = lastCost;
+        row.previousT = previous;
+        row.gate = plan.name == "costV3" ? costGate(lastCost, previous) : 8;
         if (identical) {
             row.phase = "same";
             return result;
         }
-        if (reset)
-            lastCost = previous = 0;
-        int gate = plan.name == "costV3" ? max(4, min(120, int(lastCost / max(.01, .2 * previous)))) : 8;
-        bool use = plan.cert && (valid || age >= gate);
+        bool use = row.use = plan.cert && (valid || age >= row.gate);
         bool build = use && !valid;
         bool reuse = use && !build;
         bool prune = reuse && plan.skip;
@@ -269,6 +313,7 @@ struct Bench : Test {
                 if (profile) CU(cudaEventRecord(filled[g],stream));
                 if (moved && plan.orderedList())
                     orderLists<<<N/256,256,0,stream>>>(list.offset,list.pool);
+                if (profile) CU(cudaEventRecord(sortedAt[g],stream));
                 // This is an extra build pass. Its time is included in ordered[g].
                 if (moved && plan.hasMinimum()) {
                     if (!lowerBound[g])
@@ -310,16 +355,21 @@ struct Bench : Test {
                     if (plan.depth() == 2) buildPrefix<2>(t, d, cam, first, last, blocks);
                     else buildPrefix<4>(t, d, cam, first, last, blocks);
                 }
+                if (profile) CU(cudaEventRecord(prefixBuilt[g],stream));
                 if (plan.depth() == 2)
                     prefixQuery<2><<<NT, 256, 0, stream>>>(t, cam, d.image.keys, d.reuse);
                 else
                     prefixQuery<4><<<NT, 256, 0, stream>>>(t, cam, d.image.keys, d.reuse);
+                if (profile) CU(cudaEventRecord(prefixRead[g],stream));
                 if (plan.compact())
                     drawCompact<false>(selectedClusters[g], d, first, last, blocks, cam, prior, audit);
                 else if (audit)
                     RASTER(true, true);
                 else
                     RASTER(true, false);
+            } else if (row.fallback) {
+                // No bounds, history, selective update, or reconstructed IDs.
+                cellsKernel<false><<<blocks,CLUSTER,0,stream>>>(d.cells,first,last,cam,d.image,{},nullptr);
             } else if (update && plan.name=="finalC") {
                 drawCompact<true>(selectedClusters[g], d, first, last, blocks, cam, prior, audit);
             } else if (update && plan.name == "tiles") {
@@ -360,22 +410,15 @@ struct Bench : Test {
                     verifyPrefix<4><<<N/256, 256, 0, stream>>>(prefixes[g], cam, list.offset, list.pool,
                                                               d.image.keys, d.reuse, queryCounts[g]);
             }
-#if defined(ARCH_CONTRAST) || defined(POLICY_CONTRAST)
-            if (audit && !plan.cert) {
-#else
-            if (audit && (plan.inc || plan.isList() || plan.isTop())) {
-#endif
+            if (audit && !prune) {
                 // Validate all local winners, including globally occluded pixels.
                 auto ref = localRef[g];
                 CU(cudaMemsetAsync(ref.keys, 255, 8ull * N, stream));
                 CU(cudaMemsetAsync(localErrors[g], 0, 4, stream));
                 cellsKernel<false>
                     <<<blocks, CLUSTER, 0, stream>>>(d.cells, first, last, cam, ref, {}, nullptr);
-                checkLocal<<<N / 256, 256, 0, stream>>>(d.image.keys, ref.keys, localErrors[g]);
-                CU(cudaStreamSynchronize(stream));
+                row.local[g]=verifyImage<false>(ref,d.image,auditErrors[g],"local",g,stream).keys;
                 unsigned wrong;
-                CU(cudaMemcpy(&wrong, localErrors[g], 4, cudaMemcpyDeviceToHost));
-                require(!wrong, "local winner mismatch");
                 if (plan.isTop()) {
                     CU(cudaMemcpy(&wrong, queryCounts[g]+7, 4, cudaMemcpyDeviceToHost));
                     require(!wrong, "prefix or recovery mismatch");
@@ -559,7 +602,7 @@ struct Bench : Test {
             }
             selectGpu(0);
         }
-        if (audit && plan.sparse) {
+        if (audit && (plan.sparse || (delta && !reuse))) {
             // Include occluded keys and removals, even on routes without any traffic.
             for (int g = 1; g < cards; g++) {
                 auto &d = gpu[g];
@@ -568,13 +611,16 @@ struct Bench : Test {
                 selectGpu(0);
                 CU(cudaMemcpy(localRef[0].keys, d.link.stage, N * 8ull, cudaMemcpyHostToDevice));
                 CU(cudaMemset(localErrors[0], 0, 4));
-                if (direct)
+                if (direct) {
                     auditCurrent<<<N/256,256>>>(localRef[0].keys,packed[g],localErrors[0]);
-                else
-                    checkLocal<<<N / 256, 256>>>(localRef[0].keys, d.r.cache, localErrors[0]);
-                unsigned wrong;
-                CU(cudaMemcpy(&wrong, localErrors[0], 4, cudaMemcpyDeviceToHost));
-                require(!wrong, "remote cache mismatch");
+                    unsigned wrong;
+                    CU(cudaMemcpy(&wrong,localErrors[0],4,cudaMemcpyDeviceToHost));
+                    row.remote[g]=wrong;
+                    require(!wrong,"direct payload mismatch");
+                } else {
+                    Image actual{d.r.cache,nullptr,0,N};
+                    row.remote[g]=verifyImage<false>(localRef[0],actual,auditErrors[0],"remote",g).keys;
+                }
             }
         }
         if (build) {
@@ -583,6 +629,24 @@ struct Bench : Test {
             lastCost = row.build = elapsed(at);
         }
         return result;
+    }
+    Image timedFrame(Camera cam, const Plan &plan, bool reset, bool force, double &ms,
+                     const FeedbackSample *injected=nullptr) {
+        auto start = Clock::now();
+        Image image = frame(cam,plan,reset,force);
+        ms = elapsed(start);
+        if (row.phase != "same") {
+            previous = injected ? injected->frame : ms;
+            if (injected && row.phase=="build") lastCost = injected->build;
+        }
+        return image;
+    }
+    Image continuousFrame(Camera cam, const Plan &plan, bool reset, bool force,
+                          const FeedbackSample *injected=nullptr) {
+        double ms;
+        if (plan.name=="costV3")
+            return timedFrame(cam,plan,reset,force,ms,injected);
+        return frame(cam,plan,reset,force);
     }
     void readout(string const &name, Plan const &plan, int i) {
         if (row.phase == "same")
@@ -599,7 +663,7 @@ struct Bench : Test {
                 float fill=0,sort=0,build=0,query=0;
                 if (listBuild) {
                     CU(cudaEventElapsedTime(&fill,d.begin,filled[g]));
-                    if (plan.orderedList()) CU(cudaEventElapsedTime(&sort,filled[g],ordered[g]));
+                    if (plan.orderedList()) CU(cudaEventElapsedTime(&sort,filled[g],sortedAt[g]));
                     CU(cudaEventElapsedTime(&build,d.begin,ordered[g]));
                 }
                 CU(cudaEventElapsedTime(&query,ordered[g],d.end));
@@ -685,19 +749,8 @@ struct Bench : Test {
 int main(int argc, char **argv) {
     try {
         require(argc >= 7, "bench cells trace cases rounds copies arms...");
-        ifstream f(argv[1], ios::ate | ios::binary);
-        auto bytes = long(f.tellg());
-        require(bytes > 0 && bytes % sizeof(Cell) == 0 && bytes / sizeof(Cell) < 1000000000, "size");
-        vector<Cell> data(bytes / sizeof(Cell));
-        f.seekg(0);
-        f.read((char *)data.data(), bytes);
-        require(bool(f), "data");
-        vector<int> groups, hist(133);
-        for (auto c : data)
-            hist.at(1 + c.loc / (DX * DY))++;
-        for (int i = 1; i <= 132; i++)
-            if (hist[i] >= 100000)
-                groups.push_back(i);
+        vector<int> groups;
+        auto data=loadCells(argv[1],groups);
         int cards = getenv("CARDS") ? stoi(getenv("CARDS")) : 4;
         require(cards == 1 || cards == 2 || cards == 4, "cards");
 #ifdef STABLE_LAYOUT
@@ -759,11 +812,8 @@ int main(int argc, char **argv) {
                         b.frame(cams[0], p, !i, !i);
                     for (int i = 0; i < len; i++) {
                         bool force = !i || frames[i].action == "anchor" || frames[i].action == "new_view";
-                        auto start = Clock::now();
-                        Image img = b.frame(cams[i], p, !i, force);
-                        double ms = elapsed(start);
-                        if (b.row.phase != "same")
-                            b.previous = ms;
+                        double ms;
+                        Image img = b.timedFrame(cams[i], p, !i, force, ms);
                         b.readout(name, p, i);
                         auto &r = b.row;
                         Image ref = imageAt(gold + 3ull * N * i / 2, 0, N);
@@ -785,9 +835,10 @@ int main(int argc, char **argv) {
                     if (rep > 0 && getenv("CONTINUOUS")) {
                         auto start = Clock::now();
                         for (int i = 0; i < len; i++)
-                            b.frame(cams[i], p, !i,
+                            b.continuousFrame(cams[i], p, !i,
                                     !i || frames[i].action == "anchor" || frames[i].action == "new_view");
                         double wall = elapsed(start);
+                        verifyImage<true>(imageAt(gold+3ull*N*(len-1)/2,0,N),b.result,b.auditErrors[0],"wall",0);
                         ofstream(getenv("CONTINUOUS"), ios::app)
                             << name << "," << rep << "," << p.name << "," << wall << "\n";
                     }

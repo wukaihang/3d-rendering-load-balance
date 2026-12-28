@@ -1,0 +1,42 @@
+编号,BibTeX键,原文标题,DOI,链接,核对入口
+1,Chen2017VectorShear,基于实时矢量剪切的三维地质体模型序贯剖面可视分析方法,10.16285/j.rsm.2017.05.018,https://ytlx.whrsm.ac.cn/CN/abstract/abstract18295.shtml,原刊或机构页面
+2,Burns2008Cutaways,Adaptive cutaways for comprehensible rendering of polygonal scenes,10.1145/1457515.1409107,https://doi.org/10.1145/1457515.1409107,Crossref
+3,Scherzer2012Temporal,Temporal coherence methods in real-time rendering,10.1111/j.1467-8659.2012.03075.x,https://doi.org/10.1111/j.1467-8659.2012.03075.x,Crossref
+4,Greene1993Hierarchical,Hierarchical Z-Buffer Visibility,10.1145/166117.166147,https://doi.org/10.1145/166117.166147,Crossref
+5,Walter1999RenderCache,Interactive Rendering using the Render Cache,10.1007/978-3-7091-6809-7_3,https://www.graphics.cornell.edu/~bjw/rencache.pdf,Crossref
+6,Briere1996Hierarchical,Hierarchical View-dependent Structures for Interactive Scene Manipulation,10.1145/237170.237211,https://www.cs.princeton.edu/courses/archive/spring01/cs598b/papers/briere96.pdf,Crossref
+7,Anglada2019Elimination,Rendering elimination: Early discard of redundant tiles in the graphics pipeline,10.1109/HPCA.2019.00014,https://doi.org/10.1109/HPCA.2019.00014,Crossref
+8,Anglada2019EVR,Early Visibility Resolution for Removing Ineffectual Computations in the Graphics Pipeline,10.1109/HPCA.2019.00015,https://doi.org/10.1109/HPCA.2019.00015,Crossref
+9,Vasilakis2020Survey,A Survey of Multifragment Rendering,10.1111/cgf.14019,https://doi.org/10.1111/cgf.14019,Crossref
+10,Bavoil2007KBuffer,Multi-fragment Effects on the GPU Using the k-Buffer,10.1145/1230100.1230117,https://doi.org/10.1145/1230100.1230117,Crossref
+11,Vasilakis2015KPlus,"$k^+$-buffer: An Efficient, Memory-Friendly and Dynamic k-buffer Framework",10.1109/TVCG.2015.2417581,https://doi.org/10.1109/TVCG.2015.2417581,Crossref
+12,Kubisch2014Transparency,Order Independent Transparency in OpenGL 4.x,,https://cdck-file-uploads-global.s3.dualstack.us-west-2.amazonaws.com/nvidia/original/4X/2/e/d/2ed46b665edf9e56cf93d98e106b99ee8ec2f7f9.pdf,原刊或机构页面
+13,Vasilakis2012SBuffer,S-buffer: Sparsity Aware Multi-fragment Rendering,10.2312/conf/EG2012/short/101-104,https://doi.org/10.2312/conf/EG2012/short/101-104,DataCite
+14,Burns2013Visibility,The visibility buffer: A cache-friendly approach to deferred shading,,https://jcgt.org/published/0002/02/04/,原刊或机构页面
+15,Schuetz2026CuRast,CuRast: Cuda-Based Software Rasterization for Billions of Triangles,10.1111/cgf.70538,https://doi.org/10.1111/cgf.70538,Crossref
+16,Molnar1994Sorting,A Sorting Classification of Parallel Rendering,10.1109/38.291528,https://doi.org/10.1109/38.291528,Crossref
+17,Samanta2000Hybrid,Hybrid Sort-First and Sort-Last Parallel Rendering with a Cluster of PCs,10.2312/EGGH/EGGH00/097-108,https://doi.org/10.2312/EGGH/EGGH00/097-108,DataCite
+18,Eilemann2007DirectSend,Direct Send Compositing for Parallel Sort-Last Rendering,10.2312/EGPGV/EGPGV07/029-036,https://doi.org/10.2312/EGPGV/EGPGV07/029-036,DataCite
+19,Usher2019Distributed,Scalable Ray Tracing Using the Distributed FrameBuffer,10.1111/cgf.13702,https://doi.org/10.1111/cgf.13702,Crossref
+20,Ren2021CHOPIN,CHOPIN: Scalable Graphics Rendering in Multi-GPU Systems via Parallel Image Composition,10.1109/HPCA51647.2021.00065,https://doi.org/10.1109/HPCA51647.2021.00065,Crossref
+21,Kendall2010RadixK,Accelerating and benchmarking radix-k image compositing at large scale,10.2312/EGPGV/EGPGV10/101-110,https://doi.org/10.2312/EGPGV/EGPGV10/101-110,DataCite
+22,Makhinya2010Fast,Fast Compositing for Cluster-Parallel Rendering,10.2312/EGPGV/EGPGV10/111-120,https://doi.org/10.2312/EGPGV/EGPGV10/111-120,DataCite
+23,Hempel2025IceT,A transparent and efficient extension of IceT for parallel compositing on non-convex volume domain decompositions,10.2312/pgv.20251151,https://doi.org/10.2312/pgv.20251151,DataCite
+24,TNO2025REGIS,BRO REGIS II v2.2.3,,https://www.dinoloket.nl/en/regis-ii-the-hydrogeological-model,原刊或机构页面
+25,TNO2025DGM,BRO DGM v2.2.1,,https://www.dinoloket.nl/en/the-digital-geological-model-dgm,原刊或机构页面
+26,SwisstopoGeoMol17,"GeoMol17, geological 3D model of the Swiss Molasse Basin",,https://www.swisstopo.admin.ch/en/3d-geology,原刊或机构页面
+27,Li2025GeologicalPPLL,A real-time geological sections generation method for geological 3D models based on per-pixel linked lists,10.1080/17538947.2025.2501770,https://doi.org/10.1080/17538947.2025.2501770,Crossref
+28,Xiao2026Slicing,Lightweight Real-time Slicing Method of 3D Geological Body for Mine Visualization,10.18494/SAM6369,https://doi.org/10.18494/SAM6369,Crossref
+29,Chen2026BVHClipping,Web-based BVH-accelerated 3D cross-section clipping via graph-based reconstruction,10.1080/20964471.2026.2644727,https://doi.org/10.1080/20964471.2026.2644727,Crossref
+30,Graciano2018Subsurface,Real-time visualization of 3D terrains and subsurface geological structures,10.1016/j.advengsoft.2017.10.002,https://doi.org/10.1016/j.advengsoft.2017.10.002,Crossref
+31,Carvalho2016Cutaways,Interactive cutaways of oil reservoirs,10.1016/j.gmod.2016.02.001,https://doi.org/10.1016/j.gmod.2016.02.001,Crossref
+32,Kuijk1987IncrementalHSR,An Exact Incremental Hidden Surface Removal Algorithm,10.2312/EGGH/EGGH87/021-037,https://doi.org/10.2312/EGGH/EGGH87/021-037,DataCite
+33,Busking2011Intersecting,Image-based rendering of intersecting surfaces for dynamic comparative visualization,10.1007/s00371-010-0541-z,https://doi.org/10.1007/s00371-010-0541-z,Crossref
+34,Vardis2016Multiview,A multiview and multilayer approach for interactive ray tracing,10.1145/2856400.2856401,https://doi.org/10.1145/2856400.2856401,Crossref
+35,Unalan2026DirectRendering,Direct volume rendering of tree-based tetrahedral adaptive mesh refinement data,10.1016/j.cag.2026.104638,https://doi.org/10.1016/j.cag.2026.104638,Crossref
+36,Peterka2008Pipeline,Assessing Improvements to the Parallel Volume Rendering Pipeline at Large Scale,,https://web.cels.anl.gov/~tpeterka/papers/peterka-sc08-paper.pdf,原刊或机构页面
+37,Ye2013Pathtube,In Situ Pathtube Visualization with Explorable Images,10.2312/EGPGV/EGPGV13/009-016,https://doi.org/10.2312/EGPGV/EGPGV13/009-016,DataCite
+38,OLeary2016Cinema,Cinema image-based in situ analysis and visualization of MPAS-ocean simulations,10.1016/j.parco.2015.10.005,https://doi.org/10.1016/j.parco.2015.10.005,Crossref
+39,Roth2006Composition,Sorted Pipeline Image Composition,10.2312/EGPGV/EGPGV06/119-126,https://doi.org/10.2312/EGPGV/EGPGV06/119-126,DataCite
+40,Marchesin2010Occlusion,Cross-Node Occlusion in Sort-Last Volume Rendering,10.2312/EGPGV/EGPGV10/011-018,https://doi.org/10.2312/EGPGV/EGPGV10/011-018,DataCite
+41,Hadwiger2005Isosurfaces,Real-Time Ray-Casting and Advanced Shading of Discrete Isosurfaces,10.1111/j.1467-8659.2005.00855.x,https://doi.org/10.1111/j.1467-8659.2005.00855.x,Crossref

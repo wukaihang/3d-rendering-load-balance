@@ -1,0 +1,26 @@
+{
+  "baseline": "c006be3a5211",
+  "device_order": "PCI_BUS_ID",
+  "host": "node-bd6f9c9f2bb5",
+  "manifests": {
+    "checks": "bd185ce888c91887fde9320f0f1a14898c1dff6ae7c1f84b863d0f438d7cf045",
+    "design": "85253c915367cac46c3e45012d81ca63ff3cec867a266df36bdf3c3a1ccdeb74",
+    "pilot": "3731b87b3b5c86c9f024b31372695187e13110f748eaec865026efb722df3da2"
+  },
+  "masks": {
+    "1": "0",
+    "2": "0,1",
+    "4": "0,1,2,3"
+  },
+  "primary": "summed frame times",
+  "replays": {
+    "E1": 2880,
+    "E2": 9792,
+    "E3": 2048,
+    "E5": 41472
+  },
+  "resource_block": 48,
+  "resources": 7464,
+  "slots": 67108864,
+  "utc": "2026-12-28T03:23:38.452661Z"
+}

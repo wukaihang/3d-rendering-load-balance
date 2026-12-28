@@ -29,8 +29,11 @@ template <bool incremental>
 static void drawCompact(int *&buffer, Device &d, int first, int last, int blocks, Camera c, Camera prior,
                         bool audit) {
     auto st = d.stream;
-    if (!buffer)
+    if (!buffer || d.compactBlocks < blocks) {
+        if (buffer) CU(cudaFree(buffer));
         buffer = (int *)allocateGpu((blocks + 1) * sizeof(int));
+        d.compactBlocks = blocks;
+    }
     CU(cudaMemsetAsync(buffer, 0, 4, st));
     selectClusters<incremental>
         <<<(blocks + 255) / 256, 256, 0, st>>>(d.boxes, first / CLUSTER, blocks, c, prior, d.reuse, buffer);

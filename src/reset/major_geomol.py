@@ -25,6 +25,8 @@ ORDER = (
 )
 CENTRE = 2600000, 1200000
 DX, DY = 2800, 3250
+WINDOWS = {"G0": (10059, 8128), "G1": (6059, 9628), "G2": (14059, 6628)}
+PREFLIGHT = Path("docs/第三章小论文/预审/留出窗口预检.csv")
 
 
 def digest(p):
@@ -49,7 +51,7 @@ def verified(item, source, fetch):
     return path
 
 
-def crop(path):
+def crop(path, window="G0"):
     with zipfile.ZipFile(path) as z:
         (tif,) = [x for x in z.namelist() if x.lower().endswith(".tif")]
         (tfw,) = [x for x in z.namelist() if x.lower().endswith(".tfw")]
@@ -66,8 +68,10 @@ def crop(path):
             # The invalid sentinel in GDAL_NODATA may differ from the actual
             # float32 sentinel by one ULP. Neither is a physical elevation.
             assert float(p.tags[42113].value) < -1.0e30
-            x0 = round((CENTRE[0] - w[4]) / 10) - DX // 2
-            y0 = round((w[5] - CENTRE[1]) / 10) - (DY - 1 - DY // 2)
+            x0, y0 = WINDOWS[window]
+            if window == "G0":
+                assert x0 == round((CENTRE[0] - w[4]) / 10) - DX // 2
+                assert y0 == round((w[5] - CENTRE[1]) / 10) - (DY - 1 - DY // 2)
             assert x0 >= 0 and y0 >= 0 and x0 + DX <= p.shape[1] and y0 + DY <= p.shape[0]
             sw_x = w[4] + 10 * x0
             sw_y = w[5] - 10 * (y0 + DY - 1)
@@ -76,11 +80,21 @@ def crop(path):
             return values, sw_x, sw_y, tif, x0, y0
 
 
-def export(source, manifest, out, fetch):
+def export(source, manifest, out, fetch, window="G0", preflight=PREFLIGHT):
+    if window not in WINDOWS:
+        raise ValueError("unknown GeoMol17 window")
+    checked = {}
+    if window != "G0":
+        with preflight.open(encoding="utf-8-sig") as f:
+            checked = {r["原图层"]: r for r in csv.DictReader(f) if r["窗口"] == window}
     with manifest.open() as f:
         records = {r["id"].split("geomol_hoehe_")[1]: r for r in csv.DictReader(f)}
     assert set(records) <= set(ORDER) and len(records) >= 4
+    if window != "G0" and set(checked) != set(records):
+        raise ValueError("incomplete window preflight")
     out.mkdir(parents=True, exist_ok=False)
+    shutil.copyfile(manifest, out / "sources.csv")
+    (out / "window.txt").write_text(f"{window} {WINDOWS[window][0]} {WINDOWS[window][1]} {DX} {DY}\n")
     rows = [[] for _ in range(DY)]
     origin = None
     with (out / "layers.csv").open("x") as f:
@@ -104,7 +118,16 @@ def export(source, manifest, out, fetch):
         for layer, key in enumerate(k for k in ORDER if k in records):
             item = records[key]
             path = verified(item, source, fetch)
-            z, xo, yo, member, x0, y0 = crop(path)
+            z, xo, yo, member, x0, y0 = crop(path, window)
+            if checked:
+                row = checked[key]
+                actual = hashlib.sha256(z.astype("<f4", copy=False).tobytes()).hexdigest()
+                if (
+                    actual != row["原始窗口南向北行序小端FP32_SHA256"]
+                    or item["sha256"] != row["源ZIP_SHA256"]
+                    or (x0, y0) != (int(row["零起始列"]), int(row["零起始行"]))
+                ):
+                    raise ValueError("window identity mismatch: " + key)
             if origin is None:
                 origin = (xo, yo)
             assert np.allclose(origin, (xo, yo), rtol=0, atol=1.0e-4), (origin, xo, yo)
@@ -126,6 +149,8 @@ def export(source, manifest, out, fetch):
                     q[:, j] = z[y + v, x + u]
                 n += len(x)
                 rows[y].append(q)
+            if checked and (n, int(valid.sum())) != (int(row["有效四边形"]), int(row["有效格点"])):
+                raise ValueError("window population mismatch: " + key)
             writer.writerow(
                 [layer + 1, key, member, x0, y0, xo, yo, int(valid.sum()), n, low, high, item["sha256"]]
             )
@@ -138,7 +163,9 @@ def export(source, manifest, out, fetch):
     hashes = [f"{digest(out / name)}  {name}\n" for name in ("cells.bin", "layers.csv")]
     (out / "geometry.sha256").write_text("".join(hashes))
     print("triangles", (out / "cells.bin").stat().st_size // 10, *hashes)
-    expected = manifest.parent / "geometry.sha256"
+    expected = manifest.parent / ("geometry.sha256" if window == "G0" else window + ".sha256")
+    if window == "G0" and not expected.exists():
+        raise ValueError("missing original G0 digest")
     if expected.exists() and expected.read_text() != "".join(hashes):
         raise ValueError("export failed frozen digest check")
 
@@ -148,6 +175,8 @@ if __name__ == "__main__":
     ap.add_argument("source", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--manifest", type=Path, default=Path("data/GeoMol17/sources.csv"))
+    ap.add_argument("--window", choices=WINDOWS, default="G0")
+    ap.add_argument("--preflight", type=Path, default=PREFLIGHT)
     ap.add_argument("--fetch", action="store_true", help="retrieve missing swisstopo archives")
     opt = ap.parse_args()
-    export(opt.source, opt.manifest, opt.out, opt.fetch)
+    export(opt.source, opt.manifest, opt.out, opt.fetch, opt.window, opt.preflight)

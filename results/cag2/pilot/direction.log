@@ -1,0 +1,23 @@
+GPU 1 -> 0: host staged
+GPU 1 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 2 -> 0: host staged
+GPU 3 -> 0: host staged
+GPU 3 -> 0: host staged
+gpu=0 slots=67108864 CSR=1090340111 compact=2617800 minimum=8294400 prefix=108086400
+gpu=1 slots=67108864 CSR=1090340111 compact=2617800 minimum=8294400 prefix=108086400
+gpu=2 slots=67108864 CSR=1090340111 compact=2617800 minimum=8294400 prefix=108086400
+gpu=3 slots=67108864 CSR=1090340111 compact=2617800 minimum=8294400 prefix=108086400
+gold_bytes=4478976000
+pilot,host1,REGIS,direction,e1_003,0,1,1,4,list,begin
+pilot,host1,REGIS,direction,e1_003,0,1,2,4,listH,begin
+pilot,host1,REGIS,direction,e1_003,0,1,3,4,sortedH,begin
+pilot,host1,REGIS,direction,e1_003,0,1,4,4,sorted,begin
+pilot,host1,REGIS,direction,e1_003,-1,1,1,4,list,begin
+pilot,host1,REGIS,direction,e1_003,-1,1,2,4,listH,begin
+pilot,host1,REGIS,direction,e1_003,-1,1,3,4,sortedH,begin
+pilot,host1,REGIS,direction,e1_003,-1,1,4,4,sorted,begin
+pilot,host1,REGIS,direction,e1_003,1,1,1,4,list,begin
+pilot,host1,REGIS,direction,e1_003,1,1,2,4,listH,begin
+pilot,host1,REGIS,direction,e1_003,1,1,3,4,sortedH,begin
+pilot,host1,REGIS,direction,e1_003,1,1,4,4,sorted,begin

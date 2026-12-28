@@ -25,9 +25,16 @@ using Key = unsigned long long;
 struct V { float x,y,z; };
 struct Tri { V v[3]; int group; };
 struct Camera { V u,r,n,eye; float d; int w,h; int hidden[3]; };
-struct Frame { int id; double az,el,frac; V n; int hidden[3]; string action; };
+struct Frame {
+    int id; double az,el,frac; V n; int hidden[3]; string action;
+    // A direct clipping coordinate is explicitly tagged. Fractions retain
+    // their old interpretation, including the fully open endpoint.
+    bool direct = false;
+    float threshold = 0;
+};
 struct Image { Key* keys; unsigned* color; int offset, size; };
-static_assert(sizeof(Key)==8 && sizeof(unsigned)==4,"key width");
+static_assert(sizeof(Key)==8 && sizeof(unsigned)==4 && sizeof(float)==4 &&
+              numeric_limits<float>::is_iec559, "key and FP32 format");
 static void require(bool b,const string& msg){ if(!b) throw runtime_error(msg); }
 BOTH inline float dot3(V a,V b){ return a.x*b.x+a.y*b.y+a.z*b.z; }
 BOTH inline V scaled(V a,float b){ return {a.x*b,a.y*b,a.z*b}; }
@@ -41,6 +48,42 @@ static int groupId(char type, int id){
     return id + (type=='F'?1000:type=='H'?2000:0);
 }
 static Frame basic(){return {0,35,28,1,{1,1,0},{0,0,0},"start"};}
+inline unsigned bitsOf(float x) {
+    unsigned bits;
+    memcpy(&bits, &x, sizeof(bits));
+    return bits;
+}
+inline float fromBits(unsigned bits) {
+    float x;
+    memcpy(&x, &bits, sizeof(x));
+    return x;
+}
+static double traceNumber(const string &s) {
+    size_t end = 0;
+    double x = stod(s, &end);
+    require(end == s.size() && isfinite(x), "nonfinite or malformed trace value: " + s);
+    return x;
+}
+static int traceIndex(const string &s) {
+    require(!s.empty() && s.find_first_not_of("0123456789") == string::npos, "bad index: " + s);
+    return stoi(s);
+}
+static void validateNormal(V n) {
+    const float s = dot3(n,n);
+    require(isfinite(s) && s > 0, "nonfinite or zero normal");
+}
+static void parseThreshold(Frame &f, const string &s) {
+    f.direct = s.rfind("d:",0) == 0;
+    if (f.direct) {
+        require(s.size()==10 && s.find_first_not_of("0123456789abcdefABCDEF",2)==string::npos,
+                "expected d: followed by eight hex digits");
+        f.threshold = fromBits(unsigned(stoul(s.substr(2),nullptr,16)));
+        require(isfinite(f.threshold), "nonfinite clipping coordinate");
+    } else {
+        f.frac = traceNumber(s);
+        require(f.frac>=0 && f.frac<=1, "fraction out of range");
+    }
+}
 static vector<Frame> trace(const string& path,const string& dataset,const string& name,int cap){
     require(name=="W5" || name=="W6", "unsupported trace");
     ifstream in(path); require(bool(in),"cannot open trace: "+path);
@@ -49,12 +92,15 @@ static vector<Frame> trace(const string& path,const string& dataset,const string
         stringstream row(line); string a[13];
         for(auto& col:a) getline(row,col,',');
         if(a[0]!=dataset || a[1]!=name) continue;
-        Frame f=basic(); f.id=stoi(a[2]); f.az=stod(a[6]); f.el=stod(a[7]);
-        f.action=a[5]; f.frac=stod(a[9]);
-        require(sscanf(a[8].c_str(),"%f|%f|%f",&f.n.x,&f.n.y,&f.n.z)==3,"bad normal");
+        Frame f=basic(); f.id=traceIndex(a[2]); f.az=traceNumber(a[6]); f.el=traceNumber(a[7]);
+        f.action=a[5]; parseThreshold(f,a[9]);
+        char extra;
+        require(sscanf(a[8].c_str(),"%f|%f|%f%c",&f.n.x,&f.n.y,&f.n.z,&extra)==3,"bad normal");
+        validateNormal(f.n);
         stringstream h(a[10]); string id; int k=0;
+        require(a[10].empty() || a[10].back()!='|',"empty mask label");
         while(getline(h,id,'|')){
-            require(k<3 && id.size()>=2,"invalid mask"); f.hidden[k++]=groupId(id[0],stoi(id.substr(1)));
+            require(k<3 && id.size()>=2,"invalid mask"); f.hidden[k++]=groupId(id[0],traceIndex(id.substr(1)));
         }
         require(f.id==int(out.size()) && f.frac>=0 && f.frac<=1,"bad trace sequence");
         out.push_back(f); if(int(out.size())==cap) break;
@@ -106,6 +152,14 @@ BOTH inline void raster(const Tri& tri,unsigned id,Camera c,Image img,CertRaw ra
         const float h=dot3(c.n,p);
         if(!Certify && std::is_same_v<Sink,std::nullptr_t> && h>c.d)continue;
         float depth=2.f-dot3(c.eye,p); // strictly positive, binary32 sorts as unsigned
+        if (!(depth > 0.f && isfinite(depth) && isfinite(h)) || id == ~0u) {
+#ifdef __CUDA_ARCH__
+            printf("invalid sample: primitive=%u pixel=(%d,%d) depth=%g h=%g\n",id,x,y,depth,h);
+            asm("trap;");
+#else
+            throw runtime_error("sample outside visibility key domain");
+#endif
+        }
         unsigned bits;
 #ifdef __CUDA_ARCH__
         bits=__float_as_uint(depth);
