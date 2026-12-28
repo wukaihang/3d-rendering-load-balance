@@ -1,0 +1,15 @@
+# Keep content-addressed records and frozen source bytes intact on every platform.
+* text=auto eol=lf
+results/** -text
+data/** -text
+src/** -text
+experiments/** -text
+requirements.txt -text
+*.gz binary
+*.zip binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.png binary
+*.mask binary
+*.pixels binary

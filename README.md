@@ -1,35 +1,44 @@
-# 多 GPU 地层裁剪与多租户渲染
+# 面向交互式地层裁剪的多 GPU 增量可见性维护方法
 
-| 内容 | 文档 | 实验记录 |
-|---|---|---|
-| 第三章　面向交互式地层裁剪的多 GPU 增量可见性维护方法 | [论文](docs/第三章小论文/中文稿.md) · [第三章](docs/第三章小论文/第三章.md) · [配套材料](docs/第三章小论文/README.md) · [审稿回复](docs/第三章小论文/审稿回复.md) | [实验索引](results/major/README.md) · [版本清单](docs/第三章小论文/实验版本清单.md) |
-| 第四章　数据驻留、请求调度与容量 | [实验结果](docs/第四章/README.md) · [复算说明](docs/第四章/复算.md) | [多租户实验及借卡回放](results/reset/) |
+移动裁剪平面或切换地层显隐时，哪些可见性信息能够复用？本仓库提供学位论文第三章、中英文论文、渲染代码、正式测量、论文引用的对照实验和复算程序。
 
-## 复算与检查
+[学位论文与附录 PDF](paper/release/chapter3-with-appendix.pdf) · [中文论文与补充材料 PDF](paper/release/paper-zh.pdf) · [English paper and guide](paper/release/paper-en.pdf) · [结果工作簿](results/results.xlsx) · [复现说明](docs/复现说明.md)
 
-在仓库根目录执行。复算使用保存的测量记录，无需显卡或原始模型。构造器和 CPU 反例需要支持 C++17 的 g++。
+## 主要结果
 
-第三章大修版包含两批历史补测及新增实验，统一入口核验封存文件并在新目录中复算。
+- **计算与通信。** 五条四卡对照轨迹中，单键联合方法相对全绘制基线 V 节省 10.04%–31.98% 的整段时间。见[中文稿表 5](paper/中文稿.md)及[同轮记录](results/tables/diagnostics/m4_rounds.csv)。
+- **跨卡数预选。** 在 E2 上固定规则后，E5 用 72 个条件检验 24 种配置。严格规则命中 34 个整段最优配置，49 个条件的损失不超过 5%，平均损失为 5.930%。72 个条件共用 12 种决策输入。见[分项成绩](results/tables/validation/E5_primary.csv)和[区域差异](results/tables/validation/E5_regions.csv)。
+- **慢帧与资源约束。** 同一选择只命中 8 个最长帧最优配置。2 ms 上限且不限制显存时有 7 个条件超限。见[预算明细](results/tables/validation/E5_budget_cases.csv)及[反例](results/tables/validation/E5_exceed_2ms.csv)。这些结果不能保证未知轨迹下的每帧时限。
 
-```bash
-python3 -m pip install -r requirements-major.txt
-bash scripts/major_recompute.sh
-python3 src/reset/major_plans.py
-```
+## 从干净检出开始
 
-原有分项检查与第四章复算仍可单独执行。
+Linux 环境需要 Python 3.12、GNU Make、Bash 和支持 C++17 的 g++。核验和复算均使用仓库记录，无需显卡、原始模型和网络服务。
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python3 -m pip install -r requirements.txt
-bash scripts/check_cpu.sh
-bash scripts/coord.sh stats
-python3 src/reset/revision_exhaustive.py
-python3 src/reset/revision_stats.py
-bash scripts/reset.sh stats
+make check
+make reproduce
 ```
 
-## 真机重测
+`make check` 核验数据来源、实验输入、算法算例、预测、文稿表格、引文与交付文件。`make reproduce` 包含上述检查，并从原始记录重建全部计时块、设备采样和基线汇总。只读复算使用临时目录。按原始 Git 对象核对 6,053 份记录及 29 份源码包可另执行 `make verify-history`，需要本地保留提交 `a4af400`。
 
-- 第三章大修版按[复现说明](docs/第三章小论文/复现说明.md)准备对应模型，使用 `scripts/major_rerun.sh` 从各批冻结快照重测。旧入口 `scripts/coord.sh` 和 `scripts/revision_all.sh` 使用工作树源码。
-- 第四章使用 `bash scripts/reset.sh measure`。全量输入需要约 111 GB 锁页主存，详见[环境与资源要求](docs/第四章/复算.md)。
-- 数据来源见 [REGIS II](data/REGIS/README.md)、[Rockies](data/Rockies/README.md)、[Plains](data/Plains/README.md) 和 [Midwest](data/Midwest/README.md)。
+## 目录
+
+| 目录 | 内容 |
+|---|---|
+| [paper/](paper/) | [学位论文](paper/第三章.md)、[附录](paper/第三章配套附录.md)、[中文稿](paper/中文稿.md)、[补充材料](paper/补充材料.md)、[英文稿](paper/英文稿.md)、[参考文献](paper/references.bib)、插图及 [PDF 和 Word](paper/release/) |
+| [docs/](docs/) | [表号与批次对照](docs/实验版本清单.md)、[文献调研与创新性评价](docs/literature/调研与创新性评价.md)、[方法证据](docs/literature/证据复核.md)、[实验方案](docs/protocols/)、[英文复核指南](docs/README.en.md) |
+| [src/](src/) | [光栅化与合成](src/renderer/)、[可见性维护与配置预选](src/clipping/)、[模型转换](src/datasets/) |
+| [data/](data/) | [荷兰模型](data/REGIS/)、[瑞士栅格](data/GeoMol17/)的来源、窗口与校验值。原始大模型按来源获取 |
+| [experiments/](experiments/) | 正式实验、基线复测、输入重建与封存校验入口 |
+| [results/](results/) | [正式批次](results/validation/)、[论文使用的基线](results/baselines/)、[分析表](results/tables/)和[工作簿](results/results.xlsx) |
+| [analysis/](analysis/) | [正式评分](analysis/validation/)、[开发集与诊断](analysis/diagnostics/)、[基线归约](analysis/baselines/) |
+| [tests/](tests/) · [tools/](tools/) | CPU 反例、完整性检查、图文排版、交付件核验 |
+
+## 重绘、排版与真机重测
+
+安装 `requirements/publish.txt` 并按[字体与输出说明](docs/复现说明.md)准备字体。`make publish FONTS=/path/to/fonts` 在 `build/` 生成可编辑文稿、带跳转的 PDF、离线 HTML、25 张图及电子表格。修改中文编辑源后用 `make chapter` 同步派生的学位论文和附录。
+
+真机重测从[实验入口](experiments/README.md)开始，使用新的输出目录。正式运行需要四张 GPU 和匹配的模型。实验记录、源码发布包与原包的关系见[溯源说明](results/README.md)。数据署名及授权范围见[复现说明第 6 节](docs/复现说明.md)。

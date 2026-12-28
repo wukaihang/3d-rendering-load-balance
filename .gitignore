@@ -1,9 +1,20 @@
-# Raw models and partial downloads
-/data/REGIS/*.nc
-/data/REGIS/*.nc.part
-/data/*/*.hgt.gz*
+# Locally acquired models and exported geometry
+/data/**/*.nc
+/data/**/*.nc.part
+/data/**/*.zip
+/data/**/*.tif
+/data/**/*.bin
+/data/**/*.part
+/models/
 
-# Local Python caches
+# All new experiments and publications belong outside the tracked measurements
+/build/
+/runs/
+
+# Local tools and caches
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .ruff_cache/
+.pytest_cache/
+.DS_Store

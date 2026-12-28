@@ -12,10 +12,29 @@
 ## 从仓库根目录重建
 
 ```bash
-python3 -m pip install -r requirements-major.txt
-python3 src/reset/major_geomol.py /tmp/geomol-archives /tmp/geomol-cells --fetch
+python3 -m pip install -r requirements.txt
+python3 src/datasets/major_geomol.py /tmp/geomol-archives /tmp/geomol-cells --fetch
 (cd /tmp/geomol-cells && sha256sum -c geometry.sha256)
-bash scripts/major_rerun.sh geo /tmp/geomol-cells /tmp/new-geo-run
+bash experiments/baseline.sh geo /tmp/geomol-cells /tmp/new-geo-run
 ```
 
 已有压缩包时将其放在第一个参数目录并去掉 `--fetch`。输出目录需为新路径。7 份 ZIP 合计约 3.92 GB，逐份解码时同一成员及其主图可能同时驻留内存。保留校验失败的外部版本并另行建档，不能用变更后的输入冒充同一批实验。
+
+## 新窗口 G1 和 G2
+
+正式验证与历史窗口 G0 共用这七份 ZIP。G1 的起始列、行为 6059、9628，G2 为 14059、6628，尺寸均为 2800×3250。运行完整验证时由[实验入口](../../experiments/README.md)在锁定预测后导出。单独复查时，可从项目根目录执行以下命令。
+
+```bash
+rasters=/path/to/geomol-archives
+out=$(mktemp -d)
+python3 -B experiments/check_windows.py "$rasters" data/GeoMol17/留出窗口预检.csv
+for window in G1 G2
+do
+  python3 -B src/datasets/major_geomol.py "$rasters" "$out/$window" \
+    --window "$window" --preflight data/GeoMol17/留出窗口预检.csv
+  manifest="$PWD/results/validation/windows/$window/geometry.sha256"
+  (cd "$out/$window" && sha256sum -c "$manifest")
+done
+```
+
+[预检表](留出窗口预检.csv)记录每个窗口各层的原点、有效点数和原始高度摘要。实际几何及层表的指纹分别见 [G1](../../results/validation/windows/G1/geometry.sha256) 与 [G2](../../results/validation/windows/G2/geometry.sha256)。

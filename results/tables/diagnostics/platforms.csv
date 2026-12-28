@@ -1,0 +1,27 @@
+batch,gpu,gpu_count,gpu_memory,driver,topology,cuda,gxx,cpu,model,record
+arch,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/arch/cpu.txt
+bounds,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/bounds/cpu.txt
+direct,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/direct/cpu.txt
+equality,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,7543,AMD EPYC 7543 32-Core Processor,results/baselines/major/equality/cpu.txt
+geo,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/geo/cpu.txt
+geoquery,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,7543,AMD EPYC 7543 32-Core Processor,results/baselines/major/geoquery/cpu.txt
+georepeat,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,7543,AMD EPYC 7543 32-Core Processor,results/baselines/major/georepeat/cpu.txt
+geoseq,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,7543,AMD EPYC 7543 32-Core Processor,results/baselines/major/geoseq/cpu.txt
+height,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/height/cpu.txt
+isolate,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/isolate/cpu.txt
+m2,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,8352V,Intel(R) Xeon(R) Platinum 8352V CPU @ 2.10GHz,results/baselines/major/m2/cpu.txt
+m4,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,8352V,Intel(R) Xeon(R) Platinum 8352V CPU @ 2.10GHz,results/baselines/major/m4/cpu.txt
+m5,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,8352V,Intel(R) Xeon(R) Platinum 8352V CPU @ 2.10GHz,results/baselines/major/m5/cpu.txt
+m6,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,8352V,Intel(R) Xeon(R) Platinum 8352V CPU @ 2.10GHz,results/baselines/major/m6/cpu.txt
+m7,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,8352V,Intel(R) Xeon(R) Platinum 8352V CPU @ 2.10GHz,results/baselines/major/m7/cpu.txt
+m8,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/m8/cpu.txt
+near,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/near/cpu.txt
+normals,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/normals/cpu.txt
+policy,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/policy/cpu.txt
+query,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,7543,AMD EPYC 7543 32-Core Processor,results/baselines/major/query/cpu.txt
+query4k,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,7543,AMD EPYC 7543 32-Core Processor,results/baselines/major/query4k/cpu.txt
+reset,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,7543,AMD EPYC 7543 32-Core Processor,results/baselines/major/reset/cpu.txt
+sens,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/sens/cpu.txt
+top,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/top/cpu.txt
+transfer,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/transfer/cpu.txt
+unseen,NVIDIA GeForce RTX 4090,4,24564 MiB,595.80,PHB,13.2.51,11.4.0,6330,Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,results/baselines/major/unseen/cpu.txt
