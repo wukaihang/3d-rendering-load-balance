@@ -11,7 +11,11 @@
 /build/
 /runs/
 
+# Locally exported CNKI reference records
+/references/
+
 # Local tools and caches
+.workbuddy/
 .venv/
 __pycache__/
 *.py[cod]

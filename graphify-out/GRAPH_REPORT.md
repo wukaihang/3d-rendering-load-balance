@@ -1,25 +1,25 @@
 # Graph Report - 3d-rendering-load-balance  (2026-12-29)
 
 ## Corpus Check
-- 128 files · ~119,127 words
+- 129 files · ~120,033 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5590 file(s) not represented in the graph (top: .gz 2632, .csv 1074, .utc 805)
-- WARNING: 5590 of 6313 files seen (89%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 5590 of 6314 files seen (89%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 2751 nodes · 5854 edges · 350 communities (95 shown, 255 thin omitted)
+- 2769 nodes · 5872 edges · 364 communities (108 shown, 256 thin omitted)
 - Extraction: 78% EXTRACTED · 22% INFERRED · 0% AMBIGUOUS · INFERRED: 1281 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7f75fdb6`
+- Built from commit: `954d722b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - E4_E5 · 10 份文件
 - E1 · 4 份文件
-- E5 / E5_006 · 空记录
+- Fragment
 - 设备分配与几何校验
 - 数据分析公共依赖
 - cag_resource.cu
@@ -27,20 +27,20 @@
 - Runs
 - re
 - 正式验证方案与指标
-- 可见性证书与绘制
+- CertRaw
 - E3 旧轨迹四卡八方法
 - E4_E2 · 8 份文件
 - audit_compact.py
-- 归档与模型数据处理
+- csv
 - 论文版本与研究证据索引
 - 基准渲染状态
 - cag_run.py
-- 英文指南与诊断表
+- 实验版本清单与论文表号
 - Image
 - 学位论文第三章 · 多 GPU 增量可见性维护
 - analyze.py
-- E2 · 17 条开发输入与卡数比较
-- check_release.py
+- 30 份紧凑表与分区核对表
+- pathlib
 - 相机与几何投影
 - Key
 - 方法论证的证据复核
@@ -49,33 +49,33 @@
 - 像素审计与反馈
 - major/m8 · 30 份文件
 - E4 旧轨迹资源采样
-- Plan
+- .frame
 - E2 开发集校准
 - 数据准备与实验复现
 - 分区检查与证据归约
 - E4 留出集采样说明
-- 在线选择与端点成本
-- major_geomol.py
-- Events
+- 26 个大修实测批次
+- validation.py
+- coord.cu
 - 论文图表绘制
 - 历史基准状态
 - 视图分箱与设备布局
-- Report
+- Test
 - 诊断表与缓存复算
 - 跨模型候选表实验
-- Arm
+- Sequence
 - E1 裁剪方向、阈值与显隐控制
-- PixelAudit
+- 片元列表与背景判定
 - E3 · 4 份文件
 - 绘制统计字段
-- ViewBin
+- require
 - 上下界与压紧方法
 - 新窗口导出
 - E5 · 4 份文件
 - reset · major_reset.sh
 - selectGpu
 - 四卡通信消融
-- E1 / E1_062 · 空记录
+- Prefix
 - 基线表格生成
 - 实验计数复核
 - near · major_near.sh
@@ -107,7 +107,7 @@
 - major/query · 28 份文件
 - CUDA 事件计时
 - 候选列表消融
-- 单键保留与几何恢复
+- 第三章补充实验与验证方案
 - transfer · major_transfer.sh
 - major/georepeat · 28 份文件
 - E5 / E5_013 · 空记录
@@ -115,7 +115,7 @@
 - 独立测量对照
 - 超高清查询实验
 - E5 / E5_014 · 空记录
-- 正确性诊断
+- major/unseen · 31 份文件
 - prediction · 7 份文件
 - E1 / E1_002 · 空记录
 - E1 / E1_004 · 空记录
@@ -129,12 +129,12 @@
 - major/sens · 60 份文件
 - E1 / E1_017 · 空记录
 - 历史分区、卡数与缓存
-- E5 / E5_017 · 空记录
+- sources.py
 - E1 / E1_023 · 空记录
 - E1 / E1_040 · 空记录
 - E1 / E1_045 · 空记录
 - regis.py
-- E5 / E5_018 · 空记录
+- major_archive.py
 - Q: 先加载 $graphify skill 查图，核对待审英文稿与投稿目标
 - E5 / E5_020 · 空记录
 - 项目指令
@@ -322,16 +322,16 @@
 - E3 / E3_021 · 空记录
 - E3 / E3_022 · 空记录
 - E5 / E5_030 · 空记录
-- E5 / E5_029 · 空记录
+- numpy
 - E3 / E3_023 · 空记录
 - E3 / E3_024 · 空记录
 - E3 / E3_025 · 空记录
-- E3 / E3_026 · 空记录
-- E5 / E5_032 · 空记录
+- 实验准备与重测入口
+- cag_resource.py
 - E3 / E3_027 · 空记录
 - E3 / E3_028 · 空记录
 - E3 / E3_029 · 空记录
-- E3 / E3_030 · 空记录
+- Log
 - E5 / E5_059 · 空记录
 - E3 / E3_032 · 空记录
 - E5 / E5_019 · 空记录
@@ -348,25 +348,39 @@
 - E5 / E5_057 · 空记录
 - E5 / E5_061 · 空记录
 - E5 / E5_063 · 空记录
-- E5 / E5_041 · 空记录
-- E5 / E5_067 · 空记录
+- Frame
+- design · 31 份文件
 - E5 / E5_068 · 空记录
 - E5 / E5_045 · 空记录
 - E5 / E5_047 · 空记录
 - E5 / E5_050 · 空记录
-- E5 / E5_051 · 空记录
+- major_replay.py
 - E5 / E5_052 · 空记录
-- E5 / E5_053 · 空记录
+- 地质列表与开放界面查询
 - E5 / E5_054 · 空记录
 - E5 / E5_055 · 空记录
-- E5 / E5_056 · 空记录
+- .build
 - E5 / E5_060 · 空记录
 - E5 / E5_062 · 空记录
 - E5 / E5_065 · 空记录
-- E5 / E5_066 · 空记录
+- FullTable
 - E5 / E5_069 · 空记录
 - E5 / E5_070 · 空记录
 - E5 / E5_071 · 空记录
+- E3 / E3_018 · 空记录
+- E3 / E3_031 · 空记录
+- E5 / E5_001 · 空记录
+- E5 / E5_008 · 空记录
+- E5 / E5_023 · 空记录
+- E5 / E5_025 · 空记录
+- E5 / E5_027 · 空记录
+- E5 / E5_031 · 空记录
+- E5 / E5_040 · 空记录
+- E5 / E5_043 · 空记录
+- E5 / E5_048 · 空记录
+- E5 / E5_049 · 空记录
+- E5 / E5_058 · 空记录
+- E5 / E5_064 · 空记录
 
 ## God Nodes (most connected - your core abstractions)
 1. `E4 · 留出集资源采样` - 111 edges
@@ -387,10 +401,10 @@
   analysis/diagnostics/reduce_evidence.py → results/tables/diagnostics/m4_events.csv
 - `m4()` --references--> `work.csv · 15 行`  [EXTRACTED]
   analysis/diagnostics/reduce_evidence.py → results/tables/diagnostics/work.csv
-- `cache_evidence()` --references--> `height_counts.csv · 18 行`  [EXTRACTED]
-  analysis/diagnostics/reduce_evidence.py → results/tables/diagnostics/height_counts.csv
-- `development()` --references--> `E2_408.csv · 408 行`  [EXTRACTED]
-  analysis/diagnostics/reduce_evidence.py → results/tables/diagnostics/E2_408.csv
+- `original_holdout()` --references--> `six_events.csv · 4,896 行`  [EXTRACTED]
+  analysis/diagnostics/reduce_evidence.py → results/tables/diagnostics/six_events.csv
+- `original_holdout()` --references--> `six_ranks.csv · 1,152 行`  [EXTRACTED]
+  analysis/diagnostics/reduce_evidence.py → results/tables/diagnostics/six_ranks.csv
 
 ## Import Cycles
 - None detected.
@@ -400,7 +414,7 @@
 - **先冻结预选，再在三个区域检验** — docs_protocols_正式验证方案_freeze, docs_protocols_正式验证方案_e5, data_regis_readme_regis, data_geomol17_readme_g1, data_geomol17_readme_g2 [EXTRACTED 1.00]
 - **开发标定与资源预筛** — docs_protocols_正式验证方案_e2, docs_protocols_正式验证方案_e4, docs_protocols_正式验证方案_cost, docs_protocols_正式验证方案_budget [EXTRACTED 1.00]
 
-## Communities (350 total, 255 thin omitted)
+## Communities (364 total, 256 thin omitted)
 
 ### Community 0 - "E4_E5 · 10 份文件"
 Cohesion: 0.07
@@ -408,23 +422,27 @@ Nodes (30): E4_E5 / G1.cache.json, E4_E5 / G2.cache.json, E4_E5 · 10 份文件,
 
 ### Community 1 - "E1 · 4 份文件"
 Cohesion: 0.08
-Nodes (24): E1 裁剪方向、阈值与显隐控制, E1_masks.csv · 60 行, E1_paired.csv · 720 行, E1_REGIS · 90 条轨迹, E1 / E1_005 · 空记录, E1_005 · REGIS e1_007 · 32 轮, E1 / E1_007 · 空记录, E1_007 · REGIS e1_082 · 32 轮 (+16 more)
+Nodes (25): E1 / E1_001 · 空记录, E1_001 · REGIS e1_079 · 32 轮, E1 / E1_005 · 空记录, E1_005 · REGIS e1_007 · 32 轮, E1 / E1_007 · 空记录, E1_007 · REGIS e1_082 · 32 轮, E1 / E1_010 · 空记录, E1_010 · REGIS e1_037 · 32 轮 (+17 more)
+
+### Community 2 - "Fragment"
+Cohesion: 0.12
+Nodes (20): classify(), checkOrder(), firstEligible(), listMinimum(), orderLists(), siftDown(), skipInterval(), thresholdEdges() (+12 more)
 
 ### Community 3 - "设备分配与几何校验"
-Cohesion: 0.08
-Nodes (34): main(), audited(), main(), main(), main(), checkDomain(), checkFrames(), checkIntervals() (+26 more)
+Cohesion: 0.10
+Nodes (31): main(), main(), audited(), verifyImage(), main(), main(), main(), main() (+23 more)
 
 ### Community 4 - "数据分析公共依赖"
-Cohesion: 0.10
-Nodes (28): reduce(), reduce(), boundary(), bounded(), isolate(), latency(), sensitivity(), verify() (+20 more)
+Cohesion: 0.12
+Nodes (26): reduce(), reduce(), boundary(), bounded(), isolate(), latency(), sensitivity(), evaluate() (+18 more)
 
 ### Community 5 - "cag_resource.cu"
-Cohesion: 0.05
-Nodes (26): armKey(), blocksFor(), cameraBits(), Sequence, cams, events, force, gold (+18 more)
+Cohesion: 0.10
+Nodes (17): Allocation, bytes, gpu, pinned, allocationLog(), main(), makeBoxes(), Mapping (+9 more)
 
 ### Community 6 - "实验记录与论文表格"
-Cohesion: 0.14
-Nodes (19): make check, 冻结设计, 机时预估, make reproduce, 正式验证的 50 份数值表, make verify-history, 实验记录与论文表格, inventory.csv · 4 行 (+11 more)
+Cohesion: 0.12
+Nodes (24): source_index.csv · 29 行, make check, 正确性诊断, 冻结设计, 机时预估, make reproduce, make verify-history, 实验记录与论文表格 (+16 more)
 
 ### Community 7 - "Runs"
 Cohesion: 0.16
@@ -436,15 +454,15 @@ Nodes (18): main(), make_docx(), add(), box(), make_html(), measure(), no_relati
 
 ### Community 9 - "正式验证方案与指标"
 Cohesion: 0.05
-Nodes (70): 留出窗口 G1 · 列 6059、行 9628, 留出窗口 G2 · 列 14059、行 6628, REGIS 与瑞士窗口有 36/48 对的最优项不同, 将卡数纳入预选后平均损失从 14.76% 降至 5.93%, 251 个 2 ms 超限帧均为视图起始帧, 起始帧、全程与单卡显存预筛, E1 · 法向与隐藏覆盖控制实验, E3 · 32 条旧轨迹扩展至八方法 (+62 more)
+Nodes (72): 留出窗口 G1 · 列 6059、行 9628, 留出窗口 G2 · 列 14059、行 6628, REGIS 与瑞士窗口有 36/48 对的最优项不同, 将卡数纳入预选后平均损失从 14.76% 降至 5.93%, 251 个 2 ms 超限帧均为视图起始帧, 起始帧、全程与单卡显存预筛, E1 · 法向与隐藏覆盖控制实验, E3 · 32 条旧轨迹扩展至八方法 (+64 more)
 
-### Community 10 - "可见性证书与绘制"
-Cohesion: 0.04
-Nodes (50): CertRecord, a, group, thresholds, wins, reduceKernel(), summarizeCert(), validCert() (+42 more)
+### Community 10 - "CertRaw"
+Cohesion: 0.11
+Nodes (22): CertRecord, a, group, thresholds, wins, reduceKernel(), summarizeCert(), validCert() (+14 more)
 
 ### Community 11 - "E3 旧轨迹四卡八方法"
-Cohesion: 0.18
-Nodes (11): E3 旧轨迹四卡八方法, E3_bound.csv · 32 行, E3_configs.csv · 256 行, E3_events.csv · 1,088 行, E3_max_pool.csv · 128 行, E3_phases.csv · 256 行, E3_resources.csv · 256 行, E3 / E3_001 · 空记录 (+3 more)
+Cohesion: 0.17
+Nodes (12): E3 旧轨迹四卡八方法, E3_bound.csv · 32 行, E3_configs.csv · 256 行, E3_events.csv · 1,088 行, E3_extension.csv · 32 行, E3_max_pool.csv · 128 行, E3_phases.csv · 256 行, E3_resources.csv · 256 行 (+4 more)
 
 ### Community 12 - "E4_E2 · 8 份文件"
 Cohesion: 0.18
@@ -454,29 +472,29 @@ Nodes (11): E4_E2 / DGM.cache.json, E4_E2 · 8 份文件, E4_E2 / part003 · 空
 Cohesion: 0.40
 Nodes (12): budget_view(), controls(), development(), equal(), forecast(), group(), index(), load() (+4 more)
 
-### Community 14 - "归档与模型数据处理"
-Cohesion: 0.14
-Nodes (20): digest(), location(), manifest(), add(), records(), sha(), source_files(), verify() (+12 more)
+### Community 14 - "csv"
+Cohesion: 0.16
+Nodes (15): digest(), build(), build_final(), sources(), verify(), inspect(), require(), crop() (+7 more)
 
 ### Community 15 - "论文版本与研究证据索引"
-Cohesion: 0.14
-Nodes (17): 文献编号对照.csv · 41 行, tiles · 按输入变化标记图块, 失效图块与新增候选的空间关系, 历史失效、输入变化与局部键变化分布, 17 条输入的帧时与显存预算对照, 正式验证结果与工作簿, make chapter 学位论文同步, 论文版本与研究证据索引 (+9 more)
+Cohesion: 0.09
+Nodes (26): 容量模型可行性评估, V6.1 论文可行性评估笔记, 文献编号对照.csv · 41 行, Brière 与 Poulin，1996, EVR, Kuijk、ten Hagen 和 Akman，1987，第 5 节及图 6–7, 单键保留与几何恢复, Rendering Elimination (+18 more)
 
 ### Community 16 - "基准渲染状态"
 Cohesion: 0.04
 Nodes (49): Bench, age, audit, auditErrors, boundedQueries, cards, changes, copied (+41 more)
 
 ### Community 17 - "cag_run.py"
-Cohesion: 0.06
-Nodes (69): checksums(), archive(), baseline(), entries(), require(), sha(), source_map(), verify_campaign() (+61 more)
+Cohesion: 0.20
+Nodes (27): utc(), applications(), blocks(), check_run(), devices(), digest(), exec_text(), export() (+19 more)
 
-### Community 18 - "英文指南与诊断表"
-Cohesion: 0.09
-Nodes (33): split_parts.csv · 分区访问分解, 嵌套分区细分 ΔQᴴ = ΔQ − ΔS, 无下界有序表新增访问中 96.31% 为新局部胜者, 甲乙相机共 32 条轨迹、六轮轮换, 历史补测与并行建表两套独立锚点, direct · 当帧归并与复测, m4 · 五组通信 / 原主对照, 历史工作区漂移 (+25 more)
+### Community 18 - "实验版本清单与论文表号"
+Cohesion: 0.15
+Nodes (14): split_parts.csv · 分区访问分解, 嵌套分区细分 ΔQᴴ = ΔQ − ΔS, 无下界有序表新增访问中 96.31% 为新局部胜者, 历史补测与并行建表两套独立锚点, direct · 当帧归并与复测, 历史工作区漂移, 证据不足，不进入性能表, 仅核对记录 (+6 more)
 
 ### Community 19 - "Image"
-Cohesion: 0.14
-Nodes (19): main(), compareAudit(), costGate(), verifyImage(), replay(), main(), main(), drawBin() (+11 more)
+Cohesion: 0.28
+Nodes (6): sameViewCert(), Image, color, keys, offset, size
 
 ### Community 20 - "学位论文第三章 · 多 GPU 增量可见性维护"
 Cohesion: 0.07
@@ -484,27 +502,27 @@ Nodes (27): 学位论文第三章 · 多 GPU 增量可见性维护, 表 3-1 · �
 
 ### Community 21 - "analyze.py"
 Cohesion: 0.06
-Nodes (69): aggregate(), budgets(), contract(), detail(), diagnostic_controls(), e3(), e4_and_options(), e5() (+61 more)
+Nodes (65): aggregate(), budgets(), contract(), detail(), diagnostic_controls(), e3(), e4_and_options(), e5() (+57 more)
 
-### Community 22 - "E2 · 17 条开发输入与卡数比较"
+### Community 22 - "30 份紧凑表与分区核对表"
+Cohesion: 0.07
+Nodes (50): E2 · 17 条开发输入与卡数比较, 平衡拉丁方轮换，配对不跨物理机, 甲乙相机共 32 条轨迹、六轮轮换, m4 · 五组通信 / 原主对照, 30 份紧凑表与分区核对表, 对照实验与开发集数据字典, E2 · 9,792 轮与 1,762,560 条计时帧, 同轮配对后跨轮汇总 (+42 more)
+
+### Community 23 - "pathlib"
 Cohesion: 0.09
-Nodes (31): E2 · 17 条开发输入与卡数比较, 高度界与状态规模的二次留出验证, 固定四卡六方法对照，不含 V, 跳过的区间长度等于查询量之差, 对照实验与开发集数据字典, E2 · 9,792 轮与 1,762,560 条计时帧, E2_264.csv, E2_408.csv (+23 more)
-
-### Community 23 - "check_release.py"
-Cohesion: 0.19
-Nodes (5): document(), publication(), workbook(), bind(), lines()
+Nodes (9): verify(), read(), verify(), check_cpu.sh script, document(), publication(), workbook(), bind() (+1 more)
 
 ### Community 24 - "相机与几何投影"
 Cohesion: 0.12
-Nodes (33): affected(), selectBin(), drawCompact(), selectClusters(), Camera, d, eye, h (+25 more)
+Nodes (31): affected(), selectBin(), selectClusters(), Camera, d, eye, h, hidden (+23 more)
 
 ### Community 25 - "Key"
-Cohesion: 0.05
-Nodes (63): clearAffected(), compareTiles(), classify(), keyColor(), probe(), auditTiles(), applyRuns(), checkLocal() (+55 more)
+Cohesion: 0.11
+Nodes (28): clearAffected(), compareTiles(), keyColor(), probe(), applyRuns(), checkLocal(), composeActive(), keepWinners() (+20 more)
 
 ### Community 26 - "方法论证的证据复核"
-Cohesion: 0.07
-Nodes (32): 容量模型可行性评估, V6.1 论文可行性评估笔记, root_bounds.csv · 合成设备字节界, 方法论证的证据复核, REGIS 高频第 7 帧暴露 45 个错误键, 远端新增更新记录中 99.94% 来自原本地几何改归远端, Busking 等，2011，图 7 及裁剪部分, Chen 等，2026，图 1 (+24 more)
+Cohesion: 0.10
+Nodes (22): root_bounds.csv · 合成设备字节界, 方法论证的证据复核, REGIS 高频第 7 帧暴露 45 个错误键, 远端新增更新记录中 99.94% 来自原本地几何改归远端, 跨卡合成与后续帧副本一致性, CuRast, IceT 2.1 用户指南第 5 章，图 5.5, Makhinya 等第 4.1 节 (+14 more)
 
 ### Community 27 - "基线方法与 Plan 构造标志"
 Cohesion: 0.12
@@ -516,7 +534,7 @@ Nodes (24): major/derived/arch · 6 份文件, major/derived/bounds · 6 份文�
 
 ### Community 29 - "像素审计与反馈"
 Cohesion: 0.09
-Nodes (18): FeedbackSample, build, frame, Log, age, B, build, gate (+10 more)
+Nodes (19): compareAudit(), costGate(), FeedbackSample, build, frame, PixelAudit, actual, actualColor (+11 more)
 
 ### Community 30 - "major/m8 · 30 份文件"
 Cohesion: 0.21
@@ -526,85 +544,85 @@ Nodes (17): arch · major_arch.sh, arch · CUDA V13.2.51, arch · CPU · Intel X
 Cohesion: 0.08
 Nodes (35): E4 · 旧轨迹资源采样, E4_E3 · 6 份文件, E4_E3 / part001 · 空记录, E4_E3/part001 · 48 项资源任务, E4_E3 / part002 · 空记录, E4_E3/part002 · 48 项资源任务, E4_E3 / part003 · 空记录, E4_E3/part003 · 48 项资源任务 (+27 more)
 
-### Community 32 - "Plan"
-Cohesion: 0.15
-Nodes (10): span(), Plan, cert, delta, fast, id, inc, name (+2 more)
+### Community 32 - ".frame"
+Cohesion: 0.07
+Nodes (29): armKey(), Order, Arm, cards, plan, round, slot, rows (+21 more)
 
 ### Community 33 - "E2 开发集校准"
 Cohesion: 0.09
-Nodes (31): E2 开发集端点校准, E2_408.csv · 408 行, E2_best.csv · 220 行, E2_budgets.csv · 272 行, E2_events.csv · 1,512 行, E2_pairs.csv · 55 行, E2_REGIS · 15 条轨迹, E2 / E2_001 · 空记录 (+23 more)
+Nodes (31): E2 开发集端点校准, E2_408.csv · 408 行, E2_best.csv · 220 行, E2_budgets.csv · 272 行, E2_events.csv · 1,512 行, E2_pairs.csv · 55 行, E2_scaling.csv · 176 行, E2 / E2_001 · 空记录 (+23 more)
 
 ### Community 34 - "数据准备与实验复现"
-Cohesion: 0.06
-Nodes (39): LC_ALL, OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, PYTHONDONTWRITEBYTECODE, recompute.sh script, catalog.csv · 11 行, layers.csv · 7 行, 历史窗口 G0 的 127,242,164 个三角形 (+31 more)
+Cohesion: 0.05
+Nodes (43): LC_ALL, OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, PYTHONDONTWRITEBYTECODE, recompute.sh script, catalog.csv · 11 行, layers.csv · 7 行, 历史窗口 G0 的 127,242,164 个三角形 (+35 more)
 
 ### Community 35 - "分区检查与证据归约"
-Cohesion: 0.18
-Nodes (24): cache_evidence(), check(), development(), events(), frame(), index(), load_rounds(), m4() (+16 more)
+Cohesion: 0.36
+Nodes (18): cache_evidence(), check(), development(), events(), frame(), index(), load_rounds(), m4() (+10 more)
 
 ### Community 36 - "E4 留出集采样说明"
 Cohesion: 0.07
 Nodes (29): E4 · 留出集资源采样, E4_E5 / part001 · 空记录, E4_E5/part001 · 48 项资源任务, E4_E5 / part002 · 空记录, E4_E5/part002 · 48 项资源任务, E4_E5 / part014 · 空记录, E4_E5/part014 · 48 项资源任务, E4_E5 / part020 · 空记录 (+21 more)
 
-### Community 37 - "在线选择与端点成本"
-Cohesion: 0.05
-Nodes (40): layers.csv · 132 行, REGIS II 水文地质模型, 83,769,368 有效格、167,538,736 个三角形, endpoint_transfer.csv · 驻留端点迁移, known · 使用真实段长, lag · 以上段长度预测下段, 在线状态选择验证, 成组与交错驻留轨迹 (+32 more)
+### Community 37 - "26 个大修实测批次"
+Cohesion: 0.12
+Nodes (19): arch · 几何与条带分区, bounds · 前四的高度与压紧, equality · 排序与遮挡, geoquery · 瑞士排序与高度, georepeat · 瑞士单轨迹复核, geoseq · 瑞士原序复核, m2 · 有序表与并行建表, m6 · 两种分辨率 (+11 more)
 
-### Community 38 - "major_geomol.py"
-Cohesion: 0.32
-Nodes (6): inspect(), require(), crop(), digest(), export(), verified()
+### Community 38 - "validation.py"
+Cohesion: 0.20
+Nodes (15): archive(), baseline(), entries(), require(), sha(), source_map(), verify_campaign(), visit() (+7 more)
 
-### Community 39 - "Events"
-Cohesion: 0.18
-Nodes (9): Events, a, b, Stages, decode, encode, inbound, outbound (+1 more)
+### Community 39 - "coord.cu"
+Cohesion: 0.10
+Nodes (13): auditTiles(), Stages, decode, encode, inbound, outbound, sizes, drawCompact() (+5 more)
 
 ### Community 40 - "论文图表绘制"
-Cohesion: 0.22
-Nodes (11): cache(), Canvas, cards(), dwell(), losses(), main(), overview(), pairs() (+3 more)
+Cohesion: 0.16
+Nodes (17): cache(), Canvas, cards(), dwell(), losses(), main(), overview(), pairs() (+9 more)
 
 ### Community 41 - "历史基准状态"
 Cohesion: 0.07
 Nodes (26): Bench, age, audit, cards, changes, copied, copies, counts (+18 more)
 
 ### Community 42 - "视图分箱与设备布局"
-Cohesion: 0.07
-Nodes (25): Cuts, prepareBins(), initializeKernel(), Packet, col, k, pad, tile (+17 more)
+Cohesion: 0.08
+Nodes (23): initializeKernel(), Packet, col, k, pad, tile, packKernel(), unpackKernel() (+15 more)
 
-### Community 43 - "Report"
-Cohesion: 0.22
-Nodes (8): Report, audit, frames, input, prefix, scratch, stage, wall
+### Community 43 - "Test"
+Cohesion: 0.08
+Nodes (24): Test, base, buildMs, check, checked, count, cpu, full (+16 more)
 
 ### Community 44 - "诊断表与缓存复算"
-Cohesion: 0.09
-Nodes (34): apply(), comma(), fmt(), pct(), render(), supplementary(), table(), original_holdout() (+26 more)
+Cohesion: 0.12
+Nodes (25): apply(), comma(), fmt(), pct(), render(), supplementary(), table(), 诊断表重建 (+17 more)
 
 ### Community 45 - "跨模型候选表实验"
 Cohesion: 0.25
 Nodes (15): geo · major_geomol.sh, geo · CUDA V13.2.51, geo · CPU · Intel Xeon Gold 6330, geo · fresh · 3 条轨迹, geo · geo · 14 条轨迹, major/geo · 36 份文件, geo · 2 组实验计划, geo · 四卡 PHB 拓扑 (+7 more)
 
-### Community 46 - "Arm"
-Cohesion: 0.22
-Nodes (7): Order, Arm, cards, plan, round, slot, rows
+### Community 46 - "Sequence"
+Cohesion: 0.11
+Nodes (12): cameraBits(), Sequence, cams, events, force, gold, name, zoom (+4 more)
 
 ### Community 47 - "E1 裁剪方向、阈值与显隐控制"
 Cohesion: 0.08
-Nodes (25): E1 / E1_001 · 空记录, E1_001 · REGIS e1_079 · 32 轮, E1 / E1_009 · 空记录, E1_009 · REGIS e1_059 · 32 轮, E1 / E1_011 · 空记录, E1_011 · REGIS e1_088 · 32 轮, E1 / E1_038 · 空记录, E1_038 · REGIS e1_075 · 32 轮 (+17 more)
+Nodes (25): E1 裁剪方向、阈值与显隐控制, E1_masks.csv · 60 行, E1_paired.csv · 720 行, E1 / E1_009 · 空记录, E1_009 · REGIS e1_059 · 32 轮, E1 / E1_011 · 空记录, E1_011 · REGIS e1_088 · 32 轮, E1 / E1_038 · 空记录 (+17 more)
 
-### Community 48 - "PixelAudit"
-Cohesion: 0.25
-Nodes (8): PixelAudit, actual, actualColor, colors, expected, expectedColor, first, keys
+### Community 48 - "片元列表与背景判定"
+Cohesion: 0.10
+Nodes (20): endpoint_transfer.csv · 驻留端点迁移, Busking 等，2011，图 7 及裁剪部分, Hadwiger 等，2005，第 3.1 节, k-buffer, Kubisch 的讲义第 19–21 页, Peterka 等，2008，第 2 页, 片元列表与背景判定, S-buffer (+12 more)
 
 ### Community 49 - "E3 · 4 份文件"
 Cohesion: 0.18
-Nodes (11): E3 / E3_004 · 空记录, E3_004 · REGIS b4d5 · 64 轮, E3 / E3_009 · 空记录, E3_009 · REGIS a4d2 · 64 轮, E3 / E3_015 · 空记录, E3_015 · REGIS a1d30 · 64 轮, E3 / E3_016 · 空记录, E3_016 · REGIS b1d45 · 64 轮 (+3 more)
+Nodes (11): E3 / E3_001 · 空记录, E3_001 · REGIS a4d45 · 64 轮, E3 / E3_004 · 空记录, E3_004 · REGIS b4d5 · 64 轮, E3 / E3_009 · 空记录, E3_009 · REGIS a4d2 · 64 轮, E3 / E3_015 · 空记录, E3_015 · REGIS a1d30 · 64 轮 (+3 more)
 
 ### Community 50 - "绘制统计字段"
 Cohesion: 0.08
 Nodes (25): Stats, build, clusters, control, fallback, fragments, gate, in (+17 more)
 
-### Community 51 - "ViewBin"
-Cohesion: 0.33
-Nodes (6): ViewBin, count, host, ids, marks, size
+### Community 51 - "require"
+Cohesion: 0.19
+Nodes (12): E5_primary.csv · 360 行, choose(), eligible(), fit(), require(), save(), score_condition(), summarize() (+4 more)
 
 ### Community 52 - "上下界与压紧方法"
 Cohesion: 0.35
@@ -615,8 +633,8 @@ Cohesion: 0.47
 Nodes (6): 新窗口导出, windows/G1 · 8 份文件, 窗口 G1 · 2800 × 3250, windows/G2 · 8 份文件, 窗口 G2 · 2800 × 3250, windows · 3 份文件
 
 ### Community 54 - "E5 · 4 份文件"
-Cohesion: 0.08
-Nodes (25): E5 / E5_001 · 空记录, E5_001 · G1 newP4d5 · 576 轮, E5 / E5_005 · 空记录, E5_005 · REGIS newQ4d90 · 576 轮, E5 / E5_008 · 空记录, E5_008 · REGIS newQ1d5 · 576 轮, E5 / E5_027 · 空记录, E5_027 · G1 newP1d10 · 576 轮 (+17 more)
+Cohesion: 0.09
+Nodes (23): E5 / E5_005 · 空记录, E5_005 · REGIS newQ4d90 · 576 轮, E5 / E5_006 · 空记录, E5_006 · G2 newQ1d10 · 576 轮, E5 / E5_017 · 空记录, E5_017 · REGIS newP1d5 · 576 轮, E5 / E5_029 · 空记录, E5_029 · REGIS newQ4d30 · 576 轮 (+15 more)
 
 ### Community 55 - "reset · major_reset.sh"
 Cohesion: 0.70
@@ -624,15 +642,19 @@ Nodes (5): reset · major_reset.sh, reset · CUDA V13.2.51, reset · CPU · AMD 
 
 ### Community 56 - "selectGpu"
 Cohesion: 0.06
-Nodes (19): main(), preallocate(), StableLayout, canonical, forward, inverse, saved, allocateGpu() (+11 more)
+Nodes (20): Cuts, drawBin(), prepareBins(), ViewBin, count, host, ids, marks (+12 more)
 
 ### Community 57 - "四卡通信消融"
-Cohesion: 0.13
-Nodes (29): coord · cross · 2 条轨迹, coord · dev · 4 条轨迹, coord · fresh · 3 条轨迹, coord · 22 份文件, coord · 9 组实验计划, coord · pressure · 2 条轨迹, coord · replay · 4 条轨迹, direct · major_direct.sh (+21 more)
+Cohesion: 0.14
+Nodes (28): coord · cross · 2 条轨迹, coord · dev · 4 条轨迹, coord · fresh · 3 条轨迹, coord · 22 份文件, coord · 9 组实验计划, coord · pressure · 2 条轨迹, coord · replay · 4 条轨迹, direct · major_direct.sh (+20 more)
+
+### Community 58 - "Prefix"
+Cohesion: 0.15
+Nodes (16): buildPrefix(), InsertKey, store, Prefix, capacity, group, height, keys (+8 more)
 
 ### Community 59 - "基线表格生成"
-Cohesion: 0.17
-Nodes (10): generated(), historical_tables(), pair(), pivot(), state_tables(), summary(), table(), times() (+2 more)
+Cohesion: 0.21
+Nodes (9): generated(), historical_tables(), pair(), pivot(), state_tables(), summary(), table(), times() (+1 more)
 
 ### Community 60 - "实验计数复核"
 Cohesion: 0.33
@@ -671,12 +693,12 @@ Cohesion: 0.19
 Nodes (10): checkedPoolSize(), Lists, capacity, cursor, offset, pool, scratch, sizeHost (+2 more)
 
 ### Community 72 - "基线插图与标注"
-Cohesion: 0.14
-Nodes (16): box(), canvas(), coverage(), diagrams(), dwell(), finish(), maps(), paired() (+8 more)
+Cohesion: 0.15
+Nodes (17): box(), canvas(), coverage(), diagrams(), dwell(), finish(), maps(), paired() (+9 more)
 
 ### Community 73 - "分位数采样"
-Cohesion: 0.15
-Nodes (8): fields(), Population, counts, heights, high, low, normal, view
+Cohesion: 0.20
+Nodes (7): Population, counts, heights, high, low, normal, view
 
 ### Community 74 - "实验输入生成"
 Cohesion: 0.34
@@ -707,8 +729,8 @@ Cohesion: 0.42
 Nodes (9): top · major_prefix.sh, top · CUDA V13.2.51, top · CPU · Intel Xeon Gold 6330, major/top · 27 份文件, top · parallel · 10 条轨迹, top · 1 组实验计划, top · top2.edges · edge checks passed, top · top4.edges · edge checks passed (+1 more)
 
 ### Community 85 - "pathlib"
-Cohesion: 0.15
-Nodes (7): batch_tables(), check(), main(), run(), sha(), verify(), exact()
+Cohesion: 0.24
+Nodes (3): batch_tables(), check(), main()
 
 ### Community 86 - "major/normals · 28 份文件"
 Cohesion: 0.52
@@ -726,9 +748,9 @@ Nodes (3): Events, a, b
 Cohesion: 0.46
 Nodes (8): m2 · major_lists.sh, m2 · CUDA V13.2.51, m2 · CPU · Intel Xeon Platinum 8352V, m2 · edges · edge checks passed, major/m2 · 27 份文件, m2 · parallel · 10 条轨迹, m2 · 1 组实验计划, m2 · 四卡 PHB 拓扑
 
-### Community 90 - "单键保留与几何恢复"
-Cohesion: 0.10
-Nodes (22): Brière 与 Poulin，1996, 跨卡合成与后续帧副本一致性, CuRast, EVR, Kuijk、ten Hagen 和 Akman，1987，第 5 节及图 6–7, Marchesin 与 Ma，2010, O’Leary 等，2016，第 3.2 节及图 2, Radix-k (+14 more)
+### Community 90 - "第三章补充实验与验证方案"
+Cohesion: 0.11
+Nodes (17): 1.1　对比方法, 1.2　输入与测量, 1.3　何时追加消融, 2.1　对比方法, 2.2　输入与测量, 2.3　何时补测驻留长度, 3.1　仅比较实际选中的配置, 3.2　需要比较相对最优损失时 (+9 more)
 
 ### Community 91 - "transfer · major_transfer.sh"
 Cohesion: 0.52
@@ -750,17 +772,17 @@ Nodes (7): isolate · major_isolate.sh, isolate · CUDA V13.2.51, isolate · con
 Cohesion: 0.52
 Nodes (7): query4k · major_query.sh, query4k · CUDA V13.2.51, query4k · CPU · AMD EPYC 7543 32-Core Processor, major/query4k · 28 份文件, query4k · 1 组实验计划, query4k · 四卡 PHB 拓扑, query4k · uhd · 6 条轨迹
 
-### Community 98 - "正确性诊断"
-Cohesion: 0.18
-Nodes (18): unseen · major_height.sh, unseen · CUDA V13.2.51, unseen · CPU · Intel Xeon Gold 6330, unseen · height · 32 条轨迹, major/unseen · 31 份文件, unseen · 1 组实验计划, unseen · 四卡 PHB 拓扑, 正确性诊断 (+10 more)
+### Community 98 - "major/unseen · 31 份文件"
+Cohesion: 0.52
+Nodes (7): unseen · major_height.sh, unseen · CUDA V13.2.51, unseen · CPU · Intel Xeon Gold 6330, unseen · height · 32 条轨迹, major/unseen · 31 份文件, unseen · 1 组实验计划, unseen · 四卡 PHB 拓扑
 
 ### Community 99 - "prediction · 7 份文件"
-Cohesion: 0.17
-Nodes (15): 预选预测锁定, locked_forecast.csv · 4,032 行, locked_predictions.csv · 288 行, locked_residual15.csv · 48 行, locked_same_path.csv · 144 行, E3 / provenance.json, E4_E3 / provenance.json, E4_E5 / provenance.json (+7 more)
+Cohesion: 0.15
+Nodes (19): 预选预测锁定, locked_forecast.csv · 4,032 行, locked_predictions.csv · 288 行, locked_residual15.csv · 48 行, locked_same_path.csv · 144 行, E1 / provenance.json, E3 / provenance.json, E4_E2 / provenance.json (+11 more)
 
 ### Community 103 - "major_inventory.py"
-Cohesion: 0.23
-Nodes (6): compute(), Inventory, sources(), state(), census(), regression()
+Cohesion: 0.24
+Nodes (5): compute(), Inventory, sources(), census(), regression()
 
 ### Community 109 - "major/sens · 60 份文件"
 Cohesion: 0.37
@@ -769,6 +791,14 @@ Nodes (13): sens · major_sensitivity.sh, sens · CUDA V13.2.51, sens · CPU · 
 ### Community 111 - "历史分区、卡数与缓存"
 Cohesion: 0.31
 Nodes (11): revision · balance · 42 条轨迹, revision · dwell · 5 条轨迹, revision · edges · edge checks passed, revision · exhaustive · 65536 transitions passed, revision · 51 份文件, revision/parallel · cases · 10 条轨迹, revision/parallel · 6 份文件, revision/tiles · cases · 21 条轨迹 (+3 more)
+
+### Community 112 - "sources.py"
+Cohesion: 0.26
+Nodes (10): checksums(), digest(), index(), members(), prepare_nested(), read_sources(), receipt(), require() (+2 more)
+
+### Community 117 - "major_archive.py"
+Cohesion: 0.23
+Nodes (11): location(), manifest(), add(), records(), sha(), source_files(), verify(), alias_inputs() (+3 more)
 
 ### Community 118 - "Q: 先加载 $graphify skill 查图，核对待审英文稿与投稿目标"
 Cohesion: 0.40
@@ -780,27 +810,63 @@ Nodes (4): 代码库问答：先查 graphify 图, 回答末尾标注模型, 项�
 
 ### Community 300 - "E5 新相机与新窗口验证"
 Cohesion: 0.09
-Nodes (24): E5 新相机与新窗口验证, E5_budget_by_region.csv · 84 行, E5_calibration.csv · 1,728 行, E5_coverage.csv · 560 行, E5_forecast.csv · 12 行, E5_intersections.csv · 336 行, E5_max_pool.csv · 864 行, E5_pairs.csv · 432 行 (+16 more)
+Nodes (23): E5 新相机与新窗口验证, E5_budget_by_region.csv · 84 行, E5_calibration.csv · 1,728 行, E5_coverage.csv · 560 行, E5_error.csv · 72 行, E5_events.csv · 6,912 行, E5_intersections.csv · 336 行, E5_max_pool.csv · 864 行 (+15 more)
+
+### Community 305 - "numpy"
+Cohesion: 0.30
+Nodes (8): state(), alternatives(), dwell(), enumerations(), main(), observations(), records(), run_bounds()
+
+### Community 309 - "实验准备与重测入口"
+Cohesion: 0.15
+Nodes (11): 按快照独立复跑历史基线, make verify-history · 原始归档核验, CUDA_DEVICE_ORDER, CUDA_VISIBLE_DEVICES, LC_ALL, PARALLEL_LISTS, cag_checks.sh script, models.sh script (+3 more)
+
+### Community 310 - "cag_resource.py"
+Cohesion: 0.29
+Nodes (5): generate(), pilot(), reduce_chunk(), require(), run_chunk()
+
+### Community 314 - "Log"
+Cohesion: 0.18
+Nodes (9): Log, age, B, build, gate, phase, reuse, T (+1 more)
+
+### Community 331 - "Frame"
+Cohesion: 0.20
+Nodes (10): Frame, action, az, direct, el, frac, hidden, id (+2 more)
+
+### Community 332 - "design · 31 份文件"
+Cohesion: 0.25
+Nodes (8): E1_REGIS · 90 条轨迹, E2_DGM · 2 条轨迹, E2_REGIS · 15 条轨迹, E3_REGIS · 32 条轨迹, E5_G1 · 24 条轨迹, E5_G2 · 24 条轨迹, E5_REGIS · 24 条轨迹, design · 31 份文件
+
+### Community 337 - "major_replay.py"
+Cohesion: 0.43
+Nodes (4): run(), sha(), verify(), exact()
+
+### Community 339 - "地质列表与开放界面查询"
+Cohesion: 0.29
+Nodes (7): Chen 等，2026，图 1, de Carvalho 等，2016, 地质列表与开放界面查询, Graciano 等，2018，第 3 节与图 1, Li 等 [27] · 逐像素列表地质剖切, Xiao 等，2026，正文第 3911–3913 页, 陈麒玉等的序贯剖面
+
+### Community 346 - "FullTable"
+Cohesion: 0.29
+Nodes (4): FullTable, low, tau, wins
 
 ## Knowledge Gaps
 - **500 isolated node(s):** `LC_ALL`, `PYTHONDONTWRITEBYTECODE`, `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS`, `LC_ALL` (+495 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 701 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **255 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 713 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **256 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `实验记录与论文表格` connect `实验记录与论文表格` to `E1 · 4 份文件`, `正式验证方案与指标`, `E3 旧轨迹四卡八方法`, `论文版本与研究证据索引`, `英文指南与诊断表`, `E2 · 17 条开发输入与卡数比较`, `E4 旧轨迹资源采样`, `E2 开发集校准`, `数据准备与实验复现`, `E4 留出集采样说明`, `诊断表与缓存复算`, `新窗口导出`, `四卡通信消融`, `正文消融与正确性对照`, `E4 开发集采样说明`, `正确性诊断`, `prediction · 7 份文件`, `历史分区、卡数与缓存`, `E5 新相机与新窗口验证`?**
-  _High betweenness centrality (0.326) - this node is a cross-community bridge._
+- **Why does `实验记录与论文表格` connect `实验记录与论文表格` to `正式验证方案与指标`, `E3 旧轨迹四卡八方法`, `论文版本与研究证据索引`, `实验版本清单与论文表号`, `analyze.py`, `30 份紧凑表与分区核对表`, `E4 旧轨迹资源采样`, `E2 开发集校准`, `E4 留出集采样说明`, `诊断表与缓存复算`, `E1 裁剪方向、阈值与显隐控制`, `新窗口导出`, `四卡通信消融`, `正文消融与正确性对照`, `E4 开发集采样说明`, `prediction · 7 份文件`, `历史分区、卡数与缓存`, `E5 新相机与新窗口验证`?**
+  _High betweenness centrality (0.288) - this node is a cross-community bridge._
 - **Are the 110 inferred relationships involving `E4 · 留出集资源采样` (e.g. with `E5 新相机与新窗口验证` and `E4_E5 · 10 份文件`) actually correct?**
   _`E4 · 留出集资源采样` has 110 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `LC_ALL`, `PYTHONDONTWRITEBYTECODE`, `OPENBLAS_NUM_THREADS` to the rest of the system?**
   _500 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `E4_E5 · 10 份文件` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
-- **Why does `major · 1 份文件` connect `正文消融与正确性对照` to `论文版本与研究证据索引`, `参数敏感性实验`, `major/m8 · 30 份文件`, `跨模型候选表实验`, `上下界与压紧方法`, `reset · major_reset.sh`, `四卡通信消融`, `near · major_near.sh`, `单键与有序表策略`, `跨模型查询对照`, `major/height · 29 份文件`, `前缀查询对照`, `major/normals · 28 份文件`, `major/query · 28 份文件`, `候选列表消融`, `transfer · major_transfer.sh`, `major/georepeat · 28 份文件`, `独立测量对照`, `超高清查询实验`, `正确性诊断`, `历史协调渲染源码`, `major/sens · 60 份文件`?**
-  _High betweenness centrality (0.254) - this node is a cross-community bridge._
+- **Why does `major · 1 份文件` connect `正文消融与正确性对照` to `论文版本与研究证据索引`, `参数敏感性实验`, `major/m8 · 30 份文件`, `跨模型候选表实验`, `上下界与压紧方法`, `reset · major_reset.sh`, `四卡通信消融`, `near · major_near.sh`, `单键与有序表策略`, `跨模型查询对照`, `major/height · 29 份文件`, `前缀查询对照`, `major/normals · 28 份文件`, `major/query · 28 份文件`, `候选列表消融`, `transfer · major_transfer.sh`, `major/georepeat · 28 份文件`, `独立测量对照`, `超高清查询实验`, `major/unseen · 31 份文件`, `历史协调渲染源码`, `major/sens · 60 份文件`?**
+  _High betweenness centrality (0.251) - this node is a cross-community bridge._
 - **Are the 105 inferred relationships involving `E5 新相机与新窗口验证` (e.g. with `E4 · 留出集资源采样` and `E5_bound.csv · 216 行`) actually correct?**
   _`E5 新相机与新窗口验证` has 105 INFERRED edges - model-reasoned connections that need verification._
 - **Should `E1 · 4 份文件` be split into smaller, more focused modules?**
-  _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08 - nodes in this community are weakly interconnected._
