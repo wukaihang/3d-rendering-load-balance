@@ -1,7 +1,7 @@
-"""Generate the standalone thesis chapter and portable publication files.
+"""Validate the thesis chapter and build portable publication files.
 
 Usage from repository root
-  python3 tools/paper/manuscript.py --write-chapter --check
+  python3 tools/paper/manuscript.py --check
   python3 tools/paper/publish.py --out /tmp/exports --font-dir /path/to/cjk
 The Markdown files remain the sources of truth. No network access.
 """
@@ -11,57 +11,13 @@ import base64, argparse, re, subprocess, unicodedata, io
 from html import escape
 
 DOC = Path("paper")
-PAPER = DOC / "中文稿.md"
 CHAPTER = DOC / "第三章.md"
 APPENDIX = DOC / "第三章配套附录.md"
-MANUSCRIPTS = ["中文稿", "第三章", "补充材料", "第三章配套附录", "英文稿"]
+MANUSCRIPTS = ["第三章", "第三章配套附录"]
 PREFIX = {
-    "中文稿": "研究论文",
     "第三章": "第三章",
-    "补充材料": "补充材料",
     "第三章配套附录": "第三章附录",
 }
-
-
-def crossrefs(body):
-    tables = re.findall(r"^\*\*表 ([A-D]|\d+[a-z]?)　", PAPER.read_text(), re.M)
-    assert len(set(tables)) == len(tables) >= 20
-    lookup = {name: f"表 3-{idx}" for idx, name in enumerate(tables, 1)}
-    body = re.sub(
-        r"(?<![序列性整])表 ([A-D]|\d+[a-z]?)(?![a-zA-Z0-9])",
-        lambda m: lookup[m.group(1)],
-        body,
-    )
-    body = re.sub(r"(?<!视)图 ([1-9])(?!\d)", r"图 3-\1", body)
-    body = re.sub(r"第 (\d+(?:\.\d+)?) 节", r"第 3.\1 节", body)
-    return re.sub(r"<!-- (?:auto|end) \w+ -->\n\n?", "", body)
-
-
-def appendix():
-    body = (DOC / "补充材料.md").read_text()
-    body = body.replace("# 补充材料\n", "# 第三章配套附录\n", 1)
-    body = re.sub(r"^## ([A-Z])　", r"## 附录 \1　", body, flags=re.M)
-    return crossrefs(body)
-
-
-def chapter():
-    text = PAPER.read_text()
-    title = text.splitlines()[0][2:]
-    body = text[text.index("## 1　") :]
-    body, refs = body.split("## 参考文献")
-    body = re.sub(r"^([#]{2,3}) (\d+(?:\.\d+)?)　", r"\1 3.\2　", body, flags=re.M)
-    body = re.sub(r"命题 (\d)、(\d)", r"命题 3.\1、3.\2", body)
-    body = re.sub(r"命题 (\d)(?![.\d])", r"命题 3.\1", body)
-    body = crossrefs(body)
-    body = (
-        body.replace("本文", "本章")
-        .replace("## 3.1　引言", "## 3.1　研究背景与问题")
-        .replace("## 3.7　结论", "## 3.7　本章小结")
-    )
-    body = body.replace("补充材料 ", "配套附录 ").replace(
-        "](补充材料.md)", "](第三章配套附录.md)"
-    )
-    return "# 第三章　" + title + "\n\n" + body + "## 本章参考文献" + refs
 
 
 def no_relative_links(s):
@@ -143,18 +99,16 @@ def raw_tables(text):
 
 
 def verify_text():
-    """Cross-check the two editions without a typesetter or application data."""
-    paper = PAPER.read_text()
-    supp = (DOC / "补充材料.md").read_text()
-    assert CHAPTER.read_text() == chapter() and APPENDIX.read_text() == appendix(), (
-        "regenerate the chapter after edits"
-    )
-    assert re.findall(r"^## ([A-Z])　", supp, re.M) == list("ABCDEFGHIJKLMNOPQRS")
+    """Cross-check the thesis chapter and appendix without a typesetter."""
+    chapter = CHAPTER.read_text()
+    appendix = APPENDIX.read_text()
+    assert re.findall(r"^## 附录 ([A-Z])　", appendix, re.M) == list("ABCDEFGHIJKLMNOPQRS")
     for src in MANUSCRIPTS:
         s = (DOC / (src + ".md")).read_text()
         assert not re.search(r"__[A-Z0-9_]+__|^<{7}|^>{7}|\ufffd", s, re.M), src
         assert s.count("```") % 2 == 0, src
-    body, refs = paper.split("## 参考文献")
+        assert "<!-- auto" not in s and "<!-- end" not in s, src
+    body, refs = chapter.split("## 本章参考文献")
     ids = [int(i) for i in re.findall(r"^\[(\d+)\]", refs, re.M)]
     cited = {
         int(i)
@@ -162,28 +116,26 @@ def verify_text():
         for i in group.split(",")
     }
     assert ids == list(range(1, len(ids) + 1)) and cited == set(ids)
-    assert re.findall(r"^\*\*图 (\d+)\*\*", body, re.M) == [str(i) for i in range(1, 9)]
-    assert re.findall(r"^\*\*命题 (\d+)", body, re.M) == ["1", "2", "3"]
-    assert re.findall(r"^### 5\.\d　RQ(\d)", body, re.M) == list("12345")
-    for raw in (paper, supp):
-        labels = re.findall(r"^\*\*表 (\S+)　", raw, re.M)
-        assert len(labels) == len(set(labels)) == len(raw_tables(raw)), labels
+    assert re.findall(r"^\*\*图 3-(\d+)\*\*", body, re.M) == [str(i) for i in range(1, 9)]
+    assert re.findall(r"^\*\*命题 3\.(\d+)", body, re.M) == ["1", "2", "3"]
+    labels = re.findall(r"^\*\*表 (3-\d+)　", body, re.M)
+    assert labels == [f"3-{i}" for i in range(1, len(raw_tables(body)) + 1)]
+    for raw in (body, appendix):
+        names = re.findall(r"^\*\*表 (\S+)　", raw, re.M)
+        assert len(names) == len(set(names)) == len(raw_tables(raw)), names
     for idx, path in enumerate(re.findall(r"!\[[^\]]+\]\(([^)]+)\)", body)):
         assert (DOC / path).is_file(), (idx, path)
-    labels = re.findall(r"^\*\*表 3-(\d+)　", chapter(), re.M)
-    assert labels == [str(i + 1) for i in range(len(raw_tables(body)))]
-    section_ids = set(re.findall(r"^###? (3\.\d+(?:\.\d+)?)　", chapter(), re.M))
-    for s in (chapter(), appendix()):
+    section_ids = set(re.findall(r"^###? (3\.\d+(?:\.\d+)?)　", body, re.M))
+    for s in (body, appendix):
         assert all(i in section_ids for i in re.findall(r"第 (\d+(?:\.\d+)*) 节", s))
-        assert all(i in labels for i in re.findall(r"表 3-(\d+)", s))
-        assert "补充材料.md" not in s and "<!-- auto" not in s
+        assert all(f"3-{i}" in labels for i in re.findall(r"表 3-(\d+)", s))
     print(
-        "Validated both manuscript editions,",
+        "Validated the thesis chapter and appendix,",
         len(ids),
         "references,",
         len(labels),
         "main tables,",
-        len(raw_tables(supp)),
+        len(raw_tables(appendix)),
         "supplementary tables",
     )
 
@@ -437,7 +389,7 @@ def make_docx(s, stem, out):
     assert len(test.inline_shapes) == s.count("![") and len(test.tables) == len(
         raw_tables(s)
     )
-    if stem in {"第三章", "中文稿"}:
+    if stem == "第三章":
         assert len(test.element.xpath(".//m:oMath")) >= 130
         assert len(test.inline_shapes) == 8
 
@@ -445,19 +397,11 @@ def make_docx(s, stem, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--write-chapter",
-        action="store_true",
-        help="regenerate the thesis and appendix",
-    )
-    parser.add_argument(
-        "--check", action="store_true", help="validate all editions (default)"
+        "--check", action="store_true", help="validate the thesis chapter and appendix"
     )
     args = parser.parse_args()
     if not __debug__:
         parser.error("checks require Python without -O")
-    if args.write_chapter:
-        CHAPTER.write_text(chapter())
-        APPENDIX.write_text(appendix())
     verify_text()
 
 

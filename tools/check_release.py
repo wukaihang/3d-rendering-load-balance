@@ -15,10 +15,6 @@ ROOT = Path(__file__).resolve().parents[1]
 EDITIONS = {
     "chapter3": (26, 8),
     "appendix": (54, 9),
-    "paper-zh": (26, 8),
-    "supplement-zh": (54, 9),
-    "paper-en": (14, 8),
-    "guide-en": (2, 0),
     "innovation": (13, 0),
 }
 
@@ -144,6 +140,6 @@ if __name__ == "__main__":
     dest = folder / "paper/release"
     for stem, counts in EDITIONS.items():
         document(dest / f"{stem}.docx", *counts)
-    for name in ("chapter3-with-appendix", "paper-zh", "paper-en", "innovation"):
+    for name in ("chapter3-with-appendix", "innovation"):
         publication(dest / f"{name}.pdf")
     workbook(folder / "results/results.xlsx")

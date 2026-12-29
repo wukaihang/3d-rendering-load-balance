@@ -1,7 +1,6 @@
 """Table blocks for the chapter revision, layered on top of the original frozen tables."""
 
 import argparse
-import re
 from pathlib import Path
 
 import pandas as pd
@@ -361,33 +360,19 @@ def supplementary():
     return out
 
 
-def update(path, blocks, write):
-    old = path.read_text()
-    text = old
-    for tag, body in blocks.items():
-        name = "R2_" + tag
-        section = (
-            "<!-- auto " + name + " -->\n\n" + body + "\n\n<!-- end " + name + " -->"
-        )
-        pattern = "<!-- auto " + name + " -->.*?<!-- end " + name + " -->"
-        text, n = re.subn(
-            pattern, lambda m, section=section: section, text, flags=re.DOTALL
-        )
-        if n != 1:
-            raise ValueError(name)
-    if old != text:
-        if not write:
-            raise ValueError("Stale revision tables")
-        path.write_text(text)
-    print(len(blocks), "additional source tables verified")
-
-
 def apply(write=False):
-    update(DOC / "中文稿.md", render(), write)
-    update(DOC / "补充材料.md", supplementary(), write)
+    chapter = (DOC / "第三章.md").read_text()
+    appendix = (DOC / "第三章配套附录.md").read_text()
+    main, supp = render(), supplementary()
+    for body in main.values():
+        if body not in chapter:
+            raise ValueError("Stale revision tables in 第三章.md")
+    for body in supp.values():
+        if body not in appendix:
+            raise ValueError("Stale revision tables in 第三章配套附录.md")
+    print(len(main), "main and", len(supp), "supplementary tables verified")
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--write", action="store_true")
-    apply(p.parse_args().write)
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    apply()

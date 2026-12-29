@@ -1,4 +1,4 @@
-"""Build the bilingual paper, chapter, appendices, literature study and reproduction guide.
+"""Build the thesis chapter, appendix, literature study and reproduction guide.
 
 This is a documentation-only extension to the existing typesetter. Run from
 the project root. With --vector, pass the SVG output directory from draw.py.
@@ -10,26 +10,18 @@ import shutil
 import tempfile
 from pathlib import Path
 
-import docx
 import matplotlib
 import typst
-from docx.shared import Pt
 
 ROOT = Path(__file__).resolve().parents[2]
 import manuscript as m
 
-EN = "英文稿"
-GUIDE = "英文复核指南"
 STUDY = "调研与创新性评价"
 DOC = ROOT / m.DOC
 PROFILES = {
-    EN: "Research manuscript",
-    GUIDE: "Evidence and reproduction guide",
     STUDY: "文献调研与方法论证",
     "第三章": "第三章",
     "第三章配套附录": "第三章配套附录",
-    "中文稿": "研究论文",
-    "补充材料": "补充材料",
     "复现说明": "实验复现",
     "实验版本清单": "版本与证据",
 }
@@ -37,9 +29,7 @@ m.PREFIX.update(PROFILES)
 
 
 def manuscript(stem):
-    if stem == GUIDE:
-        s = (ROOT / "docs/README.en.md").read_text()
-    elif stem in {"复现说明", "实验版本清单"}:
+    if stem in {"复现说明", "实验版本清单"}:
         s = (ROOT / "docs" / (stem + ".md")).read_text()
     elif stem == STUDY:
         p = ROOT / "docs/literature"
@@ -47,7 +37,7 @@ def manuscript(stem):
         evidence = (p / "证据复核.md").read_text()
         evidence = evidence.replace("# 方法论证的证据复核", "## 附录　证据复核", 1)
         evidence = re.sub(r"^## (\d+)　", r"### A.\1　", evidence, flags=re.MULTILINE)
-        refs = (DOC / "中文稿.md").read_text().split("## 参考文献")[1]
+        refs = (DOC / "第三章.md").read_text().split("## 本章参考文献")[1]
         cited = {int(k) for k in re.findall(r"\[(\d+)\]", s)}
         entries = {
             int(x[1]): x[0] for x in re.finditer(r"^\[(\d+)\] .+$", refs, re.MULTILINE)
@@ -57,10 +47,6 @@ def manuscript(stem):
         newer = "\n\n".join(entries[k] for k in sorted(cited) if k >= 27)
         older = "\n\n".join(entries[k] for k in sorted(cited) if k < 27)
         s += f"\n\n{evidence}\n\n## 新增文献\n\n{newer}\n\n### 本报告引用的原稿文献\n\n{older}\n"
-        s = s.replace(
-            "只读核对　｜　2026 年 12 月 28 日　｜　配合调研与创新性评价和论文阅读",
-            "对应投稿版第 3 节与学位论文版第 3.3 节。以下审计计数均按原始批次分列。",
-        )
         s = s.replace("详见[证据复核第 6 节](证据复核.md)。", "详见附录 A.6。")
         s = s.replace("等于第 5 节两端", "等于附录 A.5 两端")
     else:
@@ -73,20 +59,6 @@ def make_web(s, stem, out):
     m.make_html(s, stem, out)
     f = out / (stem + ".html")
     html = f.read_text()
-    if stem in (EN, GUIDE):
-        html = html.replace('lang="zh-CN"', 'lang="en"').replace(
-            'aria-label="目录"', 'aria-label="Contents"'
-        )
-        html = html.replace("回到页首", "Back to top")
-        html = re.sub(
-            r"<p>(<strong>(?:Figure|Table) \d+.*?)</p>",
-            r'<p class="caption">\1</p>',
-            html,
-        )
-        html = html.replace(
-            "</style>",
-            "main{font-family:Georgia,serif;line-height:1.55} main p{hyphens:auto} h2{line-height:1.25} </style>",
-        )
     html = html.replace(
         "</style>",
         "math[display=block]{overflow-x:auto;max-width:100%} a:focus-visible{outline:2px solid #006761} </style>",
@@ -96,34 +68,6 @@ def make_web(s, stem, out):
 
 def make_word(s, stem, out):
     m.make_docx(s, stem, out)
-    if stem not in (EN, GUIDE):
-        return
-    f = out / (stem + ".docx")
-    d = docx.Document(f)
-    d.core_properties.subject = "Incremental visibility for clipped geological surfaces"
-    d.core_properties.language = "en"
-    d.sections[0].header.paragraphs[0].runs[0].text = (
-        "Interactive geological clipping     /     " + PROFILES[stem]
-    )
-    for p in d.paragraphs:
-        t = p.text.strip()
-        pf = p.paragraph_format
-        if re.match(r"^(Figure|Table) \d+\.", t):
-            pf.keep_together = True
-            pf.keep_with_next = t.startswith("Table")
-            pf.space_after = Pt(5)
-            pf.space_before = Pt(5 if t.startswith("Table") else 0)
-            pf.line_spacing = 1.1
-            for run in p.runs:
-                run.font.size = Pt(9.4)
-        if t == "References":
-            pf.page_break_before = True
-        if p.style.name in {"Body Text", "First Paragraph"} and not t.startswith(
-            ("Figure", "Table", "[")
-        ):
-            pf.line_spacing = 1.18
-            pf.space_after = Pt(4.2)
-    d.save(f)
 
 
 def typesetting(s, stem):
@@ -189,29 +133,6 @@ def typesetting(s, stem):
     template = template.replace("@@TITLE@@", s.splitlines()[0][2:]).replace(
         "@@LABEL@@", PROFILES[stem]
     )
-    if stem in (EN, GUIDE):
-        template = template.replace(
-            "多 GPU 增量可见性维护方法", "Interactive geological clipping"
-        )
-        template = template.replace(
-            'lang:"zh",region:"CN",hyphenate:false',
-            'lang:"en",region:"US",hyphenate:true',
-        )
-        template = template.replace(
-            "leading:.67em,spacing:.80em", "leading:.44em,spacing:.61em"
-        )
-        template = template.replace("size:10.4pt,font:serif", "size:11.05pt,font:serif")
-        template = re.sub(r"stroke:0?\.\d+pt\+ink,", "", template)
-        template = template.replace("stroke:.2pt+accent", "stroke:none")
-        template = template.replace("size:16.5pt", "size:16pt").replace(
-            "weight:650", "weight:700"
-        )
-        template = template.replace("leading:.55em", "leading:.44em").replace(
-            "y:3.75pt", "y:3.35pt"
-        )
-    if stem == GUIDE:
-        label = "#strong[Extremes of the run count.]"
-        raw = raw.replace(label, "#pagebreak(weak:true)\n" + label)
     if stem == STUDY:
         template = template.replace(
             "leading:.67em,spacing:.80em", "leading:.56em,spacing:.75em"
@@ -235,11 +156,11 @@ def typesetting(s, stem):
             "leading:.67em,spacing:.80em", "leading:.54em,spacing:.67em"
         )
         template = template.replace("y:3.75pt", "y:3.1pt")
-    if stem in [EN, STUDY, "中文稿", "第三章"]:
+    if stem in [STUDY, "第三章"]:
         template = template.replace("size:9.15pt,lang:", "size:9.6pt,lang:").replace(
             "above:3.4pt,below:3.4pt", "above:4.7pt,below:4.7pt"
         )
-    if stem in [EN, "中文稿", "第三章"]:
+    if stem == "第三章":
         # Keep the references on two predictable pages and retain enough line
         # spacing for the DOI links. Break only at the start of an entry.
         raw = raw.replace(
@@ -252,9 +173,8 @@ def typesetting(s, stem):
         template = template.replace(
             "leading:.45em,justify:false", "leading:.52em,justify:false"
         )
-    if stem in ["第三章", "中文稿"]:
-        section = "3.6" if stem == "第三章" else "6"
-        tag = f"== {section}　"
+    if stem == "第三章":
+        tag = "== 3.6　"
         raw = raw.replace(tag, "#pagebreak(weak:true)\n" + tag)
     return template + "\n" + raw
 
@@ -280,7 +200,7 @@ def make_pdf(s, stem, args):
                 "stale",
             }:
                 src = (
-                    args.vector / ("en" if stem == EN else "zh") / src.name
+                    args.vector / "zh" / src.name
                 ).with_suffix(".svg")
                 dest = dest.with_suffix(".svg")
                 typ = typ.replace(

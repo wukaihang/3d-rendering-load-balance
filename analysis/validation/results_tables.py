@@ -1,17 +1,12 @@
-"""Rebuild bilingual table bodies from the compact results and check their four editions."""
+"""Rebuild table bodies from the compact results and check the thesis chapter."""
 
 import argparse
-import re
 from pathlib import Path
 
 import pandas as pd
 
 HERE = Path(__file__).resolve().parents[2]
 DATA = HERE / "results/tables/validation"
-ZH = ("中文稿", "第三章")
-SUP = ("补充材料", "第三章配套附录")
-EN = ("英文稿",)
-ALL = (*ZH, *SUP, *EN)
 
 
 def read(name):
@@ -344,34 +339,16 @@ def render(english=False):
     return o
 
 
-def apply(text, english=False):
-    for k, data in render(english).items():
-        marker = f"R3_{k.upper()}"
-        before = f"<!-- auto {marker} -->"
-        after = f"<!-- end {marker} -->"
-        text = text.replace("{{" + k + "}}", before + "\n" + after)
-        text = re.sub(
-            re.escape(before) + ".*?" + re.escape(after),
-            lambda m, b=before, a=after, d=data: f"{b}\n\n{d}\n\n{a}",
-            text,
-            flags=re.DOTALL,
-        )
-    return text
-
-
 def verify(folder):
-    for stem in ALL:
-        text = (folder / (stem + ".md")).read_text()
-        en = stem in EN
-        if stem in ZH or en:
-            keys = set(render(True))
-        else:
-            keys = set(render()) - set(render(True))
-        if text != apply(text, en) or any(
-            text.count(body) != 1 for k, body in render(en).items() if k in keys
-        ):
-            raise ValueError("Check tables in " + stem)
-        print(stem, len(keys), "tables OK")
+    texts = [
+        (folder / "第三章.md").read_text(),
+        (folder / "第三章配套附录.md").read_text(),
+    ]
+    bodies = render()
+    for key, body in bodies.items():
+        if not any(body in text for text in texts):
+            raise ValueError("Check tables in " + key)
+    print(len(bodies), "tables OK")
 
 
 if __name__ == "__main__":

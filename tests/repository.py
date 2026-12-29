@@ -38,7 +38,7 @@ def markdown():
             if match[1]:
                 images.add(target)
             links += 1
-    assert len(images) == 25 and images == set((PAPER / "figures").rglob("*.png"))
+    assert len(images) == 17 and images == set((PAPER / "figures").rglob("*.png"))
     print(
         f"{links} local links, {len(files)} Markdown files and {len(images)} distinct figures verified"
     )
@@ -52,10 +52,9 @@ def references():
     assert len(set(keys)) == 41 and keys == [r["BibTeX键"] for r in mapping]
     numbers = [str(n) for n in range(1, 42)]
     assert [r["编号"] for r in mapping] == numbers
-    for name in ("中文稿", "第三章", "英文稿"):
-        text = (PAPER / f"{name}.md").read_text()
-        assert re.findall(r"^\[(\d+)\] ", text, re.M) == numbers, name
-    print("41 references in both languages and the bibliography agree")
+    text = (PAPER / "第三章.md").read_text()
+    assert re.findall(r"^\[(\d+)\] ", text, re.M) == numbers
+    print("41 references in the thesis chapter and the bibliography agree")
 
 
 def measurements():
@@ -86,7 +85,7 @@ def artifacts():
         *(PAPER / "release").glob("*.docx"),
         *(PAPER / "release").glob("*.pdf"),
     }
-    assert len(paths) == 12
+    assert len(paths) == 6
     for target in paths:
         if target.suffix == ".pdf":
             assert target.read_bytes().startswith(b"%PDF-"), target
@@ -102,7 +101,7 @@ def artifacts():
         assert hashlib.sha256(item.read_bytes()).hexdigest() == value, item
         saved.add(item)
     assert paths == saved
-    print("All 12 release artifacts verified")
+    print("All 6 release artifacts verified")
 
 
 if __name__ == "__main__":

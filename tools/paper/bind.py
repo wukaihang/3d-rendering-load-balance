@@ -7,22 +7,17 @@ import pymupdf as pdf
 
 PAIRS = [
     ("第三章", "第三章配套附录", "第三章含附录"),
-    ("中文稿", "补充材料", "中文稿含补充材料"),
-    ("英文稿", "英文复核指南", "English-paper-and-guide"),
 ]
 CN = r"(?:图|表) (?:3-\d+|[A-S]\d*|\d+)(?![\d-])"
-EN = r"(?:Figure|Table) [0-9]+(?![0-9])"
-SEC = r"(?:第 \d+(?:\.\d+){0,2} 节|Section \d+(?:\.\d+){0,2})"
-APP = r"(?:配套附录|补充材料|附录) [A-S](?!\d)"
+SEC = r"第 \d+(?:\.\d+){0,2} 节"
+APP = r"(?:配套附录|附录) [A-S](?!\d)"
 CITE = r"\[(?:[1-9]\d?)(?:,[1-9]\d?)*\]"
-target = re.compile(
-    r"^(?:(?P<zh>" + CN + r")　|(?P<en>" + EN + r")\.|(?P<cite>\[\d+\]) )"
-)
+target = re.compile(r"^(?:(?P<zh>" + CN + r")　|(?P<cite>\[\d+\]) )")
 jump = re.compile(
     "|".join(
         "(?P<" + name + ">" + p + ")"
         for name, p in [
-            ("item", CN + "|" + EN),
+            ("item", CN),
             ("app", APP),
             ("sec", SEC),
             ("cite", CITE),
@@ -47,7 +42,6 @@ def bind(src, out, first, second, name):
     toc = []
     uri = Counter()
     targetpos = {}
-    english = first == "英文稿"
     labels = []
     for stem in (first, second):
         with pdf.open(src / (stem + ".pdf")) as d:
@@ -55,7 +49,7 @@ def bind(src, out, first, second, name):
             labels.append(
                 dict(
                     startpage=base,
-                    prefix="" if base == 0 else ("Guide-" if english else "S-"),
+                    prefix="" if base == 0 else "S-",
                     style="D",
                     firstpagenum=1,
                 )
@@ -75,13 +69,13 @@ def bind(src, out, first, second, name):
                         targetpos[prefix[1]] = (pg - 1, dd["to"])
                     if label in ("本章参考文献", "参考文献", "References"):
                         refpage = pg - 1
-                elif not english:
+                else:
                     prefix = re.match(r"^(?:附录 )?([A-S])　", label)
                     if prefix:
                         targetpos["A:" + prefix[1]] = (pg - 1, dd["to"])
             if not base:
                 meta = d.metadata
-                meta["title"] += " with reproduction guide" if english else "（含附录）"
+                meta["title"] += "（含附录）"
                 main = len(d)
             both.insert_pdf(d)
             uri.update(x["uri"] for pg in d for x in pg.get_links() if "uri" in x)
@@ -95,18 +89,15 @@ def bind(src, out, first, second, name):
                 continue
             if hit["cite"] and not (refpage <= i < main):
                 continue
-            key = hit["zh"] or hit["en"] or hit["cite"]
+            key = hit["zh"] or hit["cite"]
             if key in targetpos:
                 raise ValueError((key, i))
             y0 = glyphs[0]["bbox"][1]
-            y = max(23, y0 - (272 if key.startswith(("Figure", "图")) else 16))
+            y = max(23, y0 - (272 if key.startswith("图") else 16))
             targetpos[key] = (i, pdf.Point(50, y))
-    assert len(
-        {k for k in targetpos if k.startswith(("表", "图", "Figure", "Table"))}
-    ) == (22 if english else 97)
+    assert len({k for k in targetpos if k.startswith(("表", "图"))}) == 97
     assert all(f"[{i}]" in targetpos for i in range(1, 42))
-    if not english:
-        assert len({k for k in targetpos if k.startswith("A:")}) == 19
+    assert len({k for k in targetpos if k.startswith("A:")}) == 19
     totals = Counter()
 
     def insert(page, category, glyphs, key):

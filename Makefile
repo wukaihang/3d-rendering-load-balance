@@ -8,13 +8,12 @@ export MKL_NUM_THREADS := 1
 export PYTHONOPTIMIZE :=
 export MPLBACKEND := Agg
 
-.PHONY: help check tables reproduce verify-history chapter publish check-release
+.PHONY: help check tables reproduce verify-history publish check-release
 
 help:
 	@echo "make check           Verify inputs, sources, tables and manuscript (CPU)"
 	@echo "make reproduce       Rebuild the full statistical analysis (CPU)"
 	@echo "make verify-history  Compare published source archives to the original Git objects"
-	@echo "make chapter         Regenerate the thesis and appendix from the Chinese manuscript"
 	@echo "make publish FONTS=DIR  Render documents, figures and workbook under build/"
 	@echo "make check-release   Inspect committed PDFs, DOCX files and Excel workbook"
 
@@ -23,7 +22,6 @@ tables:
 	python3 -B analysis/validation/audit_tables.py
 	python3 -B analysis/baselines/major_tables.py
 	python3 -B analysis/diagnostics/paper_tables.py
-	python3 -B analysis/diagnostics/english_tables.py
 	python3 -B analysis/validation/results_tables.py
 	python3 -B tools/paper/manuscript.py --check
 
@@ -44,9 +42,6 @@ reproduce: check
 
 verify-history:
 	python3 -B experiments/sources.py
-
-chapter:
-	python3 -B tools/paper/manuscript.py --write-chapter --check
 
 publish: tables
 	@test -n "$(FONTS)" || { echo "Set FONTS to the directory containing sans.otf and serif.otf"; exit 1; }

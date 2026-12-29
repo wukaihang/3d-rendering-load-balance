@@ -1035,28 +1035,34 @@ def generated():
 
 def update(write):
     blocks = generated()
-    found = set()
-    for path in [DOC / "中文稿.md", DOC / "补充材料.md", Path("docs/实验版本清单.md")]:
-        text = old = path.read_text()
-        for key, body in blocks.items():
-            first = "<!-- auto " + key + " -->"
-            last = "<!-- end " + key + " -->"
-            new = first + "\n\n" + body + "\n\n" + last
-            marker = "__" + key + "__"
-            if marker in text:
-                text = text.replace(marker, new)
-            if first in text:
-                assert key not in found and text.count(first) == text.count(last) == 1
-                found.add(key)
-                text = (
-                    text[: text.index(first)]
-                    + new
-                    + text[text.index(last) + len(last) :]
-                )
-        if text != old:
-            if not write:
-                raise ValueError("outdated tables in " + str(path))
-            path.write_text(text)
+    texts = [
+        (DOC / "第三章.md").read_text(),
+        (DOC / "第三章配套附录.md").read_text(),
+        Path("docs/实验版本清单.md").read_text(),
+    ]
+    found = {key for key, body in blocks.items() if any(body in text for text in texts)}
+    path = Path("docs/实验版本清单.md")
+    text = old = texts[2]
+    markers = set()
+    for key, body in blocks.items():
+        first = "<!-- auto " + key + " -->"
+        last = "<!-- end " + key + " -->"
+        new = first + "\n\n" + body + "\n\n" + last
+        marker = "__" + key + "__"
+        if marker in text:
+            text = text.replace(marker, new)
+        if first in text:
+            assert key not in markers and text.count(first) == text.count(last) == 1
+            markers.add(key)
+            text = (
+                text[: text.index(first)]
+                + new
+                + text[text.index(last) + len(last) :]
+            )
+    if text != old:
+        if not write:
+            raise ValueError("outdated tables in " + str(path))
+        path.write_text(text)
     assert found == set(blocks), set(blocks) - found
     print(len(found), "generated Markdown tables verified")
 

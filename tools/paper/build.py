@@ -48,6 +48,8 @@ def build(out, fonts):
         figures,
         "--vector",
         vector,
+        "--language",
+        "zh",
     )
     call(
         "analysis/validation/plot_results.py",
@@ -70,15 +72,9 @@ def build(out, fonts):
     call("tools/paper/bind.py", html, html)
     for source, target in {
         "第三章含附录.pdf": "chapter3-with-appendix.pdf",
-        "中文稿含补充材料.pdf": "paper-zh.pdf",
-        "English-paper-and-guide.pdf": "paper-en.pdf",
         "调研与创新性评价.pdf": "innovation.pdf",
         "第三章.docx": "chapter3.docx",
         "第三章配套附录.docx": "appendix.docx",
-        "中文稿.docx": "paper-zh.docx",
-        "补充材料.docx": "supplement-zh.docx",
-        "英文稿.docx": "paper-en.docx",
-        "英文复核指南.docx": "guide-en.docx",
         "调研与创新性评价.docx": "innovation.docx",
     }.items():
         shutil.copyfile(html / source, output / target)
