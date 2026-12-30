@@ -1,5 +1,0 @@
-timestamp, uuid, temperature.gpu, clocks.current.sm [MHz], clocks.current.memory [MHz], power.draw [W], power.limit [W], memory.used [MiB], utilization.gpu [%]
-2026/12/30 19:26:05.738, GPU-98497314-aadb-2202-eebc-c01a622a5ea6, 40, 2700 MHz, 10501 MHz, 101.02 W, 450.00 W, 1 MiB, 0 %
-2026/12/30 19:26:05.743, GPU-629fd22e-7ccf-4e32-3f0f-596b6d936788, 34, 2520 MHz, 10501 MHz, 69.84 W, 450.00 W, 1 MiB, 0 %
-2026/12/30 19:26:05.748, GPU-95144232-4033-0a97-9777-f1a97e177255, 39, 2520 MHz, 10501 MHz, 67.75 W, 450.00 W, 1 MiB, 0 %
-2026/12/30 19:26:05.753, GPU-0428129d-a41b-534d-f838-11a27bda5266, 33, 2520 MHz, 10501 MHz, 66.21 W, 450.00 W, 1 MiB, 0 %

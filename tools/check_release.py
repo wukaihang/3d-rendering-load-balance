@@ -13,8 +13,8 @@ import pymupdf as pdf
 
 ROOT = Path(__file__).resolve().parents[1]
 EDITIONS = {
-    "chapter3": (26, 8),
-    "appendix": (54, 9),
+    "chapter3": (28, 8),
+    "appendix": (57, 9),
     "innovation": (13, 0),
 }
 
@@ -68,12 +68,17 @@ def publication(file):
         if file.stem == "chapter3-with-appendix":
             for key in (
                 "图 3-8",
-                "表 3-26",
-                "3.5.6",
+                "表 3-9　固定视图",
+                "表 3-11　四卡条件",
+                "表 3-28",
+                "3.5.4",
+                "3.6.2",
                 "3.6.3",
                 "3.7　本章小结",
+                "表 E3",
                 "图 O3",
                 "表 Q7",
+                "表 Q9",
             ):
                 assert key in text, key
         print(file.name, len(book), "pages,", len(internal), "internal links")

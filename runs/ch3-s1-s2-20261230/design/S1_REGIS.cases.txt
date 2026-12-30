@@ -1,3 +1,0 @@
-slow 1 180
-medium 1 180
-rapid 1 180

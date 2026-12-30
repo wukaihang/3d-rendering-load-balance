@@ -35,12 +35,12 @@ def markdown():
                 continue
             target = (p.parent / path).resolve()
             assert target.is_relative_to(ROOT) and target.exists(), (p, path)
-            if match[1]:
+            if match[1] and p.is_relative_to(PAPER):
                 images.add(target)
             links += 1
     assert len(images) == 17 and images == set((PAPER / "figures").rglob("*.png"))
     print(
-        f"{links} local links, {len(files)} Markdown files and {len(images)} distinct figures verified"
+        f"{links} local links, {len(files)} Markdown files and {len(images)} thesis figures verified"
     )
 
 

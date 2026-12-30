@@ -95,7 +95,8 @@ def bind(src, out, first, second, name):
             y0 = glyphs[0]["bbox"][1]
             y = max(23, y0 - (272 if key.startswith("图") else 16))
             targetpos[key] = (i, pdf.Point(50, y))
-    assert len({k for k in targetpos if k.startswith(("表", "图"))}) == 97
+    assert len({k for k in targetpos if k.startswith("表")}) == 28 + 57
+    assert len({k for k in targetpos if k.startswith("图")}) == 8 + 9
     assert all(f"[{i}]" in targetpos for i in range(1, 42))
     assert len({k for k in targetpos if k.startswith("A:")}) == 19
     totals = Counter()

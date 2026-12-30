@@ -6,10 +6,11 @@
 
 | 用途 | 入口 | 阅读提示 |
 |---|---|---|
-| 学位论文 | [完整 PDF](release/chapter3-with-appendix.pdf)、 [第三章](第三章.md)、[配套附录](第三章配套附录.md)、[可编辑 Word](release/chapter3.docx) | 第 3.1–3.7 节，8 幅图、26 张正文表，配套附录 A–S |
+| 学位论文 | [完整 PDF](release/chapter3-with-appendix.pdf)、 [第三章](第三章.md)、[配套附录](第三章配套附录.md)、[可编辑 Word](release/chapter3.docx) | 第 3.1–3.7 节，8 幅图、28 张正文表，配套附录 A–S |
 | 文献与创新 | [调研及评价](../docs/literature/调研与创新性评价.md)、[证据复核](../docs/literature/证据复核.md)、[完整文献库](references.bib)、[文献编号对照](../docs/literature/文献编号对照.csv) | 完整库含 [1]–[41] |
-| 预算比较 | [帧时与显存约束下的配置对照](../docs/预算对照.html) | 对应表 3-18。在本地浏览器打开，可切换 17 条输入，查看每种配置符合或超出哪项限制 |
-| 正式验证 | [复算与数据字典](../docs/正式验证.md)、[选择与预算明细](../results/tables/validation/E5_budget_cases.csv) | [结果工作簿](../results/results.xlsx)覆盖表 3-23–3-26、附录 O5–O8 和 Q5–Q7。E3 复用旧输入，E5 使用新轨迹 |
+| 预算比较 | [帧时与显存约束下的配置对照](../docs/预算对照.html) | 对应表 3-20。在本地浏览器打开，可切换 17 条输入，查看每种配置符合或超出哪项限制 |
+| 正式验证 | [复算与数据字典](../docs/正式验证.md)、[选择与预算明细](../results/tables/validation/E5_budget_cases.csv) | [结果工作簿](../results/results.xlsx)覆盖表 3-25–3-28、附录 O5–O8 和 Q5–Q7。E3 复用旧输入，E5 使用新轨迹 |
+| 四卡补充实验 | [测量方案](../docs/protocols/第三章补充验证方案.md)、[归档与复算](../docs/复现说明.md#24-四卡补充实验-s1-与-s2) | 表 3-9 和附录 Q8、Q9 比较裁剪下界，表 3-11 和附录 E3 比较重绘范围 |
 | 数据溯源 | [当前表号与实验版本](../docs/实验版本清单.md)、[对照数据字典](../docs/对照实验.md)、[完整复现说明](../docs/复现说明.md) | 按正文表号查批次，再查[逐文件索引](../results/baselines/major/manifest.csv)和[方法标志](../results/baselines/major/history/plan_flags.csv) |
 | 基线验证设计 | [四方法](../docs/protocols/留出验证方案.md)、[在线选择](../docs/protocols/在线验证方案.md)、[六方法](../docs/protocols/高度界验证方案.md) | 保留原先规定的建模、预测和验证方式 |
 
@@ -24,6 +25,6 @@
 
 ## 怎样维护文稿
 
-`第三章.md` 与 `第三章配套附录.md` 为本章唯一文稿编辑源，包含 2026 年 12 月 28 日完成的正式验证。复算及表格检查通过后，在项目根目录执行 `make check` 核验文稿与数据，`make publish FONTS=...` 重新排版发布件。排版与逐项检查见[复现说明第 2、5 节](../docs/复现说明.md)。
+`第三章.md` 与 `第三章配套附录.md` 为本章唯一文稿编辑源，包含 2026 年 12 月 28 日的正式验证及 12 月 30 日的四卡补充实验。复算及表格检查通过后，在项目根目录执行 `make check` 核验文稿与数据，`make publish FONTS=...` 重新排版发布件。排版与逐项检查见[复现说明第 2、5 节](../docs/复现说明.md)。
 
 本章保留独立参考文献，合入全书时统一编号。对外发布前应由权利人确认数据署名和代码授权。
