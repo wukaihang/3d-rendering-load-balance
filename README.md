@@ -42,3 +42,5 @@ make reproduce
 安装 `requirements/publish.txt` 并按[字体与输出说明](docs/复现说明.md)准备字体。`make publish FONTS=/path/to/fonts` 在 `build/` 生成第三章与附录的可编辑文稿、带跳转的 PDF、离线 HTML、17 张图及电子表格。
 
 真机重测从[实验入口](experiments/README.md)开始，使用新的输出目录。正式运行需要四张 GPU 和匹配的模型。实验记录、源码发布包与原包的关系见[溯源说明](results/README.md)。数据署名及授权范围见[复现说明第 6 节](docs/复现说明.md)。
+
+第三章新增的[重绘与裁剪下界补充实验](docs/protocols/第三章补充验证方案.md)独立运行。用 `make check-supplement` 做 CPU 检查，`make supplement-pack` 生成上机包。模型准备、分组试跑、续跑和出表见[四卡上机说明](experiments/四卡上机.md)。

@@ -2,6 +2,10 @@
 
 所有命令从仓库根目录执行。只复算论文结果时使用 `make reproduce`，无需获取模型或运行 GPU。
 
+## 第三章补充实验
+
+按[补充验证方案](../docs/protocols/第三章补充验证方案.md)开展新测量时，使用 [supplement.py](supplement.py)。`make check-supplement` 在临时目录验证链表、轨迹、计数和统计，`make supplement-pack` 生成 `build/ch3-four-gpu.tar.gz` 及校验文件。上机包包含[四卡上机说明](四卡上机.md)、原始源码子集、[独立补丁](../src/supplement/integration.patch)、模型导出脚本和必要的历史输入与审计记录。原始网格和 GPU 二进制文件由目标机器提供或生成。
+
 ## 输入和源码
 
 ```bash

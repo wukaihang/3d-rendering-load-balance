@@ -1,0 +1,267 @@
+--- a/coord.cu
++++ b/coord.cu
+@@ -7,4 +7,5 @@
+ #include "revision.cuh"
+ #include "major_sorted.cuh"
++#include "ppll.cuh"
+ #include "major_top.cuh"
+ #include "major_compact.cuh"
+@@ -44,9 +45,10 @@
+ struct Plan {
+     string name;
++    bool linked;
+     bool fast, id, sparse, inc, cert, skip, delta;
+     bool orderedList() const { return name == "sorted" || name == "sortedH"; }
+-    bool isList() const { return name == "list" || name == "listH" || orderedList(); }
++    bool isList() const { return linked || name == "list" || name == "listH" || orderedList(); }
+     bool hasMinimum() const {
+-        return name == "top4H" || name == "top4HC" || name == "sortedH" || name == "listH";
++        return name == "PPLL-H" || name == "top4H" || name == "top4HC" || name == "sortedH" || name == "listH";
+     }
+     bool compact() const { return name == "top4C" || name == "top4HC" || name == "finalC"; }
+@@ -55,5 +57,5 @@
+     int depth() const { return name == "top2" ? 2 : 4; }
+     explicit Plan(string n)
+-        : name(n), fast(isTop() || isList() || n == "finalC" || n == "K11" || n == "tiles" || n == "copyID" || n == "final" || n == "fullID"),
++        : name(n), linked(n=="PPLL" || n=="PPLL-H"), fast(isTop() || isList() || n == "finalC" || n == "K11" || n == "tiles" || n == "copyID" || n == "final" || n == "fullID"),
+           id((fast && n != "K11") || n == "joint" || n == "idDU"),
+           sparse(n == "direct" || n == "K11" || n == "matched" || n == "dense" || id || n == "sparse" || n == "sDU"),
+@@ -98,4 +100,6 @@
+     PixelAudit *auditErrors[4]{};
+     Lists lists[4];
++    Chains chains[4];
++    cudaEvent_t markedAt[4];
+     Prefix prefixes[4];
+     unsigned *lowerBound[4]{};
+@@ -181,4 +185,5 @@
+             selectGpu(g);
+             seed[g].init();
++            CU(cudaEventCreate(&markedAt[g]));
+             queryCounts[g] = (unsigned *)allocateGpu(10 * sizeof(unsigned));
+             CU(cudaEventCreate(&filled[g]));
+@@ -258,5 +263,5 @@
+         }
+ #endif
+-        bool prepare = parallelLists && moved && plan.isList();
++        bool prepare = parallelLists && moved && plan.isList() && !plan.linked;
+         if (prepare)
+             for (int g = 0; g < cards; g++) {
+@@ -284,4 +289,5 @@
+                     affected<<<(blocks + 255) / 256, 256, 0, stream>>>(d.boxes, first / CLUSTER, blocks, cam,
+                                                                        prior, marked[g], nullptr);
++                    if (profile) CU(cudaEventRecord(markedAt[g], stream));
+                     clearAffected<<<NT, 256, 0, stream>>>(marked[g], d.reuse, d.image.keys);
+                 } else
+@@ -307,5 +313,17 @@
+             else
+ #endif
+-            if (plan.isList()) {
++            if (plan.linked) {
++                auto &chain = chains[g];
++                if (moved) {
++                    if (plan.hasMinimum())
++                        chain.build<true>(d,cam,first,last,blocks,lowerBound[g]);
++                    else
++                        chain.build<false>(d,cam,first,last,blocks,nullptr);
++                    if (audit) chain.check(d,cam,first,last,blocks,lists[g],localErrors[g]);
++                }
++                if (profile) CU(cudaEventRecord(ordered[g],stream));
++                if (plan.hasMinimum()) chain.query<true>(d,cam,audit,queryCounts[g]);
++                else chain.query<false>(d,cam,audit,queryCounts[g]);
++            } else if (plan.isList()) {
+                 auto &list = lists[g];
+                 if (moved)
+@@ -579,4 +597,7 @@
+             merge.end(stream);
+         CU(cudaStreamSynchronize(stream));
++        // All device streams have completed the count readback at this point.
++        if (moved && plan.linked)
++            for (int g=0; g<cards; ++g) chains[g].checkSize();
+         if (audit && details.is_open()) {
+             for (int g = 0; g < cards; g++) {
+--- a/revision.cuh
++++ b/revision.cuh
+@@ -86,5 +86,5 @@
+         CU(cudaStreamSynchronize(st));
+         unsigned n = checkedPoolSize(*sizeHost);
+-        reserve(st,n);
++        require(n <= capacity, "CSR capacity exhausted");
+         CU(cub::DeviceScan::ExclusiveSum(temp, scratch, cursor, offset, N + 1, st));
+         if (!n) return;
+--- a/cag_bench.cu
++++ b/cag_bench.cu
+@@ -98,8 +98,8 @@
+         wall<<header<<"wall_ms,global_key,color\n";
+         audit<<header<<"frame,gpu,local,remote,global_key,color,live,changed,clusters,fragments,"
+-                       "pool_capacity,csr_bytes,compact_bytes,F,active,pruned,hidden,found,pruned_length,"
++                       "pool_capacity,table_bytes,compact_bytes,F,active,pruned,hidden,found,pruned_length,"
+                        "hidden_length,found_length,inside,eligible,visits,max_depth,overflow,missing,"
+-                       "recovered,prefix_hit,dirty_tiles\n";
+-        stage<<header<<"frame,gpu,seed,raster,fill,sort,minimum,build,query,recovery,pack,d2h,h2d,decode,merge\n";
++                       "recovered,prefix_hit,dirty_tiles,unchanged_marked\n";
++        stage<<header<<"frame,gpu,seed,raster,fill,sort,minimum,build,query,recovery,pack,d2h,h2d,decode,merge,mark,clear\n";
+         for(auto f:{&frames,&wall,&stage}) *f<<fixed<<setprecision(6);
+         for (int g=0;g<4;g++) {
+@@ -128,7 +128,12 @@
+             if (processed && p.isList()) {
+                 if (b.row.moved) {
+-                    fill=span(d.begin,b.filled[g]);
+-                    if (p.orderedList()) sort=span(b.filled[g],b.sortedAt[g]);
+-                    if (p.hasMinimum()) low=span(b.sortedAt[g],b.ordered[g]);
++                    if (p.linked) {
++                        // H is fused into insertion, no separate minimum pass.
++                        fill=span(d.begin,b.ordered[g]);
++                    } else {
++                        fill=span(d.begin,b.filled[g]);
++                        if (p.orderedList()) sort=span(b.filled[g],b.sortedAt[g]);
++                        if (p.hasMinimum()) low=span(b.sortedAt[g],b.ordered[g]);
++                    }
+                     build=span(d.begin,b.ordered[g]);
+                 }
+@@ -139,4 +144,7 @@
+                 recovery=span(b.prefixRead[g],d.end);
+             }
++            bool tiles=p.name=="tiles" && b.row.phase=="update";
++            float mark=tiles?span(b.seed[g].a,b.markedAt[g]):0;
++            float clear=tiles?span(b.markedAt[g],b.seed[g].b):0;
+             bool data=processed && g && d.r.sizes.x;
+             stage<<id<<i<<','<<g<<','<<(b.row.phase=="update"?b.seed[g].ms():0)<<','
+@@ -145,5 +153,5 @@
+             selectGpu(0);
+             stage<<','<<(data?s.inbound.ms():0)<<','<<(data?s.decode.ms():0)<<','
+-                 <<(processed && !g ? b.merge.ms():0)<<'\n';
++                 <<(processed && !g ? b.merge.ms():0)<<','<<mark<<','<<clear<<'\n';
+         }
+     }
+@@ -161,4 +169,12 @@
+             unsigned v[6]{},q[NFields]{},z[10]{};
+             Key work[2]{};
++            unsigned tileCounts[2]{};
++            bool tiles=p.name=="tiles" && b.row.phase=="update";
++            if(tiles) {
++                CU(cudaMemset(scratch[g],0,sizeof(tileCounts)));
++                checkMarked<<<NT,256>>>(b.history[g],keys,d.reuse,scratch[g]);
++                CU(cudaMemcpy(tileCounts,scratch[g],sizeof(tileCounts),cudaMemcpyDeviceToHost));
++                require(!tileCounts[0],"changed tile not marked");
++            }
+             if(!i) CU(cudaMemset(b.history[g],255,8ull*N));
+             if(processed) {
+@@ -177,5 +193,8 @@
+                         q[Pruned]+q[Hidden]+q[Found]==q[Active] &&
+                         q[PrunedLen]+q[HiddenLen]+q[FoundLen]==q[F],"interval accounting");
+-                if(p.orderedList() || p.hasMinimum()) {
++                if(p.linked) {
++                    CU(cudaMemcpy(z,b.queryCounts[g],sizeof(z),cudaMemcpyDeviceToHost));
++                    require(q[Visits]==z[2],"PPLL traversal count");
++                } else if(p.orderedList() || p.hasMinimum()) {
+                     CU(cudaMemcpy(z,b.queryCounts[g],sizeof(z),cudaMemcpyDeviceToHost));
+                     require(q[Visits]==z[2] && q[Eligible]==z[5] && z[3]==q[Pruned]+q[Hidden] && !z[7]
+@@ -196,5 +215,5 @@
+                  <<audited(r.remote,g,g+1,processed && g && p.sparse)<<','<<result.keys<<','<<result.colors
+                  <<','<<v[0]<<','<<v[2]<<','<<work[0]<<','<<work[1]<<','<<(p.isList()?l.capacity:0)
+-                 <<','<<(p.isList()?l.bytes()+(p.hasMinimum()?4ull*N:0):0)
++                 <<','<<(p.isList()?(p.linked?Chains::bytes():l.bytes())+(p.hasMinimum()?4ull*N:0):0)
+                  <<','<<(p.compact()?(d.compactBlocks+1)*4:0);
+             for(int j=0;j<Wrong;j++) {
+@@ -205,5 +224,6 @@
+             if(processed && p.isTop()) audit<<','<<z[3]<<','<<z[4]<<','<<z[5]<<','<<z[6];
+             else audit<<",NA,NA,NA,NA";
+-            audit<<','<<dirty<<'\n';
++            require(tileCounts[1]<=unsigned(dirty),"unchanged tile count");
++            audit<<','<<dirty<<','<<(tiles?to_string(tileCounts[1]):"NA")<<'\n';
+         }
+         require(remote*(p.id?4:8)==Key(b.row.payload),"delta/nonempty counts disagree with wire");
+@@ -218,11 +238,9 @@
+         selectGpu(g);
+         auto &d=b.gpu[g];
+-        b.lists[g].reserve(d.stream,slots);
+-        b.prefixes[g].reserve(4);
+-        b.lowerBound[g]=(unsigned*)allocateGpu(4ull*N);
+-        d.compactBlocks=blocksFor(0,1,b.count);
+-        b.selectedClusters[g]=(int*)allocateGpu(4ull*(d.compactBlocks+1));
+-        cerr<<"gpu="<<g<<" slots="<<slots<<" CSR="<<b.lists[g].bytes()
+-            <<" compact="<<4ull*(d.compactBlocks+1)<<" minimum="<<4ull*N<<" prefix="<<Prefix::bytes(4)<<'\n';
++        if (slots) {
++            b.lists[g].reserve(d.stream,slots);
++            b.chains[g].reserve();
++            b.lowerBound[g]=(unsigned*)allocateGpu(4ull*N);
++        }
+     }
+     selectGpu(0);
+@@ -233,7 +251,7 @@
+     string id=armKey(out.prefix,seq,arm,r,order);
+     cerr<<id<<"begin\n";
+-    // Warm-up repeats the first input and is followed by an explicit reset.
++    // Warm up eight real frames and force a cold logical restart.
+     b.audit=b.profile=false;
+-    for(int i=0;i<8;i++) b.frame(seq.cams[0],p,!i,!i);
++    for(int i=0;i<8;i++) b.frame(seq.cams[i],p,!i,seq.force[i]);
+     b.audit=r==0; b.profile=r==-1;
+     int index=0;
+@@ -259,4 +277,5 @@
+         }
+         if(r>0) {
++            for(int i=0;i<8;i++) b.frame(seq.cams[i],p,!i,seq.force[i]);
+             auto start=Clock::now();
+             for(int i=0;i<180;i++)
+@@ -274,4 +293,19 @@
+ int main(int argc,char **argv) {
+     try {
++        if (argc==10 && string(argv[1])=="check-input") {
++            Order rotation(argv[2]);
++            for (auto &arm:rotation.rows.front()) {
++                auto &p=arm.plan;
++                require(arm.cards==4 && !p.cert && (p.name=="V" ||
++                        (p.fast && p.id && p.sparse && p.delta)), "unexpected transfer path");
++                require(p.inc==(p.name=="tiles" || p.name=="final"), "wrong redraw path");
++                require(p.isList()==(rotation.rows.front().size()==6), "wrong table path");
++            }
++            Sequence seq(argv[3],argv[4],stoi(argv[5]),
++                         {stoi(argv[6]),stoi(argv[7]),stoi(argv[8]),stoi(argv[9])});
++            for(int i=0;i<180;i++)
++                cout<<i<<','<<seq.events[i]<<','<<cameraBits(seq.cams[i])<<'\n';
++            return 0;
++        }
+         require(argc>=13,"bench cells traces cases order root batch host model block slots rounds trace [trace2]");
+         require(W==1920 && H==1080 && (argc==13 || argc==14),"study dimensions");
+@@ -291,4 +325,7 @@
+         require(b.parallelLists,"PARALLEL_LISTS required");
+         size_t slots=stoull(argv[10]);
++        for(auto &arm:rotation.rows.front())
++            require(arm.cards==4 && (arm.plan.isList()?slots==supplementSlots:slots==0),
++                    "wrong slot budget or card count");
+         preallocate(b,slots);
+         Report out(argv[5],string(argv[6])+","+argv[7]+","+argv[8]+","+argv[9]+",");
+--- a/cag_resource.cu
++++ b/cag_resource.cu
+@@ -98,5 +98,7 @@
+             model=sizeof(Cell)*b->count;
+             boxes=sizeof(Bounds)*((b->count+CLUSTER-1)/CLUSTER);
+-            if(l.offset) {
++            if(p.linked) {
++                capacity=supplementSlots; slots=*b->chains[g].host; csr=Chains::bytes();
++            } else if(l.offset) {
+                 capacity=l.capacity; slots=*l.sizeHost; csr=l.bytes(); scratch=l.scratch;
+             }
+@@ -105,5 +107,5 @@
+             if(b->selectedClusters[g]) compact=4ull*(b->gpu[g].compactBlocks+1);
+         }
+-        size_t need=live[g]-(capacity-slots)*sizeof(Fragment);
++        size_t need=live[g]-(capacity-slots)*(p.linked?20ull:sizeof(Fragment));
+         cout<<"R,"<<job<<','<<part<<','<<frameNo<<','<<phase<<','<<g<<','<<ms<<','<<observed<<','
+             <<peakDevice[g]<<','<<live[g]<<','<<peak[g]<<','<<sumPeak<<','<<pinned<<','<<peakPinned<<','
+@@ -157,4 +159,14 @@
+         Bench b(model,cards,&plan);
+         require(b.parallelLists,"parallel list path required");
++        require(plan.isList() && cards==4,"isolated table experiment only");
++        for (int g=0;g<cards;g++) {
++            selectGpu(g);
++            if (plan.linked) b.chains[g].reserve();
++            else {
++                b.lists[g].reserve(b.gpu[g].stream,supplementSlots);
++                *b.lists[g].sizeHost=0;
++            }
++            if (plan.hasMinimum()) b.lowerBound[g]=(unsigned*)allocateGpu(4ull*N);
++        }
+         snapshot("setup",cards,plan,&b,elapsed(start));
+         for(auto &seq:seqs) {

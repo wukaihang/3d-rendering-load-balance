@@ -8,7 +8,7 @@ export MKL_NUM_THREADS := 1
 export PYTHONOPTIMIZE :=
 export MPLBACKEND := Agg
 
-.PHONY: help check tables reproduce verify-history publish check-release
+.PHONY: help check tables reproduce verify-history publish check-release check-supplement supplement-pack
 
 help:
 	@echo "make check           Verify inputs, sources, tables and manuscript (CPU)"
@@ -16,6 +16,15 @@ help:
 	@echo "make verify-history  Compare published source archives to the original Git objects"
 	@echo "make publish FONTS=DIR  Render documents, figures and workbook under build/"
 	@echo "make check-release   Inspect committed PDFs, DOCX files and Excel workbook"
+	@echo "make check-supplement  Verify supplementary inputs, chain queries and paired statistics (CPU)"
+	@echo "make supplement-pack   Build the standalone four-GPU source bundle under build/"
+
+check-supplement:
+	python3 -B experiments/supplement.py check
+	python3 -B tests/check_supplement.py
+
+supplement-pack: check-supplement
+	python3 -B experiments/supplement_pack.py
 
 tables:
 	python3 -B analysis/diagnostics/audit_compact.py
