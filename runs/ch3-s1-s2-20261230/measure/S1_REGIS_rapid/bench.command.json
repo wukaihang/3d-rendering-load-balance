@@ -1,0 +1,15 @@
+[
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/bin/cag_bench",
+  "/tmp/ch3/cells.bin",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/design/S1_REGIS.trace.csv",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/design/S1_REGIS.cases.txt",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/design/S1_order.csv",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/measure/.S1_REGIS_rapid-p85b5t8m/run",
+  "S1",
+  "10-60-106-195",
+  "REGIS",
+  "S1_REGIS_rapid",
+  "0",
+  "8",
+  "rapid"
+]

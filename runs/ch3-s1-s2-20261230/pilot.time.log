@@ -1,0 +1,10 @@
+  0.000s   pilot start
+  2.711s   Verified CUDA executables in /tmp/ch3-estimate.ckhiSBnK/run/bin
+  2.953s   pilot S1_REGIS_rapid
+ 15.443s   pilot S1_DGM_rapid
+ 23.179s   pilot S2_REGIS_p4b
+ 42.868s   pilot S2_G1_p4b
+ 57.738s   pilot S2_REGIS_p4b isolated memory
+ 70.599s   pilot S2_G1_p4b isolated memory
+ 81.576s   Pilot passed. Pilot timings are excluded from formal reports.
+ 81.588s   pilot exited with status 0

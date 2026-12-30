@@ -1,0 +1,5 @@
+batch,host,model,block,trace,round,trace_order,slot,cards,method,wall_ms,global_key,color
+S1,10-60-106-195,REGIS,S1_REGIS_rapid,rapid,1,1,1,4,V,86.435800,0,0
+S1,10-60-106-195,REGIS,S1_REGIS_rapid,rapid,1,1,2,4,fullID,85.450671,0,0
+S1,10-60-106-195,REGIS,S1_REGIS_rapid,rapid,1,1,3,4,final,77.818431,0,0
+S1,10-60-106-195,REGIS,S1_REGIS_rapid,rapid,1,1,4,4,tiles,115.457042,0,0

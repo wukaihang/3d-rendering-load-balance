@@ -1,0 +1,43 @@
+{
+  "binary": "b9db0a6103523aee8762bad04ac53dc9882a84b2bc3170542b026c6734bc2398",
+  "cpu": "Architecture:                       x86_64\nCPU op-mode(s):                     32-bit, 64-bit\nAddress sizes:                      48 bits physical, 48 bits virtual\nByte Order:                         Little Endian\nCPU(s):                             64\nOn-line CPU(s) list:                0-63\nVendor ID:                          AuthenticAMD\nModel name:                         AMD EPYC 7542 32-Core Processor\nCPU family:                         23\nModel:                              49\nThread(s) per core:                 1\nCore(s) per socket:                 32\nSocket(s):                          2\nStepping:                           0\nBogoMIPS:                           5799.99\nFlags:                              fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm rep_good nopl cpuid extd_apicid amd_dcm tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext perfctr_core ssbd ibrs ibpb stibp vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr wbnoinvd virt_ssbd arat umip rdpid arch_capabilities\nHypervisor vendor:                  KVM\nVirtualization type:                full\nL1d cache:                          4 MiB (64 instances)\nL1i cache:                          4 MiB (64 instances)\nL2 cache:                           32 MiB (64 instances)\nL3 cache:                           256 MiB (16 instances)\nNUMA node(s):                       1\nNUMA node0 CPU(s):                  0-63\nVulnerability Gather data sampling: Not affected\nVulnerability Itlb multihit:        Not affected\nVulnerability L1tf:                 Not affected\nVulnerability Mds:                  Not affected\nVulnerability Meltdown:             Not affected\nVulnerability Mmio stale data:      Not affected\nVulnerability Retbleed:             Mitigation; untrained return thunk; SMT disabled\nVulnerability Spec rstack overflow: Mitigation; SMT disabled\nVulnerability Spec store bypass:    Mitigation; Speculative Store Bypass disabled via prctl and seccomp\nVulnerability Spectre v1:           Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:           Mitigation; Retpolines; IBPB conditional; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                Not affected\nVulnerability Tsx async abort:      Not affected",
+  "devices": [
+    [
+      "0",
+      "NVIDIA GeForce RTX 4090",
+      "GPU-98497314-aadb-2202-eebc-c01a622a5ea6",
+      "00000000:00:03.0",
+      "24564",
+      "595.80"
+    ],
+    [
+      "1",
+      "NVIDIA GeForce RTX 4090",
+      "GPU-629fd22e-7ccf-4e32-3f0f-596b6d936788",
+      "00000000:00:04.0",
+      "24564",
+      "595.80"
+    ],
+    [
+      "2",
+      "NVIDIA GeForce RTX 4090",
+      "GPU-95144232-4033-0a97-9777-f1a97e177255",
+      "00000000:00:05.0",
+      "24564",
+      "595.80"
+    ],
+    [
+      "3",
+      "NVIDIA GeForce RTX 4090",
+      "GPU-0428129d-a41b-534d-f838-11a27bda5266",
+      "00000000:00:06.0",
+      "24564",
+      "595.80"
+    ]
+  ],
+  "host": "10-60-106-195",
+  "mask": "GPU-98497314-aadb-2202-eebc-c01a622a5ea6,GPU-629fd22e-7ccf-4e32-3f0f-596b6d936788,GPU-95144232-4033-0a97-9777-f1a97e177255,GPU-0428129d-a41b-534d-f838-11a27bda5266",
+  "python": "3.12.11",
+  "started": "2026-12-30T11:23:01.575176+00:00",
+  "topology": "\u001b[4mGPU0\tGPU1\tGPU2\tGPU3\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \tPHB\tPHB\tPHB\t0-63\t0\t\tN/A\nGPU1\tPHB\t X \tPHB\tPHB\t0-63\t0\t\tN/A\nGPU2\tPHB\tPHB\t X \tPHB\t0-63\t0\t\tN/A\nGPU3\tPHB\tPHB\tPHB\t X \t0-63\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks"
+}

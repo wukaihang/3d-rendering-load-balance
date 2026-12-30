@@ -1,0 +1,15 @@
+[
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/bin/cag_bench",
+  "/tmp/cag2026/frozen2/G1/cells.bin",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/design/S2_G1.trace.csv",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/design/S2_G1.cases.txt",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/design/S2_order.csv",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/measure/.S2_G1_p1b-wtb9evk1/run",
+  "S2",
+  "10-60-106-195",
+  "G1",
+  "S2_G1_p1b",
+  "16777216",
+  "6",
+  "p1b"
+]

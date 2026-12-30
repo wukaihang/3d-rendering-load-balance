@@ -1,0 +1,21 @@
+{
+  "alternation": "baseline first in odd rounds; H first in even rounds",
+  "geometry": "e87af13a115012d80a7e8e9eb1688c74957ebf89d3f6b6477bdead954ff260ff",
+  "platform": "86be6eb8f211ea2018d7435d3e107a2d3f2dabbb7ec10ef5887efd31352ff0ff",
+  "primary": "654987f079084e8ef9ddcb79193403f777620d5194cfa40528743b81b0141cc1",
+  "rounds": 8,
+  "rule": "Paired time difference IQR includes zero or timing medians have opposite signs",
+  "targets": [
+    [
+      "S2_G1_p1a",
+      "sorted",
+      "sortedH"
+    ],
+    [
+      "S2_G1_p1b",
+      "list",
+      "listH"
+    ]
+  ],
+  "utc": "2026-12-30T11:31:28.001355+00:00"
+}

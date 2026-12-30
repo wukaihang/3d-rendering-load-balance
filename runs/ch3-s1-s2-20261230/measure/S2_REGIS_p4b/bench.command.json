@@ -1,0 +1,15 @@
+[
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/bin/cag_bench",
+  "/tmp/ch3/cells.bin",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/design/S2_REGIS.trace.csv",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/design/S2_REGIS.cases.txt",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/design/S2_order.csv",
+  "/root/projects/3d-rendering-load-balance/runs/ch3-s1-s2-20261230/measure/.S2_REGIS_p4b-zivziw74/run",
+  "S2",
+  "10-60-106-195",
+  "REGIS",
+  "S2_REGIS_p4b",
+  "16777216",
+  "6",
+  "p4b"
+]

@@ -1,0 +1,15 @@
+[
+  "/tmp/ch3-estimate.ckhiSBnK/run/bin/cag_bench",
+  "/tmp/cag2026/frozen2/G1/cells.bin",
+  "/tmp/ch3-estimate.ckhiSBnK/run/design/S2_G1.trace.csv",
+  "/tmp/ch3-estimate.ckhiSBnK/run/design/S2_G1.cases.txt",
+  "/tmp/ch3-estimate.ckhiSBnK/run/design/S2_order.csv",
+  "/tmp/ch3-estimate.ckhiSBnK/run/pilot/.S2_G1_p4b-jjwwygvu/run",
+  "S2",
+  "10-60-106-195",
+  "G1",
+  "S2_G1_p4b",
+  "16777216",
+  "1",
+  "p4b"
+]

@@ -1,0 +1,7 @@
+  0.000s   compile start
+  2.792s   3920 linked-list cases and corruption controls passed
+  2.792s   2340 W6 frames parsed with geometry.hpp
+  2.800s   S1: 160 replays, S2: 288 replays. 80,640 timed frames plus 448 continuous runs.
+ 41.090s   CUDA host parser: 13 rotations and 2,340 camera records verified.
+ 41.094s   Verified CUDA executables in /tmp/ch3-estimate.ckhiSBnK/run/bin
+ 41.108s   compile exited with status 0

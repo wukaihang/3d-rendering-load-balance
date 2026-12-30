@@ -1,0 +1,15 @@
+[
+  "/tmp/ch3-estimate.ckhiSBnK/run/bin/cag_bench",
+  "/tmp/ch3/cells.bin",
+  "/tmp/ch3-estimate.ckhiSBnK/run/design/S1_REGIS.trace.csv",
+  "/tmp/ch3-estimate.ckhiSBnK/run/design/S1_REGIS.cases.txt",
+  "/tmp/ch3-estimate.ckhiSBnK/run/design/S1_order.csv",
+  "/tmp/ch3-estimate.ckhiSBnK/run/pilot/.S1_REGIS_rapid-ons0e4lp/run",
+  "S1",
+  "10-60-106-195",
+  "REGIS",
+  "S1_REGIS_rapid",
+  "0",
+  "1",
+  "rapid"
+]
