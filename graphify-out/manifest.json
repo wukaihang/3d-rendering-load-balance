@@ -588,9 +588,9 @@
     "semantic_hash": "43a6b9a87707a645cad506e3f9d7f6f7"
   },
   "tests/repository.py": {
-    "mtime": 1798551493.086987,
-    "seen": 1798624790.715507,
-    "ast_hash": "0ca09b15ff9af3da047e299b94c6ddd5",
+    "mtime": 1798631092.3898587,
+    "seen": 1798631746.0829017,
+    "ast_hash": "3ad9d5bfbbf59554e3838d2b81603466",
     "semantic_hash": ""
   },
   "tests/tile_case.cpp": {
@@ -600,15 +600,15 @@
     "semantic_hash": "43984cee981ea5bc00f47d6f0f3892c4"
   },
   "tools/check_release.py": {
-    "mtime": 1798551493.0872555,
-    "seen": 1798624790.715508,
-    "ast_hash": "249622e8978de95dfef1dac006a069e2",
+    "mtime": 1798631092.3898587,
+    "seen": 1798631746.082907,
+    "ast_hash": "9aeab30194f4038e4f0dd35e5e1c5cc4",
     "semantic_hash": ""
   },
   "tools/paper/bind.py": {
-    "mtime": 1798551493.087427,
-    "seen": 1798624790.715509,
-    "ast_hash": "8cad54f526cb4f331e8f08ec94eae9ee",
+    "mtime": 1798631092.3898587,
+    "seen": 1798631746.0829084,
+    "ast_hash": "497a3e1000f0ea14e985cb2d8e5e3198",
     "semantic_hash": ""
   },
   "tools/paper/build.py": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798624781.3194828,
-    "seen": 1798624790.715513,
-    "ast_hash": "4590798695c42bbe216409b28d2b0314",
+    "mtime": 1798631555.105246,
+    "seen": 1798631746.0829191,
+    "ast_hash": "fe737051218bdd0e159d68a0d3cef817",
     "semantic_hash": ""
   },
   "data/GeoMol17/README.md": {
@@ -653,70 +653,70 @@
     "ast_hash": "8935ba8fe2ffde89988c03a48db4eaa2",
     "semantic_hash": "8935ba8fe2ffde89988c03a48db4eaa2"
   },
-  "docs/literature/\u8bc1\u636e\u590d\u6838.md": {
+  "docs/literature/证据复核.md": {
     "mtime": 1798531692.9765096,
     "seen": 1798532260.565894,
     "ast_hash": "7d56309556202daaad1ad4981752f9c3",
     "semantic_hash": ""
   },
-  "docs/protocols/\u5728\u7ebf\u9a8c\u8bc1\u65b9\u6848.md": {
+  "docs/protocols/在线验证方案.md": {
     "mtime": 1798466869.6458387,
     "seen": 1798525491.0044858,
     "ast_hash": "875cdf97ff2c0bbdad28173912c8af80",
     "semantic_hash": "875cdf97ff2c0bbdad28173912c8af80"
   },
-  "docs/protocols/\u6b63\u5f0f\u9a8c\u8bc1\u65b9\u6848.md": {
+  "docs/protocols/正式验证方案.md": {
     "mtime": 1798466869.6459198,
     "seen": 1798525491.0044858,
     "ast_hash": "d746f76d6f3d098ceb7f9e05c3edfc55",
     "semantic_hash": "d746f76d6f3d098ceb7f9e05c3edfc55"
   },
-  "docs/protocols/\u7559\u51fa\u9a8c\u8bc1\u65b9\u6848.md": {
+  "docs/protocols/留出验证方案.md": {
     "mtime": 1798466869.6459796,
     "seen": 1798525491.0044858,
     "ast_hash": "1a13be3f52ebbf6af77fdba5a4845084",
     "semantic_hash": "1a13be3f52ebbf6af77fdba5a4845084"
   },
-  "docs/protocols/\u9ad8\u5ea6\u754c\u9a8c\u8bc1\u65b9\u6848.md": {
+  "docs/protocols/高度界验证方案.md": {
     "mtime": 1798466869.6460414,
     "seen": 1798525491.0044868,
     "ast_hash": "439a67deffb0b669194793fec3a68b00",
     "semantic_hash": "439a67deffb0b669194793fec3a68b00"
   },
-  "docs/\u590d\u73b0\u8bf4\u660e.md": {
-    "mtime": 1798531654.4930031,
-    "seen": 1798532260.565896,
-    "ast_hash": "40d8452435da2f6f47047d968fab03e1",
+  "docs/复现说明.md": {
+    "mtime": 1798631555.105246,
+    "seen": 1798631746.0829499,
+    "ast_hash": "aee1a22772651d37e7d421fca9dc4484",
     "semantic_hash": ""
   },
-  "docs/\u5b9e\u9a8c\u7248\u672c\u6e05\u5355.md": {
-    "mtime": 1798551493.05744,
-    "seen": 1798624790.715522,
-    "ast_hash": "58aa7aa46d5f0497a9309e5ed80b86cb",
+  "docs/实验版本清单.md": {
+    "mtime": 1798631582.7169268,
+    "seen": 1798631746.082952,
+    "ast_hash": "197df2ddd4c16b5a3632a1a406f8f9a8",
     "semantic_hash": ""
   },
-  "docs/\u5bf9\u7167\u5b9e\u9a8c.md": {
+  "docs/对照实验.md": {
     "mtime": 1798531886.9173121,
     "seen": 1798532260.565897,
     "ast_hash": "f729dbc4f5e39e5f2d9d455195fd99c3",
     "semantic_hash": ""
   },
-  "docs/\u65b9\u6cd5\u4e0e\u6784\u9020\u6807\u5fd7.md": {
+  "docs/方法与构造标志.md": {
     "mtime": 1798466869.6463509,
     "seen": 1798525491.004489,
     "ast_hash": "90a886ee5792e7220d5d3e367b212a63",
     "semantic_hash": "90a886ee5792e7220d5d3e367b212a63"
   },
-  "docs/\u6b63\u5f0f\u9a8c\u8bc1.md": {
-    "mtime": 1798551493.0578253,
-    "seen": 1798624790.7155242,
-    "ast_hash": "29bb445d2907d97ebe4aba29c309c24e",
+  "docs/正式验证.md": {
+    "mtime": 1798631555.105246,
+    "seen": 1798631746.0829573,
+    "ast_hash": "bb5fceb2f97bc34e4f4c8228b2f9362f",
     "semantic_hash": ""
   },
-  "docs/\u9884\u7b97\u5bf9\u7167.html": {
-    "mtime": 1798531717.2054403,
-    "seen": 1798532260.565899,
-    "ast_hash": "ce74917159d2c40cf6b4654d7e64579d",
+  "docs/预算对照.html": {
+    "mtime": 1798630933.3229496,
+    "seen": 1798631746.0829587,
+    "ast_hash": "080a3969d62aa3ad08ef8ed2137282b3",
     "semantic_hash": ""
   },
   "experiments/README.md": {
@@ -726,21 +726,21 @@
     "semantic_hash": ""
   },
   "paper/README.md": {
-    "mtime": 1798551493.0600817,
-    "seen": 1798624790.7155268,
-    "ast_hash": "d703266e39414bbafdb7d1d5e7098d21",
+    "mtime": 1798631555.105246,
+    "seen": 1798631746.0829716,
+    "ast_hash": "7f44d5f16826d9f4fbc17f657094d86f",
     "semantic_hash": ""
   },
-  "paper/\u7b2c\u4e09\u7ae0.md": {
-    "mtime": 1798551493.0782723,
-    "seen": 1798562145.074307,
-    "ast_hash": "f6a44700e461a814288f9c01bdfb8ca0",
+  "paper/第三章.md": {
+    "mtime": 1798631372.6472542,
+    "seen": 1798631746.0829735,
+    "ast_hash": "90a0156e816a82951d9d21b4b2deaaa7",
     "semantic_hash": ""
   },
-  "paper/\u7b2c\u4e09\u7ae0\u914d\u5957\u9644\u5f55.md": {
-    "mtime": 1798551493.0787218,
-    "seen": 1798624790.715529,
-    "ast_hash": "a0fb5a4fe0ecdb51d7cb61df65df78db",
+  "paper/第三章配套附录.md": {
+    "mtime": 1798631357.1514153,
+    "seen": 1798631746.082975,
+    "ast_hash": "39323e503e3c787958fc86376a5e9e00",
     "semantic_hash": ""
   },
   "requirements.txt": {
@@ -4199,17 +4199,17 @@
     "ast_hash": "03b54a33008b2ce6410f1d4c2fb0c25c",
     "semantic_hash": "03b54a33008b2ce6410f1d4c2fb0c25c"
   },
-  "docs/literature/\u8c03\u7814\u4e0e\u521b\u65b0\u6027\u8bc4\u4ef7.md": {
+  "docs/literature/调研与创新性评价.md": {
     "mtime": 1798551493.0566597,
     "seen": 1798624790.7159119,
     "ast_hash": "b650375e99508cc72585200def15cb77",
     "semantic_hash": ""
   },
   "paper/release/chapter3-with-appendix.pdf": {
-    "mtime": 1798551493.070078,
-    "seen": 1798624790.715913,
-    "ast_hash": "c1fce64acc776aa65932fd705aef1fcd",
-    "semantic_hash": "c1fce64acc776aa65932fd705aef1fcd"
+    "mtime": 1798631413.386823,
+    "seen": 1798631746.0838609,
+    "ast_hash": "9705023ba7e1eee84a179ee4c140809d",
+    "semantic_hash": ""
   },
   "paper/release/innovation.pdf": {
     "mtime": 1798551493.0778298,
@@ -4325,16 +4325,16 @@
     "ast_hash": "63846aebce072380b91bb7f7f8c9c991",
     "semantic_hash": ""
   },
-  "graphify-out/memory/query_20261229_063332_d6e83600_\u5148\u52a0\u8f7d__graphify_skill_\u67e5\u56fe_\u6838\u5bf9\u5f85\u5ba1\u82f1\u6587\u7a3f\u4e0e\u6295\u7a3f\u76ee\u6807.md": {
+  "graphify-out/memory/query_20261229_063332_d6e83600_先加载__graphify_skill_查图_核对待审英文稿与投稿目标.md": {
     "mtime": 1798526012.254488,
     "seen": 1798526894.569673,
     "ast_hash": "6fe22e251c30de0bd3ae28481aea3acf",
     "semantic_hash": ""
   },
-  "docs/protocols/\u7b2c\u4e09\u7ae0\u8865\u5145\u9a8c\u8bc1\u65b9\u6848.md": {
-    "mtime": 1798561798.8673172,
-    "seen": 1798562145.074304,
-    "ast_hash": "f6e22f7728d326d18edb7f9fc28df196",
+  "docs/protocols/第三章补充验证方案.md": {
+    "mtime": 1798631555.105246,
+    "seen": 1798631746.082946,
+    "ast_hash": "8aeaa5d32e5844bc167f75a5d4480112",
     "semantic_hash": ""
   },
   "analysis/supplement_tables.py": {
@@ -4385,118 +4385,136 @@
     "ast_hash": "d4e1ca93d8151c53286cd04e0800c519",
     "semantic_hash": ""
   },
-  "experiments/\u56db\u5361\u4e0a\u673a.md": {
+  "experiments/四卡上机.md": {
     "mtime": 1798562084.924861,
     "seen": 1798562145.074305,
     "ast_hash": "4cf24c2d973ba64351fdb434d9431dfd",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/policy.py": {
+  "docs/literature/第四章/预检/policy.py": {
     "mtime": 1798597241.118983,
     "seen": 1798624790.715459,
     "ast_hash": "811cef1b521a96e8b0cb0e5aa956ce0f",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/pressure.py": {
+  "docs/literature/第四章/预检/pressure.py": {
     "mtime": 1798597360.8155472,
     "seen": 1798624790.71546,
     "ast_hash": "100f7b81d94b3d51fd76992e880dace0",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/probe.py": {
+  "docs/literature/第四章/预检/probe.py": {
     "mtime": 1798597241.1200664,
     "seen": 1798624790.715461,
     "ast_hash": "baa5775dbb51c8122f29a22865a0590b",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/rehearse.py": {
+  "docs/literature/第四章/预检/rehearse.py": {
     "mtime": 1798597018.786982,
     "seen": 1798624790.715462,
     "ast_hash": "2b3d5fab9949d167cc985066f916cd18",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/results/inputs.json": {
+  "docs/literature/第四章/预检/results/inputs.json": {
     "mtime": 1798597050.5913613,
     "seen": 1798624790.715462,
     "ast_hash": "f9363f8f6e1a6fcf2b63640f0347a376",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/results/summary.json": {
+  "docs/literature/第四章/预检/results/summary.json": {
     "mtime": 1798595446.6800802,
     "seen": 1798624790.715463,
     "ast_hash": "bd049c0cc50f69e0ae2182f628ff5af6",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/results/timings.json": {
+  "docs/literature/第四章/预检/results/timings.json": {
     "mtime": 1798597461.6296988,
     "seen": 1798624790.715463,
     "ast_hash": "014e749299e8934b309313f115c57100",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/screen.py": {
+  "docs/literature/第四章/预检/screen.py": {
     "mtime": 1798624737.7958803,
     "seen": 1798624790.7154639,
     "ast_hash": "a5fd855e25b9bbe2e38f89711d9a193b",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/sensitivity.py": {
+  "docs/literature/第四章/预检/sensitivity.py": {
     "mtime": 1798597360.8159676,
     "seen": 1798624790.7154639,
     "ast_hash": "3f217635705a603bd212a44dd3fc06ed",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/verify.py": {
+  "docs/literature/第四章/预检/verify.py": {
     "mtime": 1798597577.0222101,
     "seen": 1798624790.715465,
     "ast_hash": "2156f45a5175be07b4f052c16aba4371",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u53ef\u884c\u6027\u4e0e\u9884\u68c0.md": {
+  "docs/literature/第四章/可行性与预检.md": {
     "mtime": 1798624737.7954133,
     "seen": 1798624790.7155142,
     "ast_hash": "8cb28a0b8f78f4ef6df7197e49747686",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u5b9e\u9a8c\u534f\u8bae.md": {
+  "docs/literature/第四章/实验协议.md": {
     "mtime": 1798624737.7956848,
     "seen": 1798624790.715515,
     "ast_hash": "90550366bcc2c76ea8317afa79ed8c8b",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u6587\u732e\u6838\u67e5.md": {
+  "docs/literature/第四章/文献核查.md": {
     "mtime": 1798597177.9938662,
     "seen": 1798624790.7155159,
     "ast_hash": "59026f84579a872020e78ecaeca71d53",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u7ed8\u56fe\u8bf4\u660e.md": {
+  "docs/literature/第四章/绘图说明.md": {
     "mtime": 1798594864.9225957,
     "seen": 1798624790.7155159,
     "ast_hash": "202ddee5b8e310956a67b67de1f89cfa",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u8c03\u7814\u4e0e\u9009\u9898.md": {
+  "docs/literature/第四章/调研与选题.md": {
     "mtime": 1798624737.795133,
     "seen": 1798624790.715517,
     "ast_hash": "9b4273b517874d89763f5b4ef6da653a",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u9884\u68c0/README.md": {
+  "docs/literature/第四章/预检/README.md": {
     "mtime": 1798624737.795978,
     "seen": 1798624790.715517,
     "ast_hash": "4b4c43d9635f627c0d532d0de12a6ab7",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u7b2c\u56db\u7ae0\u9009\u9898\u7b80\u62a5.pdf": {
+  "docs/literature/第四章/第四章选题简报.pdf": {
     "mtime": 1798598033.2621548,
     "seen": 1798624790.715911,
     "ast_hash": "36e1a939465342f441451a6f916df06a",
     "semantic_hash": ""
   },
-  "docs/literature/\u7b2c\u56db\u7ae0/\u8c03\u5ea6\u4e0e\u9a8c\u8bc1\u6d41\u7a0b.png": {
+  "docs/literature/第四章/调度与验证流程.png": {
     "mtime": 1798594864.906685,
     "seen": 1798624790.715914,
     "ast_hash": "810497a12d49075570872623d0638674",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/appendix_ad1ea90c.md": {
+    "mtime": 1798631741.739026,
+    "seen": 1798631746.0829642,
+    "ast_hash": "9048c7771736cedef3a1fcd4fcc555f4",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/chapter3_03fca109.md": {
+    "mtime": 1798631741.9030242,
+    "seen": 1798631746.0829659,
+    "ast_hash": "6cdc2dfc68ab32cebdde844facab0fe9",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/innovation_3453df66.md": {
+    "mtime": 1798628890.2705245,
+    "seen": 1798631746.0829673,
+    "ast_hash": "a08c5ade4d6d58cc4b355c6d508574ab",
     "semantic_hash": ""
   }
 }
