@@ -1,0 +1,540 @@
+{
+  "B_ms": {
+    "low": 3.098069638889,
+    "median": 4.048374131944501,
+    "high": 7.397150416667
+  },
+  "U_ms": {
+    "low": 0.06416465730337,
+    "median": 0.16614454613095,
+    "high": 0.2720950802469
+  },
+  "V_ms": {
+    "low": 0.5618183994253,
+    "median": 0.8346535951003,
+    "high": 1.355654425287
+  },
+  "wait_vs_redraw_ms": {
+    "low": 0.29352733024690003,
+    "median": 0.72734652469136,
+    "high": 1.1352641235629
+  },
+  "wait_vs_rebuild_ms": {
+    "low": 3.00042336111122,
+    "median": 3.88749192857171,
+    "high": 7.1607615902773
+  },
+  "crossover_frames": {
+    "low": 4,
+    "median": 6.0,
+    "high": 13
+  },
+  "crossover_vs_finalC_frames": {
+    "low": 5,
+    "median": 9.5,
+    "high": 18
+  },
+  "delayed_move_break_even_frames": {
+    "low": 7,
+    "median": 11.0,
+    "high": 25
+  },
+  "crossover_if_redraw_plus_100us": {
+    "low": 4,
+    "median": 5.0,
+    "high": 10
+  },
+  "crossover_if_redraw_plus_250us": {
+    "low": 3,
+    "median": 5.0,
+    "high": 7
+  },
+  "peak_table_bytes": {
+    "low": 53795220,
+    "median": 166250548.0,
+    "high": 640669348
+  },
+  "copy_break_even_GBps": {
+    "low": 16.534317395818448,
+    "median": 37.48309628165221,
+    "high": 90.76285563053955
+  },
+  "process_peak_GB": {
+    "low": 1.790050304,
+    "median": 2.015494144,
+    "high": 2.85540352
+  },
+  "n": 60,
+  "V_no_slower_than_finalC_edits": 8,
+  "copy_faster_count_if_no_overhead": {
+    "12": 0,
+    "16": 0,
+    "24": 30,
+    "32": 30,
+    "48": 30,
+    "64": 40,
+    "96": 60
+  },
+  "by_dwell": {
+    "5": {
+      "n": 12,
+      "sortedH_beats_finalC": 0,
+      "sortedH_beats_V": 6,
+      "mean_frame_ms_median": 0.9558706055555556
+    },
+    "10": {
+      "n": 12,
+      "sortedH_beats_finalC": 6,
+      "sortedH_beats_V": 9,
+      "mean_frame_ms_median": 0.5644610236111111
+    },
+    "15": {
+      "n": 12,
+      "sortedH_beats_finalC": 11,
+      "sortedH_beats_V": 12,
+      "mean_frame_ms_median": 0.42955075555555555
+    },
+    "30": {
+      "n": 12,
+      "sortedH_beats_finalC": 12,
+      "sortedH_beats_V": 12,
+      "mean_frame_ms_median": 0.30191525694444443
+    },
+    "90": {
+      "n": 12,
+      "sortedH_beats_finalC": 12,
+      "sortedH_beats_V": 12,
+      "mean_frame_ms_median": 0.21849151666666666
+    }
+  },
+  "by_model_zoom": {
+    "G1_1x": {
+      "B_ms": {
+        "low": 3.098069638889,
+        "median": 3.1960577916665,
+        "high": 3.29138625
+      },
+      "U_ms": {
+        "low": 0.09683652298851,
+        "median": 0.1076643110119,
+        "high": 0.1183424097222
+      },
+      "V_ms": {
+        "low": 0.8111469252874,
+        "median": 0.8234546190400001,
+        "high": 0.8348202951389
+      },
+      "wait_vs_redraw_ms": {
+        "low": 0.7114051293103,
+        "median": 0.71631889641205,
+        "high": 0.71994504938272
+      },
+      "wait_vs_rebuild_ms": {
+        "low": 3.00042336111122,
+        "median": 3.08827825570452,
+        "high": 3.1734203089888
+      },
+      "crossover_frames": {
+        "low": 5,
+        "median": 5.0,
+        "high": 5
+      },
+      "crossover_vs_finalC_frames": {
+        "low": 6,
+        "median": 7.0,
+        "high": 8
+      },
+      "delayed_move_break_even_frames": {
+        "low": 9,
+        "median": 9.0,
+        "high": 9
+      },
+      "crossover_if_redraw_plus_100us": {
+        "low": 4,
+        "median": 4.0,
+        "high": 4
+      },
+      "crossover_if_redraw_plus_250us": {
+        "low": 4,
+        "median": 4.0,
+        "high": 4
+      },
+      "peak_table_bytes": {
+        "low": 53795220,
+        "median": 59764972.0,
+        "high": 65734724
+      },
+      "copy_break_even_GBps": {
+        "low": 17.870035270179336,
+        "median": 19.321683016574376,
+        "high": 20.761409234128745
+      },
+      "process_peak_GB": {
+        "low": 1.790050304,
+        "median": 1.79634176,
+        "high": 1.802633216
+      }
+    },
+    "G1_4x": {
+      "B_ms": {
+        "low": 3.99552975,
+        "median": 4.4044529166665,
+        "high": 4.821561875
+      },
+      "U_ms": {
+        "low": 0.2352144642857,
+        "median": 0.2531846069224,
+        "high": 0.2717027932099
+      },
+      "V_ms": {
+        "low": 0.5618183994253,
+        "median": 0.6132184858856999,
+        "high": 0.6714895648148
+      },
+      "wait_vs_redraw_ms": {
+        "low": 0.29352733024690003,
+        "median": 0.36089442159915,
+        "high": 0.4295794821429
+      },
+      "wait_vs_rebuild_ms": {
+        "low": 3.7277007040230004,
+        "median": 4.1531698869046005,
+        "high": 4.586347410714301
+      },
+      "crossover_frames": {
+        "low": 11,
+        "median": 12.0,
+        "high": 13
+      },
+      "crossover_vs_finalC_frames": {
+        "low": 12,
+        "median": 14.0,
+        "high": 18
+      },
+      "delayed_move_break_even_frames": {
+        "low": 21,
+        "median": 23.0,
+        "high": 25
+      },
+      "crossover_if_redraw_plus_100us": {
+        "low": 9,
+        "median": 9.5,
+        "high": 10
+      },
+      "crossover_if_redraw_plus_250us": {
+        "low": 7,
+        "median": 7.0,
+        "high": 7
+      },
+      "peak_table_bytes": {
+        "low": 247765444,
+        "median": 247915132.0,
+        "high": 248064820
+      },
+      "copy_break_even_GBps": {
+        "low": 54.087664493206184,
+        "median": 60.09883278340121,
+        "high": 66.46602387702617
+      },
+      "process_peak_GB": {
+        "low": 1.98508544,
+        "median": 1.98508544,
+        "high": 1.98508544
+      }
+    },
+    "G2_1x": {
+      "B_ms": {
+        "low": 3.252164847222,
+        "median": 3.3545908680555,
+        "high": 3.4525305
+      },
+      "U_ms": {
+        "low": 0.09346263764045,
+        "median": 0.10576900778540499,
+        "high": 0.1184374375
+      },
+      "V_ms": {
+        "low": 0.834001433908,
+        "median": 0.84654297616005,
+        "high": 0.8610568271605
+      },
+      "wait_vs_redraw_ms": {
+        "low": 0.734748,
+        "median": 0.7424536847994,
+        "high": 0.7458210833332901
+      },
+      "wait_vs_rebuild_ms": {
+        "low": 3.15785494444422,
+        "median": 3.248640830485275,
+        "high": 3.3353763764045
+      },
+      "crossover_frames": {
+        "low": 5,
+        "median": 5.0,
+        "high": 5
+      },
+      "crossover_vs_finalC_frames": {
+        "low": 7,
+        "median": 7.0,
+        "high": 8
+      },
+      "delayed_move_break_even_frames": {
+        "low": 9,
+        "median": 9.0,
+        "high": 9
+      },
+      "crossover_if_redraw_plus_100us": {
+        "low": 4,
+        "median": 4.0,
+        "high": 4
+      },
+      "crossover_if_redraw_plus_250us": {
+        "low": 4,
+        "median": 4.0,
+        "high": 4
+      },
+      "peak_table_bytes": {
+        "low": 56848692,
+        "median": 62373100.0,
+        "high": 67897508
+      },
+      "copy_break_even_GBps": {
+        "low": 17.948849173868332,
+        "median": 19.179544057543644,
+        "high": 20.389516223352146
+      },
+      "process_peak_GB": {
+        "low": 1.855062016,
+        "median": 1.8603048960000002,
+        "high": 1.865547776
+      }
+    },
+    "G2_4x": {
+      "B_ms": {
+        "low": 4.032548916667,
+        "median": 4.257828375,
+        "high": 4.476983569444
+      },
+      "U_ms": {
+        "low": 0.2314930029762,
+        "median": 0.25227686386685,
+        "high": 0.2720950802469
+      },
+      "V_ms": {
+        "low": 0.5808501034483,
+        "median": 0.63296509617505,
+        "high": 0.6853486458333
+      },
+      "wait_vs_redraw_ms": {
+        "low": 0.3119560316092,
+        "median": 0.38047830087080003,
+        "high": 0.4490469027777
+      },
+      "wait_vs_rebuild_ms": {
+        "low": 3.7636548448279004,
+        "median": 4.0081962496921,
+        "high": 4.2429423720237995
+      },
+      "crossover_frames": {
+        "low": 10,
+        "median": 11.5,
+        "high": 13
+      },
+      "crossover_vs_finalC_frames": {
+        "low": 12,
+        "median": 13.0,
+        "high": 16
+      },
+      "delayed_move_break_even_frames": {
+        "low": 19,
+        "median": 22.0,
+        "high": 25
+      },
+      "crossover_if_redraw_plus_100us": {
+        "low": 8,
+        "median": 9.0,
+        "high": 10
+      },
+      "crossover_if_redraw_plus_250us": {
+        "low": 7,
+        "median": 7.0,
+        "high": 7
+      },
+      "peak_table_bytes": {
+        "low": 248728052,
+        "median": 248767404.0,
+        "high": 248806756
+      },
+      "copy_break_even_GBps": {
+        "low": 58.6401450183553,
+        "median": 62.17490338409688,
+        "high": 66.08683905799909
+      },
+      "process_peak_GB": {
+        "low": 2.045902848,
+        "median": 2.045902848,
+        "high": 2.045902848
+      }
+    },
+    "REGIS_1x": {
+      "B_ms": {
+        "low": 4.000277902778,
+        "median": 4.069639027778,
+        "high": 4.13991675
+      },
+      "U_ms": {
+        "low": 0.06416465730337,
+        "median": 0.06949971341857,
+        "high": 0.07457615277778
+      },
+      "V_ms": {
+        "low": 1.179864466292,
+        "median": 1.186367461318,
+        "high": 1.194011253472
+      },
+      "wait_vs_redraw_ms": {
+        "low": 1.11559979213473,
+        "median": 1.1178354639268453,
+        "high": 1.11943510069422
+      },
+      "wait_vs_rebuild_ms": {
+        "low": 3.9358703750002206,
+        "median": 4.00043628863249,
+        "high": 4.065965567415731
+      },
+      "crossover_frames": {
+        "low": 4,
+        "median": 4.0,
+        "high": 4
+      },
+      "crossover_vs_finalC_frames": {
+        "low": 5,
+        "median": 6.0,
+        "high": 6
+      },
+      "delayed_move_break_even_frames": {
+        "low": 7,
+        "median": 7.0,
+        "high": 7
+      },
+      "crossover_if_redraw_plus_100us": {
+        "low": 4,
+        "median": 4.0,
+        "high": 4
+      },
+      "crossover_if_redraw_plus_250us": {
+        "low": 3,
+        "median": 3.0,
+        "high": 3
+      },
+      "peak_table_bytes": {
+        "low": 65184324,
+        "median": 74959988.0,
+        "high": 84735652
+      },
+      "copy_break_even_GBps": {
+        "low": 16.534317395818448,
+        "median": 18.700915988276343,
+        "high": 20.878528070098227
+      },
+      "process_peak_GB": {
+        "low": 2.280783872,
+        "median": 2.290221056,
+        "high": 2.29965824
+      }
+    },
+    "REGIS_4x": {
+      "B_ms": {
+        "low": 7.295492666667,
+        "median": 7.347135625,
+        "high": 7.397150416667
+      },
+      "U_ms": {
+        "low": 0.2138516547619,
+        "median": 0.235646165743,
+        "high": 0.2552153534483
+      },
+      "V_ms": {
+        "low": 1.121103681548,
+        "median": 1.2317237731485,
+        "high": 1.355654425287
+      },
+      "wait_vs_redraw_ms": {
+        "low": 0.8680939022987,
+        "median": 0.99662110802505,
+        "high": 1.1352641235629
+      },
+      "wait_vs_rebuild_ms": {
+        "low": 7.0587173965517005,
+        "median": 7.12283922202915,
+        "high": 7.1607615902773
+      },
+      "crossover_frames": {
+        "low": 7,
+        "median": 8.0,
+        "high": 9
+      },
+      "crossover_vs_finalC_frames": {
+        "low": 11,
+        "median": 12.0,
+        "high": 14
+      },
+      "delayed_move_break_even_frames": {
+        "low": 13,
+        "median": 15.0,
+        "high": 17
+      },
+      "crossover_if_redraw_plus_100us": {
+        "low": 6,
+        "median": 7.0,
+        "high": 8
+      },
+      "crossover_if_redraw_plus_250us": {
+        "low": 6,
+        "median": 6.5,
+        "high": 7
+      },
+      "peak_table_bytes": {
+        "low": 563411060,
+        "median": 602040204.0,
+        "high": 640669348
+      },
+      "copy_break_even_GBps": {
+        "low": 78.68032651233428,
+        "median": 84.64203229247981,
+        "high": 90.76285563053955
+      },
+      "process_peak_GB": {
+        "low": 2.777808896,
+        "median": 2.8166062079999996,
+        "high": 2.85540352
+      }
+    }
+  },
+  "historical_selected_cases": {
+    "over_frames": 251,
+    "over_starts": 251
+  },
+  "development_ms": {
+    "1": {
+      "B": 4.085558009722222,
+      "U": 0.06970353212290502,
+      "V": 1.189092981843575,
+      "light_B": 1.2067940409722238,
+      "light_U": 0.767712089385475
+    },
+    "4": {
+      "B": 6.730668758333333,
+      "U": 0.22816831843575425,
+      "V": 1.082193995810055,
+      "light_B": 1.0959689347222223,
+      "light_U": 0.7782709525139662
+    }
+  },
+  "sha256": {
+    "E5_configs.csv": "cbc87e984cc4b09894227f58bd4c132fb32ff3f0eb3372fcd8092eb5129cfb48",
+    "E5_max_pool.csv": "b4ec39ae91fc94b3b02c131fe33609c0a2361a75772f95eae842ce2f07b0e948",
+    "E5_exceed_2ms.csv": "444d4006f8a57e6569060161bcf6bd9bfa4d426b8ed16297801d7224541fc8ae",
+    "locked_training.csv": "18990f9d30ba11055cb8b25783c9af8ce3227a5c291bd6f2455b1aecaa0fe8a8"
+  }
+}

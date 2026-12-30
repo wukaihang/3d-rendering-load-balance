@@ -1,10 +1,14 @@
 # 面向交互式地层裁剪的多 GPU 增量可见性维护方法
 
-移动裁剪平面或切换地层显隐时，哪些可见性信息能够复用？本仓库仅面向中国地质大学（武汉）计算机专业硕士学位论文写作，当前收录第三章论文稿与配套附录、渲染代码、正式测量、论文引用的对照实验和复算程序。
+移动裁剪平面或切换地层显隐时，哪些可见性信息能够复用？本仓库面向中国地质大学（武汉）计算机专业硕士学位论文写作，收录第三章论文稿、配套附录、渲染代码、正式测量、对照实验与复算程序，以及第四章多用户调度的研究与实验准备材料。
 
 [学位论文与附录 PDF](paper/release/chapter3-with-appendix.pdf) · [可编辑 Word](paper/release/chapter3.docx) · [结果工作簿](results/results.xlsx) · [复现说明](docs/复现说明.md)
 
-## 主要结果
+## 第四章　考虑状态复用与迁移成本的多用户地层裁剪调度
+
+第四章的[调研与选题](docs/literature/第四章/调研与选题.md)、[选题简报](docs/literature/第四章/第四章选题简报.pdf)、[文献核查](docs/literature/第四章/文献核查.md)、[可行性分析](docs/literature/第四章/可行性与预检.md)、[实验协议](docs/literature/第四章/实验协议.md)和[预检复现说明](docs/literature/第四章/预检/README.md)集中在 `docs/literature/第四章/`。CPU 回放直接读取仓库内的第三章实验数据。
+
+## 第三章主要结果
 
 - **计算与通信。** 五条四卡对照轨迹中，单键联合方法相对全绘制基线 V 节省 10.04%–31.98% 的整段时间。见[第三章表 3-9](paper/第三章.md)及[同轮记录](results/tables/diagnostics/m4_rounds.csv)。
 - **跨卡数预选。** 在 E2 上固定规则后，E5 用 72 个条件检验 24 种配置。严格规则命中 34 个整段最优配置，49 个条件的损失不超过 5%，平均损失为 5.930%。72 个条件共用 12 种决策输入。见[分项成绩](results/tables/validation/E5_primary.csv)和[区域差异](results/tables/validation/E5_regions.csv)。
