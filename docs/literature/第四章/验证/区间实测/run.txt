@@ -1,0 +1,89 @@
+4498d9f15a7848a6bbe14afa3b3a3543c827acd5d1603f8e6321bbae58207477 REGIS
+87cc1cf4f012c8a5a052318904657c994981507ec74bc965847bf1d0be949220 G_08_01
+936cc8704abda447ec3cc7b334a42c14ff9c64c76505f78ac186b8b51eadffd8 run_ranges.py
+922236eeea149d84a814547a219e987300d86d8770bfdc9812c7fe44ccaec0d4 history_trace.cu
+72a627af2eec2804cd0c31bed7b1cf63807606a1de710548a942129147bebe53 range_cache.cu
+28498eaa885c80605e8d01adc8351aedd97a2d4d244e70e6a2705a585e9d4521 resident.cu
+438d75ae3a2f42c1f41ce8959c165cce4bebe426a2511c0b2961bc982cbc4eef range_core.cuh
+e101b3442251f0e7b49c5526c5a754aab15a3be89fb80d9ad6d503737a418793 E5_REGIS.trace.csv
+-O3 -std=c++17 -arch=sm_89 --fmad=false -Xcompiler=-ffp-contract=off -Isrc/renderer -Isrc/clipping -Isrc/reset
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Mon_Mar_02_09:52:23_PM_PST_2026
+Cuda compilation tools, release 13.2, V13.2.51
+Build cuda_13.2.r13.2/compiler.37434383_0
+
+index, name, memory.total [MiB], memory.used [MiB], utilization.gpu [%], driver_version
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 1 MiB, 0 %, 595.80
+1, NVIDIA GeForce RTX 4090, 24564 MiB, 1 MiB, 0 %, 595.80
+2, NVIDIA GeForce RTX 4090, 24564 MiB, 1 MiB, 0 %, 595.80
+3, NVIDIA GeForce RTX 4090, 24564 MiB, 1 MiB, 0 %, 595.80
+
+REGIS history_trace
+0 exit 0
+1 exit 0
+2 exit 0
+3 exit 0
+REGIS range_cache
+0 P1 checked 720 output images, mismatched pixels 0
+1 P4 checked 720 output images, mismatched pixels 0
+2 Q1 checked 720 output images, mismatched pixels 0
+3 Q4 checked 720 output images, mismatched pixels 0
+REGIS replica P1
+0 exit 0
+1 exit 0
+2 exit 0
+3 exit 0
+REGIS replica P4
+0 exit 0
+1 exit 0
+2 exit 0
+3 exit 0
+REGIS replica Q1
+0 exit 0
+1 exit 0
+2 exit 0
+3 exit 0
+REGIS replica Q4
+0 exit 0
+1 exit 0
+2 exit 0
+3 exit 0
+REGIS resident P4
+P4 checked 72000 outputs, mismatched pixels 0
+REGIS resident Q4
+Q4 checked 72000 outputs, mismatched pixels 0
+G_08_01 history_trace
+0 exit 0
+1 exit 0
+2 exit 0
+3 exit 0
+G_08_01 range_cache
+0 P1 checked 720 output images, mismatched pixels 0
+1 P4 checked 720 output images, mismatched pixels 0
+2 Q1 checked 720 output images, mismatched pixels 0
+3 Q4 checked 720 output images, mismatched pixels 0
+G_08_01 replica P1
+0 exit 0
+1 exit 0
+2 exit 0
+3 exit 0
+G_08_01 replica P4
+0 exit 0
+1 exit 0
+2 exit 0
+3 exit 0
+G_08_01 replica Q1
+0 exit 0
+1 exit 0
+2 exit 0
+3 exit 0
+G_08_01 replica Q4
+0 exit 0
+1 exit 0
+2 exit 0
+3 exit 0
+G_08_01 resident P4
+P4 checked 72000 outputs, mismatched pixels 0
+G_08_01 resident Q4
+Q4 checked 72000 outputs, mismatched pixels 0

@@ -6,9 +6,9 @@
 
 ## 第四章　面向多用户地质模型交互渲染的多 GPU 副本放置与帧时约束调度
 
-模型副本决定一帧能在哪些 GPU 上执行，同一用户在各卡留下的两幅历史键图决定哪些图块可以直接合成。第四章研究如何在派发前判断重查范围，并据此选择 GPU、配置缓存和保护已接纳会话的帧时。现有 [CPU 核验](docs/literature/第四章/验证/history_tiles.py)覆盖有限状态和 REGIS II 区域小窗，GPU 端的净耗时和并发容量待测。
+第四章研究在多用户帧时约束下，如何为一个固定视图保留两张可独立成图的 GPU。按每条片元可能胜出的裁剪范围计算候选表字节，再决定各卡保留的区间。已有 REGIS II 与 GeoMol17 七界面窗口的四卡核验和 24 用户固定会话回放；回放未出现迟到，尚未测到容量边界。动态入场与可持续并发容量待测。
 
-[研究方案](docs/literature/第四章/研究方案.md) · [相关工作](docs/literature/第四章/相关工作.md) · [参考文献](docs/literature/第四章/参考文献.bib) · [实验设计](docs/literature/第四章/实验设计.md) · [模型库清单](docs/literature/第四章/模型库/models.csv)
+[研究方案](docs/literature/第四章/研究方案.md) · [相关工作](docs/literature/第四章/相关工作.md) · [参考文献](docs/literature/第四章/参考文献.bib) · [实验设计](docs/literature/第四章/实验设计.md) · [四卡实测](docs/literature/第四章/四卡实测.md) · [双历史对照](docs/literature/第四章/历史图块判定.md) · [模型库清单](docs/literature/第四章/模型库/models.csv)
 
 ## 第三章主要结果
 

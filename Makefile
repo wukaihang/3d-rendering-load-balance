@@ -8,10 +8,11 @@ export MKL_NUM_THREADS := 1
 export PYTHONOPTIMIZE :=
 export MPLBACKEND := Agg
 
-.PHONY: help check tables reproduce verify-history publish check-release check-supplement supplement-pack
+.PHONY: help check check-chapter4 tables reproduce verify-history publish check-release check-supplement supplement-pack
 
 help:
 	@echo "make check           Verify inputs, sources, tables and manuscript (CPU)"
+	@echo "make check-chapter4  Verify Chapter 4 source hashes and four-GPU records (CPU)"
 	@echo "make reproduce       Rebuild the full statistical analysis (CPU)"
 	@echo "make verify-history  Compare published source archives to the original Git objects"
 	@echo "make publish FONTS=DIR  Render documents, figures and workbook under build/"
@@ -26,6 +27,10 @@ check-supplement:
 supplement-pack: check-supplement
 	python3 -B experiments/supplement_pack.py
 
+check-chapter4:
+	python3 -B docs/literature/第四章/验证/history_tiles.py
+	python3 -B docs/literature/第四章/验证/verify_ranges.py docs/literature/第四章/验证/区间实测
+
 tables:
 	python3 -B analysis/diagnostics/audit_compact.py
 	python3 -B analysis/validation/audit_tables.py
@@ -34,7 +39,7 @@ tables:
 	python3 -B analysis/validation/results_tables.py
 	python3 -B tools/paper/manuscript.py --check
 
-check: tables
+check: tables check-chapter4
 	python3 -B tests/repository.py
 	bash tests/check_cpu.sh
 	python3 -B analysis/baselines/major_archive.py
