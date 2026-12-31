@@ -1,0 +1,98 @@
+{
+  "layout": "balanced",
+  "steps": 180,
+  "seeds": 3,
+  "first_seed": 41001,
+  "policies": [
+    "key",
+    "table",
+    "online",
+    "feasible",
+    "immediate",
+    "rolling"
+  ],
+  "modes": [
+    "mixed",
+    "sync25",
+    "sync50",
+    "sync75",
+    "together"
+  ],
+  "margin": 6.0,
+  "binary": "270e49933e915b4fc8bd7d304d9124f961effe34a5a0a7c3ff1c95fab40eafde",
+  "sources": {
+    "ch3/results/validation/design/E5_REGIS.trace.csv": "e101b3442251f0e7b49c5526c5a754aab15a3be89fb80d9ad6d503737a418793",
+    "ch3/src/clipping/affected.cuh": "d1218ec9ff335b2622dcdd21f1547f8048a2186faa6e7e462fb5b9a8305be6ee",
+    "ch3/src/clipping/cag_audit.cuh": "6a6c13e800bc914facfc97a999f29c493df0803694a70e33f726b37a27c19337",
+    "ch3/src/clipping/cag_bench.cu": "ae6db8455efa83e26a43e4db9183a4601067b851bd76bf4837ca23703270ab09",
+    "ch3/src/clipping/cag_checks.py": "e079cc5e54de2ba3473f82eb159e0c15a512047615dad1147fa2ef39cf3c54a6",
+    "ch3/src/clipping/cag_endpoints.cu": "9c3f0eeddf9085c00eb19ea2cd2f2ed69df42dbc69895bd7e752a78032559fbb",
+    "ch3/src/clipping/cag_feedback.cu": "682701577d64147f5740e1a9099d05c23ffcf459e90ab0dfe0ed02c0b665099e",
+    "ch3/src/clipping/cag_policy.py": "a4fa9ffed575dc7b171de45d65bb282c82b703d02d21bb885de0f355c5f4e8b3",
+    "ch3/src/clipping/cag_policy_test.py": "dc858acd8ee14c369afe5f32d1b31c4b941e5f605e6da32cfdebee4458e7fa24",
+    "ch3/src/clipping/cag_quantiles.cu": "f629ab1920f3259f1fd0a8890e07e293395eeb4bd1866712f4a0c867a567dddc",
+    "ch3/src/clipping/cag_reduce.py": "ff5269a48336d6ca7a514582d200c4e297d756a2f0b8203100d2a24358e0ba55",
+    "ch3/src/clipping/cag_replay.cuh": "48e012f8204e35f83b33267b928a53a5d699a77782e87e75e2f6c91bebb221e7",
+    "ch3/src/clipping/cag_resource.cu": "99733a556b3efab5f818f68dcf1c5f005b00ddef1de9bc368c58e9a2a504946f",
+    "ch3/src/clipping/cag_resource.py": "7c731ebc9ca91a5d70bbba9b06111ccbff80f7945242117030e36241c49c3c6c",
+    "ch3/src/clipping/cag_run.py": "faa5afbba3e9e193e14f3f39420dbb67cf02ab3988ca54aaaa46fba5c2b0011f",
+    "ch3/src/clipping/cag_visibility.cu": "22822ce0c0a29141c8d757815914c4684e9ef652cafdc20ec2cf4066e932a7d3",
+    "ch3/src/clipping/coord.cu": "fed3bc37144918c07b5c1950c870441385824b13d0abfb39b90ce19f56be5a48",
+    "ch3/src/clipping/incremental.cuh": "9d7d89e6addd868a6bddfe189028a6e64c66ff9590259b4f2c7f80ff928ae838",
+    "ch3/src/clipping/major_bands.cuh": "232f4f8da0624bc727e893f94accf176c0da763496f7c676d6b6cd9f03640a47",
+    "ch3/src/clipping/major_compact.cuh": "8dfb790b2df5940341939f7701be3719d521e46fb2c7f0d6ef3ceedf0aa2bce6",
+    "ch3/src/clipping/major_direct.cuh": "5dcc884826a4372a65d0efea8c31790bf1294b80533a24bb4c2ba90c75476228",
+    "ch3/src/clipping/major_equivalence.cu": "3af684a944cc788b1b5fa9f27466eb93b21c81fdb640624af71599760d858153",
+    "ch3/src/clipping/major_layout.cuh": "0b82ac40c4a08a61b539f51222f3288cc7221fce68520999f97da7a1509c9747",
+    "ch3/src/clipping/major_reset.cu": "8613e05e1552210090e10a4ddbf0e9332d1879edfbbdbacf2b4de8e06c3644a0",
+    "ch3/src/clipping/major_sorted.cuh": "a5c66a909bea833a2994ff8c11b87ab0b296c972bfee4232db575c0e65f5f605",
+    "ch3/src/clipping/major_top.cuh": "4e9cb864592736423617018db492939e6e8e35b45b7bff437d2f8e652bb25ccc",
+    "ch3/src/clipping/revision.cuh": "bda56216a31a3b2db50774d0feee30ba02da9b2b4dc9183884aee357c7cb914d",
+    "ch3/src/renderer/certificate.hpp": "7fec635ae74b0614be8d35d216dc62f76e353f9f1a609acad6e8b785327cb075",
+    "ch3/src/renderer/geometry.hpp": "dc69afa9ed6caacbbab5f62cf1c1c3db11d317f75a369867f0ecb88ff3ec500b",
+    "ch3/src/renderer/pack.cuh": "32f3c927b338ff46bd3d82a3ee4f87b8ee1dc686a45379b40c68b631a5ac9eac",
+    "ch3/src/renderer/transfer.cuh": "0ccac53c6a32a06ff1f7e86dea4836f4a1ddff776145834ef3be8e61226927fe",
+    "ch3/src/renderer/whole.cu": "ca54d21447f30f0499dceb456439ecba19ee4d765cea53045bdc2d78ee4d51d2",
+    "ch3/src/renderer/whole.cuh": "5dc5a3aedf0e99da75fe0acf8ffb16db9ddfcc6ab6166ac811d79d131cbf8eca",
+    "ch4/code/model-library-31/experiment.py": "a790f83ead472ce487de4fdf0c00dec0a8caa2e0b043c410e5de5a2133b1b6cc",
+    "ch4/code/model-library-31/experiment_sessions.py": "a67a24193023f6d722e4ea2e8927567959ca9afc8da08f2bee2595d8468c2192",
+    "ch4/code/model-library-31/models.csv": "e55e90ff44e71dbfd245bd1224224c788a32c430a4cbd17476a41b5fcae04c1a",
+    "ch4/code/model-library-31/rolling.cu": "9d55d7f1f0c30c797e4e77a9979010dc3b7851e6d34fd54cbdff0d0db962ff03",
+    "ch4/code/model-library-31/rolling.py": "1fec350a23a1c642d623c4aa42711de28e2c36b30da1524e5bf2bd5c9e880bbd",
+    "ch4/code/model-library-31/实测/calibration/0.calibration.csv.gz": "a0eb9d3be69cf358ee56dc04c3cb3e6365028973ab1c8d98c3afce3a5b20df9e",
+    "ch4/code/model-library-31/实测/calibration/1.calibration.csv.gz": "27db43aecf986570ec9ef8853fafb50855b07d2637cb240269247651ddf53200",
+    "ch4/code/model-library-31/实测/calibration/2.calibration.csv.gz": "5be306642c06bf03a9addf08673c423a8810d2308d890552b5aa0aa4849f9855",
+    "ch4/code/model-library-31/实测/calibration/3.calibration.csv.gz": "aadd2db708eb457f47f8f54ff5c7c8faee3ce8d4e3d0f51fd3f28318ed095365"
+  },
+  "cards": [
+    [
+      "0",
+      " NVIDIA GeForce RTX 4090",
+      " 1",
+      " 24564",
+      " 595.80"
+    ],
+    [
+      "1",
+      " NVIDIA GeForce RTX 4090",
+      " 1",
+      " 24564",
+      " 595.80"
+    ],
+    [
+      "2",
+      " NVIDIA GeForce RTX 4090",
+      " 1",
+      " 24564",
+      " 595.80"
+    ],
+    [
+      "3",
+      " NVIDIA GeForce RTX 4090",
+      " 1",
+      " 24564",
+      " 595.80"
+    ]
+  ],
+  "compiler": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Mon_Mar_02_09:52:23_PM_PST_2026\nCuda compilation tools, release 13.2, V13.2.51\nBuild cuda_13.2.r13.2/compiler.37434383_0\n"
+}
