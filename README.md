@@ -4,9 +4,11 @@
 
 [学位论文与附录 PDF](paper/release/chapter3-with-appendix.pdf) · [可编辑 Word](paper/release/chapter3.docx) · [结果工作簿](results/results.xlsx) · [复现说明](docs/复现说明.md)
 
-## 第四章　考虑状态复用与迁移成本的多用户地层裁剪调度
+## 第四章　面向多用户地质模型交互渲染的多 GPU 副本放置与帧时约束调度
 
-第四章的[调研与选题](docs/literature/第四章/调研与选题.md)、[选题简报](docs/literature/第四章/第四章选题简报.pdf)、[文献核查](docs/literature/第四章/文献核查.md)、[可行性分析](docs/literature/第四章/可行性与预检.md)、[实验协议](docs/literature/第四章/实验协议.md)和[预检复现说明](docs/literature/第四章/预检/README.md)集中在 `docs/literature/第四章/`。CPU 回放直接读取仓库内的第三章实验数据。
+模型副本决定一帧能在哪些 GPU 上执行，同一用户在各卡留下的两幅历史键图决定哪些图块可以直接合成。第四章研究如何在派发前判断重查范围，并据此选择 GPU、配置缓存和保护已接纳会话的帧时。现有 [CPU 核验](docs/literature/第四章/验证/history_tiles.py)覆盖有限状态和 REGIS II 区域小窗，GPU 端的净耗时和并发容量待测。
+
+[研究方案](docs/literature/第四章/研究方案.md) · [相关工作](docs/literature/第四章/相关工作.md) · [参考文献](docs/literature/第四章/参考文献.bib) · [实验设计](docs/literature/第四章/实验设计.md) · [模型库清单](docs/literature/第四章/模型库/models.csv)
 
 ## 第三章主要结果
 
