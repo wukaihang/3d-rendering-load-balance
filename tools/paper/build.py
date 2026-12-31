@@ -20,7 +20,7 @@ def build(out, fonts):
     fonts = fonts.resolve()
     if any(
         out == ROOT or out.is_relative_to(ROOT / d)
-        for d in ("paper", "results", "src", "docs", "data")
+        for d in ("ch3", "ch4", "tools")
     ):
         raise ValueError("Choose a separate build directory")
     for font in ["sans.otf", "serif.otf"]:
@@ -28,20 +28,20 @@ def build(out, fonts):
             raise FileNotFoundError(fonts / font)
     os.environ.setdefault("MPLBACKEND", "Agg")
     html = out / "exports"
-    figures = out / "paper/figures"
-    output = out / "paper/release"
+    figures = out / "ch3/paper/figures"
+    output = out / "ch3/paper/release"
     vector = out / "svg"
-    for folder in (figures, output, out / "results"):
+    for folder in (figures, output, out / "ch3/results"):
         folder.mkdir(parents=True, exist_ok=True)
     call(
-        "analysis/baselines/major_figures.py",
+        "ch3/analysis/baselines/major_figures.py",
         "--font",
         fonts / "sans.otf",
         "--out",
         figures,
     )
     call(
-        "analysis/diagnostics/draw.py",
+        "ch3/analysis/diagnostics/draw.py",
         "--font",
         fonts / "sans.otf",
         "--output",
@@ -52,7 +52,7 @@ def build(out, fonts):
         "zh",
     )
     call(
-        "analysis/validation/plot_results.py",
+        "ch3/analysis/validation/plot_results.py",
         "--font",
         fonts / "sans.otf",
         "--out",
@@ -78,7 +78,7 @@ def build(out, fonts):
         "调研与创新性评价.docx": "innovation.docx",
     }.items():
         shutil.copyfile(html / source, output / target)
-    call("analysis/validation/workbook.py", out / "results/results.xlsx")
+    call("ch3/analysis/validation/workbook.py", out / "ch3/results/results.xlsx")
     call("tools/check_release.py", "--root", out)
 
 

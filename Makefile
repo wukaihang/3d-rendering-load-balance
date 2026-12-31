@@ -1,65 +1,43 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 .DEFAULT_GOAL := help
-export PYTHONDONTWRITEBYTECODE := 1
-export OPENBLAS_NUM_THREADS := 1
-export OMP_NUM_THREADS := 1
-export MKL_NUM_THREADS := 1
-export PYTHONOPTIMIZE :=
-export MPLBACKEND := Agg
 
-.PHONY: help check check-chapter4 tables reproduce verify-history publish check-release check-supplement supplement-pack
+.PHONY: help check check-chapter3 check-chapter4 reproduce verify-history publish check-release check-supplement supplement-pack
 
 help:
-	@echo "make check           Verify inputs, sources, tables and manuscript (CPU)"
-	@echo "make check-chapter4  Verify Chapter 4 source hashes and four-GPU records (CPU)"
-	@echo "make reproduce       Rebuild the full statistical analysis (CPU)"
-	@echo "make verify-history  Compare published source archives to the original Git objects"
-	@echo "make publish FONTS=DIR  Render documents, figures and workbook under build/"
-	@echo "make check-release   Inspect committed PDFs, DOCX files and Excel workbook"
-	@echo "make check-supplement  Verify supplementary inputs, chain queries and paired statistics (CPU)"
-	@echo "make supplement-pack   Build the standalone four-GPU source bundle under build/"
+	@echo "make check             Run Chapter 3 and Chapter 4 CPU checks"
+	@echo "make check-chapter3    Run Chapter 3 checks in ch3/"
+	@echo "make check-chapter4    Run Chapter 4 checks in ch4/"
+	@echo "make reproduce         Rebuild Chapter 3 statistical analysis"
+	@echo "make verify-history    Compare Chapter 3 source archives to original Git objects"
+	@echo "make publish FONTS=DIR Render Chapter 3 documents under ch3/build/"
+	@echo "make check-release     Inspect Chapter 3 committed release artifacts"
+	@echo "make check-supplement  Verify Chapter 3 supplementary inputs and statistics"
+	@echo "make supplement-pack   Build Chapter 3 four-GPU source bundle"
 
-check-supplement:
-	python3 -B experiments/supplement.py check
-	python3 -B tests/check_supplement.py
+check: check-chapter3 check-chapter4
 
-supplement-pack: check-supplement
-	python3 -B experiments/supplement_pack.py
+check-chapter3:
+	$(MAKE) -C ch3 check
 
 check-chapter4:
-	python3 -B docs/literature/第四章/验证/history_tiles.py
-	python3 -B docs/literature/第四章/验证/verify_ranges.py docs/literature/第四章/验证/区间实测
+	$(MAKE) -C ch4 check
 
-tables:
-	python3 -B analysis/diagnostics/audit_compact.py
-	python3 -B analysis/validation/audit_tables.py
-	python3 -B analysis/baselines/major_tables.py
-	python3 -B analysis/diagnostics/paper_tables.py
-	python3 -B analysis/validation/results_tables.py
-	python3 -B tools/paper/manuscript.py --check
-
-check: tables check-chapter4
-	python3 -B tests/repository.py
-	bash tests/check_cpu.sh
-	python3 -B analysis/baselines/major_archive.py
-	python3 -B analysis/validation/verify_run.py
-
-reproduce: check
-	python3 -B analysis/validation/verify_run.py --deep
-	python3 -B analysis/validation/analyze.py
-	python3 -B analysis/diagnostics/reduce_evidence.py --deep
-	python3 -B analysis/diagnostics/split_checks.py
-	@work=$$(mktemp -d); trap 'rm -rf -- "$$work"' EXIT; \
-	    python3 -B analysis/baselines/major_recompute.py "$$work/reduced"
-	@echo "All archived measurements and derived results agree."
+reproduce:
+	$(MAKE) -C ch3 reproduce
 
 verify-history:
-	python3 -B experiments/sources.py
+	$(MAKE) -C ch3 verify-history
 
-publish: tables
+publish:
 	@test -n "$(FONTS)" || { echo "Set FONTS to the directory containing sans.otf and serif.otf"; exit 1; }
-	python3 -B tools/paper/build.py --fonts "$(FONTS)" --out build
+	$(MAKE) -C ch3 publish FONTS="$(FONTS)"
 
 check-release:
-	python3 -B tools/check_release.py
+	$(MAKE) -C ch3 check-release
+
+check-supplement:
+	$(MAKE) -C ch3 check-supplement
+
+supplement-pack:
+	$(MAKE) -C ch3 supplement-pack

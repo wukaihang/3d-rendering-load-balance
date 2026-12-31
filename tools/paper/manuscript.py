@@ -10,7 +10,7 @@ from pathlib import Path
 import base64, argparse, re, subprocess, unicodedata, io
 from html import escape
 
-DOC = Path("paper")
+DOC = Path(__file__).resolve().parents[2] / "ch3/paper"
 CHAPTER = DOC / "第三章.md"
 APPENDIX = DOC / "第三章配套附录.md"
 MANUSCRIPTS = ["第三章", "第三章配套附录"]

@@ -110,7 +110,7 @@ def workbook(file):
         "模型字节数": 216,
     }.items():
         assert wb[key].max_row == size + 4, key
-    with (ROOT / "results/tables/validation/E5_primary.csv").open() as f:
+    with (ROOT / "ch3/results/tables/validation/E5_primary.csv").open() as f:
         assert (
             sum(row["metric"] == "total" for row in csv.DictReader(f))
             == wb["留出72"].max_row - 4
@@ -142,9 +142,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     folder = parser.parse_args().root
-    dest = folder / "paper/release"
+    dest = folder / "ch3/paper/release"
     for stem, counts in EDITIONS.items():
         document(dest / f"{stem}.docx", *counts)
     for name in ("chapter3-with-appendix", "innovation"):
         publication(dest / f"{name}.pdf")
-    workbook(folder / "results/results.xlsx")
+    workbook(folder / "ch3/results/results.xlsx")

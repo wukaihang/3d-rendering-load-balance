@@ -22,3 +22,10 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 .DS_Store
+
+ch3/data/**/*.nc
+ch3/data/**/*.nc.part
+ch3/data/**/*.zip
+ch3/data/**/*.tif
+ch3/data/**/*.bin
+ch3/data/**/*.part

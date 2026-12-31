@@ -14,10 +14,11 @@ import matplotlib
 import typst
 
 ROOT = Path(__file__).resolve().parents[2]
+CH3 = ROOT / "ch3"
 import manuscript as m
 
 STUDY = "调研与创新性评价"
-DOC = ROOT / m.DOC
+DOC = m.DOC
 PROFILES = {
     STUDY: "文献调研与方法论证",
     "第三章": "第三章",
@@ -30,9 +31,9 @@ m.PREFIX.update(PROFILES)
 
 def manuscript(stem):
     if stem in {"复现说明", "实验版本清单"}:
-        s = (ROOT / "docs" / (stem + ".md")).read_text()
+        s = (CH3 / "docs" / (stem + ".md")).read_text()
     elif stem == STUDY:
-        p = ROOT / "docs/literature"
+        p = CH3 / "docs/literature"
         s = (p / (stem + ".md")).read_text().rstrip()
         evidence = (p / "证据复核.md").read_text()
         evidence = evidence.replace("# 方法论证的证据复核", "## 附录　证据复核", 1)
