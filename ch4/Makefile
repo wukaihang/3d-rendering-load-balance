@@ -15,6 +15,7 @@ check:
 	cd $(HERE) && python3 -B src/verification/verify_ranges.py results/verification
 	cd $(HERE) && python3 -B src/verification/verify_cover.py
 	cd $(HERE) && python3 -B src/verification/joint_placement.py
+	cd $(HERE) && python3 -B analysis/supplement/placement.py
 	cd $(HERE) && python3 -B analysis/verification/joint_report.py
 	cd $(HERE) && python3 -B analysis/verification/stream_history.py
 	cd $(HERE) && python3 -B analysis/verification/pool_report.py
