@@ -9,6 +9,7 @@
 
 # All new experiments and publications belong outside the tracked measurements
 /build/
+/ch3/build/
 /runs/
 
 # Locally exported CNKI reference records

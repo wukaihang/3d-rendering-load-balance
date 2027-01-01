@@ -73,6 +73,11 @@ def make_word(s, stem, out):
 
 def typesetting(s, stem):
     raw = m.pandoc(s, "typst", []).decode()
+    raw = raw.replace(
+        "#strong[本章符号表]",
+        "#pagebreak(weak:true)\n#strong[本章符号表]",
+        1,
+    )
     raw = re.sub(r"^<[^>]+>\n", "", raw, flags=re.MULTILINE)
     raw = raw.replace("diameter", "emptyset")
     tables = iter(m.raw_tables(s))

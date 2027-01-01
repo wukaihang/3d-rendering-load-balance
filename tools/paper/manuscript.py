@@ -117,12 +117,23 @@ def verify_text():
     }
     assert ids == list(range(1, len(ids) + 1)) and cited == set(ids)
     assert re.findall(r"^\*\*图 3-(\d+)\*\*", body, re.M) == [str(i) for i in range(1, 9)]
-    assert re.findall(r"^\*\*命题 3\.(\d+)", body, re.M) == ["1", "2", "3"]
+    assert re.findall(r"^\*\*命题 3\.(\d+)", body, re.M) == ["1", "3"]
+    assert re.findall(r"^\*\*正确性条件 3\.(\d+)", body, re.M) == ["2"]
     labels = re.findall(r"^\*\*表 (3-\d+)　", body, re.M)
-    assert labels == [f"3-{i}" for i in range(1, len(raw_tables(body)) + 1)]
+    tables = raw_tables(body)
+    notation = [t for t in tables if t[0][:3] == ["符号", "含义", "首次出现"]]
+    assert len(notation) == 1
+    numbered = [t for t in tables if t not in notation]
+    assert labels == [f"3-{i}" for i in range(1, len(numbered) + 1)]
+    assert len(tables) == len(numbered) + 1
     for raw in (body, appendix):
         names = re.findall(r"^\*\*表 (\S+)　", raw, re.M)
-        assert len(names) == len(set(names)) == len(raw_tables(raw)), names
+        tables = raw_tables(raw)
+        if raw is body:
+            tables = [
+                t for t in tables if t[0][:3] != ["符号", "含义", "首次出现"]
+            ]
+        assert len(names) == len(set(names)) == len(tables), names
     for idx, path in enumerate(re.findall(r"!\[[^\]]+\]\(([^)]+)\)", body)):
         assert (DOC / path).is_file(), (idx, path)
     section_ids = set(re.findall(r"^###? (3\.\d+(?:\.\d+)?)　", body, re.M))
@@ -306,6 +317,14 @@ def make_docx(s, stem, out):
             pf.line_spacing = 1.13
             pf.space_before = Pt(7 if t.startswith("表") else 0)
             pf.space_after = Pt(4 if t.startswith("表") else 7)
+            for run in p.runs:
+                font(run, 9.3, color=dim)
+        elif t == "本章符号表":
+            pf.keep_with_next = True
+            pf.keep_together = True
+            pf.alignment = Align.CENTER
+            pf.space_before = Pt(4)
+            pf.space_after = Pt(5)
             for run in p.runs:
                 font(run, 9.3, color=dim)
         elif re.match(r"^\[\d+\]", t):

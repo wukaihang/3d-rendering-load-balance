@@ -20,6 +20,7 @@ from matplotlib.textpath import TextToPath
 from paper_tables import data
 
 ROOT = Path(__file__).resolve().parent
+CH3 = ROOT.parents[1]
 INK = "#162e40"
 SLATE = "#4a6070"
 GRID = "#d1dce3"
@@ -823,7 +824,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--font", type=Path, help="Noto Sans CJK SC Regular .otf")
     parser.add_argument(
-        "--output", type=Path, default=R("paper/figures")
+        "--output", type=Path, default=CH3 / "paper/figures"
     )
     parser.add_argument(
         "--vector", type=Path, help="export vector SVGs to zh and en subfolders"

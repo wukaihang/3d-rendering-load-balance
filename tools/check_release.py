@@ -13,8 +13,8 @@ import pymupdf as pdf
 
 ROOT = Path(__file__).resolve().parents[1]
 EDITIONS = {
-    "chapter3": (28, 8),
-    "appendix": (57, 9),
+    "chapter3": (29, 8),
+    "appendix": (58, 9),
     "innovation": (13, 0),
 }
 

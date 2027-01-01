@@ -16,7 +16,7 @@ import pandas as pd
 import numpy as np
 
 DOC = Path(R("paper"))
-R = Path(R("results/baselines/revision"))
+REV = Path(R("results/baselines/revision"))
 D = Path(R("results/baselines/major/derived"))
 INK = "#183553"
 TEAL = "#00766b"
@@ -78,7 +78,7 @@ def maps():
         ["历史失效", "输入变化", "局部键变化"],
         [52, 463, 167718],
     ):
-        mask = np.fromfile(R / "tiles" / fn, dtype="uint8")
+        mask = np.fromfile(REV / "tiles" / fn, dtype="uint8")
         if fn.endswith("mask"):
             assert (1 - mask).sum() == count
             data = np.repeat(np.repeat(1 - mask.reshape(34, 60), 32, 0), 32, 1)[:1080]
@@ -188,7 +188,7 @@ def diagrams():
 
 
 def paired():
-    raw = pd.read_csv(R / "rounds.csv")
+    raw = pd.read_csv(REV / "rounds.csv")
     fig, ax = plt.subplots(figsize=(8, 2.85), layout="constrained")
     names = []
     for y, (batch, trace, lab) in enumerate(
@@ -231,8 +231,8 @@ def paired():
 
 
 def coverage():
-    a = pd.read_csv(R / "pairs.csv")
-    g = pd.read_csv(R / "per_gpu.csv")
+    a = pd.read_csv(REV / "pairs.csv")
+    g = pd.read_csv(REV / "per_gpu.csv")
     s = (
         g.query("gpu>0 and batch in ['row','layer']")
         .groupby(["batch", "trace"])[["live", "change"]]

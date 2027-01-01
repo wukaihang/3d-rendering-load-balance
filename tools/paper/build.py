@@ -18,9 +18,10 @@ def call(program, *args):
 def build(out, fonts):
     out = out.resolve()
     fonts = fonts.resolve()
-    if any(
-        out == ROOT or out.is_relative_to(ROOT / d)
-        for d in ("ch3", "ch4", "tools")
+    allowed = ROOT / "ch3" / "build"
+    if out == ROOT or (
+        any(out.is_relative_to(ROOT / d) for d in ("ch3", "ch4", "tools"))
+        and not out.is_relative_to(allowed)
     ):
         raise ValueError("Choose a separate build directory")
     for font in ["sans.otf", "serif.otf"]:

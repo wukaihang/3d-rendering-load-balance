@@ -8,7 +8,7 @@
 
 | 用途 | 入口 | 阅读提示 |
 |---|---|---|
-| 学位论文 | [完整 PDF](paper/release/chapter3-with-appendix.pdf)、[第三章](paper/第三章.md)、[配套附录](paper/第三章配套附录.md)、[可编辑 Word](paper/release/chapter3.docx) | 第 3.1–3.7 节，8 幅图、28 张正文表，配套附录 A–S |
+| 学位论文 | [完整 PDF](paper/release/chapter3-with-appendix.pdf)、[第三章](paper/第三章.md)、[配套附录](paper/第三章配套附录.md)、[可编辑 Word](paper/release/chapter3.docx) | 第 3.1–3.7 节，8 幅图、28 张编号表和 1 张符号表，配套附录 A–S |
 | 章节说明 | [论文稿说明](paper/README.md)、[复现说明](docs/复现说明.md) | 论文稿维护与完整复算流程 |
 | 文献与创新 | [调研及评价](docs/literature/调研与创新性评价.md)、[证据复核](docs/literature/证据复核.md)、[完整文献库](paper/references.bib)、[文献编号对照](docs/literature/文献编号对照.csv) | 完整库含 [1]–[41] |
 | 预算比较 | [帧时与显存约束下的配置对照](docs/预算对照.html) | 对应表 3-20。在本地浏览器打开，可切换 17 条输入 |

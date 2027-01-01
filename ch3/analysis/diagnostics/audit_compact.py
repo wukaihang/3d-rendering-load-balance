@@ -203,6 +203,47 @@ def development():
     individual = group(load("E2_408", 408), "model", "trace")
     budgets = index(load("E2_budgets", 272), "model", "trace", "ms", "gb")
     require(len(individual) == 17, "individual inputs")
+    medium = individual[("REGIS", "medium")]
+    boundaries = {
+        cards: min(float(x["worst_frame"]) for x in medium if x["cards"] == cards)
+        for cards in ("1", "2", "4")
+    }
+    require(
+        (
+            isclose(boundaries["1"], 1.787341, abs_tol=1e-6)
+            and isclose(boundaries["2"], 1.032377, abs_tol=1e-6)
+            and isclose(boundaries["4"], 0.652521, abs_tol=1e-6)
+        ),
+        ("medium card boundaries", boundaries),
+    )
+    expected = {
+        ("1", "1"): set(),
+        ("1", "2"): set(),
+        ("1", "4"): {"V", "final", "finalC"},
+        ("2", "1"): {"V", "final", "finalC"},
+        ("2", "2"): {"V", "final", "finalC", "top4HC"},
+        ("2", "4"): {
+            "V",
+            "final",
+            "finalC",
+            "top4HC",
+            "list",
+            "listH",
+            "sorted",
+            "sortedH",
+        },
+    }
+    for (limit, cards), names in expected.items():
+        actual = {
+            x["method"]
+            for x in medium
+            if x["cards"] == cards and float(x["worst_frame"]) <= float(limit)
+        }
+        require(actual == names, ("medium feasibility", limit, cards, actual))
+    print(
+        "Medium 1/2 ms card boundaries and feasible sets agree:",
+        {key: round(value, 3) for key, value in boundaries.items()},
+    )
     for key, candidates in individual.items():
         require(len(index(candidates, "cards", "method")) == 24, key)
         for t in ("0", "1", "2", "5"):
