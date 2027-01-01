@@ -1,0 +1,15 @@
+index, name, memory.used [MiB], memory.total [MiB], driver_version
+0, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 595.80
+1, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 595.80
+2, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 595.80
+3, NVIDIA GeForce RTX 4090, 1 MiB, 24564 MiB, 595.80
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Mon_Mar_02_09:52:23_PM_PST_2026
+Cuda compilation tools, release 13.2, V13.2.51
+Build cuda_13.2.r13.2/compiler.37434383_0
+e101b3442251f0e7b49c5526c5a754aab15a3be89fb80d9ad6d503737a418793  E5_REGIS.trace.csv
+6c4bb244bc17d1a4a02fe65e85aa6fa4c8cbaeec18ae9e70204a1d3530c95832  models.csv
+0aa1c05b777e767adc0b4b8813212efee3fb43cfb3926f28ecff5f3632ce5b3d  library.cu
+56a57af1058478b36b86931b224e4f658f533b676389e6a03d3852783b9ce45f  experiment.py
+d43a8d3e9b73beff12d47837958af808cc25e1c62c1157ab31f72a76fc61714b  region-probe

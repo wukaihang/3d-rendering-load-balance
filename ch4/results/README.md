@@ -15,6 +15,12 @@
 | [`model-library-31/placement31/`](model-library-31/placement31/) · [`placement31-6/`](model-library-31/placement31-6/) | 31 模型、31 会话的 12 ms 与 6 ms 余量补充对照 |
 | [`model-library-31/20261231/`](model-library-31/20261231/) · [`20270101/`](model-library-31/20270101/) | 测量时的驱动源码归档与版本表 |
 
+## 补充实验记录
+
+[130 项目录 P1 校准](supplement/calibration130/)包括两副本的逐帧计时、放置、环境与摘要。[固定方法历史对照](supplement/transfer-replay/)保留原始文件摘要、36 轮汇总和其中 12 轮按模型分开的段首及更新累计计时，单位为 ns。可直接用 [transfer.py](../analysis/supplement/transfer.py) 在 CPU 上复算。
+
+补测的每批原始 ZIP 保存在 `runs/` 下。完成逐帧校验后，三策略长测导出到 `model-library-31/feedback75/`，其余各批导出到 `supplement/<批次名>/`。每批有试验配置、设备清单、会话绑定、逐轮指标、逐用户记录和原始 ZIP 的 SHA-256。迁移实验另存空闲上传计时和交接事件。复核逐帧时间与决策需要原始 ZIP，仓库中的紧凑记录支持复核逐人达标和统计汇总。见[补充实验入口](../experiments/README.md#补充实验)。
+
 ## 四卡记录
 
 | 路径 | 内容 |

@@ -17,7 +17,9 @@ from tempfile import TemporaryDirectory
 from zipfile import Path as ZipPath
 from zipfile import ZipFile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "model-library-31"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "src" / "model-library-31")
+)
 
 from experiment import BUDGET, GPUS, HERE, LENGTH, check, digest, read
 from experiment_sessions import make_sessions
@@ -180,7 +182,7 @@ def replay_gpu(archive, gpu, jobs, coeff, shifts, selected, policy, seed, steps)
     check(next(rows, None) is None, "extra output")
 
 
-def summarize(folder, row, steps, jobs, sessions, coeff):
+def summarize(folder, row, steps, jobs, sessions, coeff, include_mean=False):
     seed = int(row["seed"])
     shifts = phases(seed, row["mode"], len(sessions))
     selected = methods(row["policy"], sessions, coeff, shifts)
@@ -248,6 +250,8 @@ def summarize(folder, row, steps, jobs, sessions, coeff):
         builds=builds,
         deferred=deferred,
     )
+    if include_mean:
+        summary["mean_ms"] = statistics.mean(complete)
     return {
         k: round(v, 6) if isinstance(v, float) else v for k, v in summary.items()
     }, users
@@ -305,24 +309,62 @@ def verify(folder, partial=False):
                 "block order",
             )
             check(all(0 < int(row[f"gpu{g}"]) < limits[g] for g in GPUS), "memory")
+            # The original one-method confirmation predates mean-response reporting.
             summary, session_rows = summarize(
-                logs, row, config["steps"], jobs, sessions, coeff
+                logs,
+                row,
+                config["steps"],
+                jobs,
+                sessions,
+                coeff,
+                include_mean=config["steps"] == 3600 and len(config["policies"]) > 1,
             )
             summaries.append(summary)
             users.extend(session_rows)
     return summaries, users
 
 
+def interrupted_group(part, config, rows, keep, expected):
+    """Keep first-attempt outcomes from an interrupted, subsequently repeated seed."""
+    items = read(HERE / "models.csv")
+    coeff = costs(items)
+    sessions = make_sessions(items, layout(items, coeff, config["layout"]))
+    jobs = [[s["session"] for s in sessions if s["gpu"] == g] for g in GPUS]
+    for i in range(keep, len(rows) + 1):
+        seed, mode, policy = expected[i]
+        recorded = i < len(rows)
+        late, over, sha = "", "", ""
+        if recorded:
+            result, _ = summarize(part, rows[i], config["steps"], jobs, sessions, coeff)
+            late, over, sha = (
+                result["late"],
+                result["users_over_1pct"],
+                rows[i]["sha256"],
+            )
+        yield {
+            "source_run": part.name,
+            "source_block": i,
+            "seed": seed,
+            "mode": mode,
+            "policy": policy,
+            "status": "complete" if recorded else "incomplete",
+            "late": late,
+            "users_over_1pct": over,
+            "sha256": sha,
+            "source_index": digest(part / "blocks.csv"),
+        }
+
+
 def join_runs(destination, parts):
     """Keep the original plan and the complete prefix of each interrupted run."""
     check(not destination.exists(), f"output exists: {destination}")
     original = json.loads((parts[0] / "config.json").read_text())
-    check(
-        len(original["modes"]) == len(original["policies"]) == 1, "one block per seed"
-    )
+    per_seed = len(original["modes"]) * len(original["policies"])
+    check(per_seed > 0, "missing experimental conditions")
     stop = original["first_seed"] + original["seeds"]
     common = ["sessions.csv", *(f"{g}.inventory.csv" for g in GPUS)]
     merged = []
+    attempts = []
     with TemporaryDirectory(dir=destination.parent) as tmp:
         stage = Path(tmp) / "merged"
         stage.mkdir()
@@ -330,7 +372,7 @@ def join_runs(destination, parts):
             shutil.copyfile(parts[0] / name, stage / name)
         for part in parts:
             config = json.loads((part / "config.json").read_text())
-            first = original["first_seed"] + len(merged)
+            first = original["first_seed"] + len(merged) // per_seed
             check(
                 config == {**original, "first_seed": first, "seeds": stop - first},
                 f"unexpected continuation: {part}",
@@ -338,20 +380,34 @@ def join_runs(destination, parts):
             for name in common:
                 check(digest(part / name) == digest(stage / name), (part, name))
             rows = read(part / "blocks.csv")
-            check(0 < len(rows) <= config["seeds"], f"invalid run length: {part}")
+            expected = list(plans(config))
+            check(0 < len(rows) <= len(expected), f"invalid run length: {part}")
+            # A partial seed remains in its source directory; the next part
+            # must start by rerunning that seed with all paired policies.
+            keep = len(rows) // per_seed * per_seed
             for i, row in enumerate(rows):
                 check(
-                    int(row["block"]) == i and int(row["seed"]) == first + i,
+                    int(row["block"]) == i
+                    and (int(row["seed"]), row["mode"], row["policy"]) == expected[i],
                     (part, "unexpected seed order"),
                 )
                 block = len(merged)
                 archive = part / f"{i:04d}.zip"
                 check(digest(archive) == row["sha256"], archive)
+                if i >= keep:
+                    continue
                 shutil.copyfile(archive, stage / f"{block:04d}.zip")
                 merged.append(
                     {**row, "block": block, "source_run": part.name, "source_block": i}
                 )
-        check(len(merged) == original["seeds"], "incomplete seed list")
+            if per_seed > 1 and len(rows) < len(expected):
+                attempts.extend(interrupted_group(part, config, rows, keep, expected))
+        check(len(merged) == original["seeds"] * per_seed, "incomplete seed list")
+        if attempts:
+            with (stage / "attempts.csv").open("x") as f:
+                writer = csv.DictWriter(f, fieldnames=attempts[0], lineterminator="\n")
+                writer.writeheader()
+                writer.writerows(attempts)
         with (stage / "blocks.csv").open("x") as f:
             writer = csv.DictWriter(f, fieldnames=merged[0].keys(), lineterminator="\n")
             writer.writeheader()

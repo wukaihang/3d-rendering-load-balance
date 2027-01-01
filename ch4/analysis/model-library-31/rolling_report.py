@@ -30,6 +30,14 @@ CASES = {
     "fixed": ("fixed", 41001, 3, 180, list(MODES), list(POLICIES)),
     "balanced": ("balanced", 41001, 3, 180, list(MODES), list(POLICIES)),
     "confirm75": ("balanced", 72001, 60, 3600, ["sync75"], ["rolling"]),
+    "feedback75": (
+        "balanced",
+        87001,
+        60,
+        3600,
+        ["sync75"],
+        ["immediate", "rolling", "no_feedback"],
+    ),
     "paired": ("balanced", 83001, 20, 180, list(MODES), ["immediate", "rolling"]),
     "ablation": (
         "balanced",
@@ -147,6 +155,12 @@ def check_ticks(folder, summaries):
         )
 
 
+def record_names(folder, case):
+    if case == "feedback75" and (folder / "attempts.csv").is_file():
+        return [*FILES, "attempts.csv"]
+    return FILES
+
+
 def export(folder, case):
     dest = ROOT / case
     items = read(HERE / "models.csv")
@@ -156,7 +170,7 @@ def export(folder, case):
         archive = folder / f"{int(r['block']):04d}.zip"
         check(digest(archive) == r["sha256"], archive)
     files = {}
-    for name in FILES:
+    for name in record_names(folder, case):
         data = (folder / name).read_bytes()
         if name == "users.csv":
             name += ".gz"
@@ -190,7 +204,10 @@ def export(folder, case):
 def checked(case, items, coeff, raw=None):
     folder = raw or ROOT / case
     if not raw:
-        names = ["users.csv.gz" if n == "users.csv" else n for n in FILES]
+        names = [
+            "users.csv.gz" if n == "users.csv" else n
+            for n in record_names(folder, case)
+        ]
         if case in WITH_LOGS:
             names.append("blocks.zip")
         check(
@@ -278,6 +295,13 @@ def checked(case, items, coeff, raw=None):
         )
         total, peak = float(row["service_ms"]), float(row["max_worker_ms"])
         check(0 < peak <= total <= len(GPUS) * peak, "worker time")
+        if case == "feedback75":
+            check(
+                total / int(row["frames"])
+                <= float(row["mean_ms"])
+                <= float(row["max_ms"]),
+                "mean response",
+            )
         check(
             0
             <= int(row["deferred"])
@@ -518,6 +542,24 @@ def report(cases):
                 print_records("first_frame", synchronous_budget(coeff))
             print_records("timing", paired_timing(rows, case))
             continue
+        if case == "feedback75":
+            for policy in CASES[case][-1]:
+                subset = [r for r in rows if r["policy"] == policy]
+                passed = sum(not int(r["users_over_1pct"]) for r in subset)
+                print(
+                    case,
+                    policy,
+                    passed,
+                    "/",
+                    len(subset),
+                    "lower",
+                    round(lower_bound(passed, len(subset)), 6),
+                    "late",
+                    sum(int(r["late"]) for r in subset),
+                    "worst",
+                    max(int(r["worst_late"]) for r in subset),
+                )
+            continue
         if case == "confirm75":
             passed = sum(not int(r["users_over_1pct"]) for r in rows)
             print(
@@ -580,4 +622,7 @@ if __name__ == "__main__":
     if args.export:
         check(bool(args.case), "specify --case to save results")
         export(args.export, args.case)
-    report([args.case] if args.case else CASES)
+    if args.case:
+        report([args.case])
+    else:
+        report([c for c in CASES if c != "feedback75" or (ROOT / c).exists()])

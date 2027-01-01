@@ -9,6 +9,7 @@
 | 实验 | 测量与复算入口 | 记录 |
 |---|---|---|
 | 62 会话滚动调度 | [rolling.py](../src/model-library-31/rolling.py)、[rolling.cu](../src/model-library-31/rolling.cu)、[verify_rolling.py](../tests/model-library-31/verify_rolling.py) | [results/model-library-31/](../results/model-library-31/) |
+| [补充实验](../docs/补充实验.md) | [串行入口](supplement.py)、[工作负载](../src/supplement/design.py)、[逐帧复算](../tests/supplement/verify_study.py)、[迁移核验](../tests/supplement/verify_migration.py) | [results/supplement/](../results/supplement/) |
 | 31 用户放置对照 | [experiment.py](../src/model-library-31/experiment.py)、[verify.py](../tests/model-library-31/verify.py) | [placement31](../results/model-library-31/placement31/)、[placement31-6](../results/model-library-31/placement31-6/) |
 | 四卡区间核验 | [run_ranges.py](../src/verification/run_ranges.py)、[verify_ranges.py](../src/verification/verify_ranges.py) | [results/verification/](../results/verification/) |
 | 联合放置 | [joint_placement.py](../src/verification/joint_placement.py)、[joint_replay.py](../src/verification/joint_replay.py) | [joint.csv](../results/verification/joint.csv)、[joint-replay](../results/verification/joint-replay/) |
@@ -122,6 +123,51 @@ python3 -B ch4/tests/model-library-31/verify_rolling.py runs/joined --parts runs
 62 会话长测结束后，修正了独立的 31 用户放置函数，并在该程序中记录余量。62 会话驱动中也将配置字典改为字面量写法。两份测量时的原始程序以 gzip 保存，复核时按[版本表](../results/model-library-31/20261231/versions.csv)分别比对原程序与当前程序。62 会话实验使用 `experiment_sessions.py` 中的分配方法。配对复测使用更正后的驱动，CUDA 可执行文件与原三轮短测相同。
 
 消融使用新编译的四卡程序，重测前须重新编译。消融前的驱动和 CUDA 源码按[第二份版本表](../results/model-library-31/20270101/versions.csv)归档。核验时按整批版本回溯，校准、轨迹、渲染器与模型清单仍按原始摘要核对。本次消融保存在 `runs/rolling-ablation-20270101`，完成逐帧复算后通过 `rolling_report.py --case ablation --export runs/rolling-ablation-20270101` 归档。
+
+### 补充实验
+
+在仓库根目录执行。以下命令使用已保存的 P1 校准。三策略长测复用上文的 `runs/ch4-rolling`。后续各批默认从 `/tmp/ch3` 读取荷兰模型，从 `runs/region-library` 读取其余 128 个瑞士窗口。驱动按[清单](../src/model-library/models.csv)核对几何 SHA-256。测量前分别在两种投影、180 个编辑位置核对单键起始、单键更新、切换建表和候选表更新，每个会话执行 1,440 次图像比对。
+
+```bash
+python3 -B ch4/tests/supplement/check_design.py
+python3 -B ch4/analysis/supplement/transfer.py
+nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Xcompiler=-ffp-contract=off -Ich3/src/renderer -Ich3/src/clipping ch4/src/supplement/worker.cu -o runs/ch4-supplement
+nvcc -O3 -std=c++17 -arch=sm_89 --fmad=false -Xcompiler=-ffp-contract=off -Ich3/src/renderer -Ich3/src/clipping ch4/src/supplement/migration.cu -o runs/ch4-move
+python3 -B -u ch4/src/model-library-31/rolling.py runs/repeat-feedback --worker runs/ch4-rolling --layout balanced --steps 3600 --first-seed 87001 --seeds 60 --modes sync75 --policies immediate rolling no_feedback
+python3 -B -u ch4/experiments/supplement.py runs/repeat-supplement --feedback runs/repeat-feedback
+```
+
+串行入口用于首次采集并归档，目标批次目录必须是新目录。若长测仍在运行，可在最后一行加 `--after-pid` 和长测 Python 进程号，按实际进程退出时间接续。长测逐帧复核后，依次采集 `duration`、`coarse`、`margin`、`cross`、`basin`、`catalog`、`migration`、`fine`、`boundary`、`capacity`、`margin-long`。加 `--only` 可以指定其中的批次。段长、粗扫、完整目录和迁移先用单独种子试跑，试跑数据保存在名称以 `-pilot` 结尾的目录。每批完成后校验逐帧记录并导出紧凑归档。每批的 `-tables` 目录保存汇总表与配对差。遇到错误时记录失败批次，继续其他可独立执行的批次。导出时若发现已有归档内容不同，程序会停止该批的导出。
+
+本次三策略长测原始目录为 `runs/ch4-feedback-long-20270101`，首次段长试跑在 `runs/ch4-supplement-20270101/duration-pilot`。长测中断后从首个缺少策略的种子起重测整组，向串行入口提供原始目录和同一可执行文件，程序用上文的 `--parts` 合并。续测和后续批次位于 `runs/ch4-series-20270101`，队列进度在 `runs/ch4-series-20270101.log`，各批另有同名日志。
+
+本次恢复使用下列命令。第一行启动续测，后两行用于只读核对。长测的临时统计只取已经完成的三策略配对组。
+
+```bash
+python3 -B -u ch4/experiments/supplement.py runs/ch4-series-20270101 --feedback runs/ch4-feedback-long-20270101 --feedback-worker runs/ch4-rolling-ablation
+python3 -B ch4/analysis/supplement/report.py feedback75 --partial runs/ch4-feedback-long-20270101 runs/ch4-series-20270101/feedback75-restart-87036
+python3 -B ch4/tests/supplement/verify_study.py runs/ch4-supplement-20270101/duration-pilot --partial
+```
+
+单批独立复测可直接运行测量、复算程序。以下例子把输出留在新目录中。普通批次从中断恢复时，向 `measure.py` 传入 `--resume-from 原始目录`，输出指向另一个新目录。程序复核环境、输入、绑定及计时摘要，只复制完整种子。热点迁移整批重跑。
+
+```bash
+python3 -B -u ch4/src/supplement/measure.py duration runs/repeat-duration
+python3 -B ch4/tests/supplement/verify_study.py runs/repeat-duration
+python3 -B -u ch4/src/supplement/migration.py runs/repeat-migration
+python3 -B ch4/tests/supplement/verify_migration.py runs/repeat-migration
+```
+
+首次归档给复算命令加 `--export`。细扫、边界复测和容量确认的 `--sizes` 分别由 `capacity.py fine`、`capacity.py boundary`、`capacity.py capacity` 给出，串行入口会读取并校验所依赖的开发批次。以下命令使用已归档批次，无需 GPU。
+
+```bash
+python3 -B ch4/analysis/supplement/capacity.py fine
+python3 -B ch4/analysis/supplement/report.py feedback75
+python3 -B ch4/analysis/supplement/report.py duration
+python3 -B ch4/analysis/supplement/report.py migration
+```
+
+历史参数对照可用 `python3 -B ch4/analysis/supplement/transfer.py --extract runs/multimodel-130-20261231` 从原始日志重新提取。程序先检查旧驱动和全部 36 轮原始记录，再复核 12 轮固定方法对照的绑定、帧数和累计服务时间。重绘使用 `python3 -B ch4/analysis/supplement/plot_transfer.py --font /path/to/NotoSansCJKsc-Regular.otf`。
 
 ### 31 模型、31 会话的补充对照
 

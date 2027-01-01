@@ -23,5 +23,7 @@ check:
 	cd $(HERE) && python3 -B analysis/model-library-31/rolling_report.py
 	cd $(HERE) && python3 -B tests/model-library-31/verify_rolling.py results/model-library-31/paired
 	cd $(HERE) && python3 -B tests/model-library-31/verify_rolling.py results/model-library-31/ablation
+	cd $(HERE) && python3 -B tests/supplement/check_design.py
+	cd $(HERE) && python3 -B analysis/supplement/transfer.py
 	cd $(HERE) && FEASIBLE_MARGIN=12 $(CHECK_31) results/model-library-31/placement31 $(POLICIES_31)
 	cd $(HERE) && FEASIBLE_MARGIN=6 $(CHECK_31) results/model-library-31/placement31-6 $(POLICIES_31)
