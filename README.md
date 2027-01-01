@@ -5,6 +5,7 @@
 - [ch3/](ch3/)：第三章论文稿、配套附录、渲染代码、正式测量、对照实验与复算程序。
 - [ch4/](ch4/)：第四章研究文档、论文物料、实验代码、测量记录与核验程序，按 `paper/`、`docs/`、`src/`、`experiments/`、`results/`、`analysis/`、`tests/` 分开放置。
 - [tools/](tools/)：第三章文稿排版与交付件核验工具。
+- [docs/](docs/)：当前汇总的硕士学位论文全文工作稿，含第一至五章；第四章已写入方法与已完成实验，待补确认见正文 4.5.9 节，另有统一的 Word/PDF 预览。
 
 ## 第三章　面向交互式地层裁剪的多 GPU 增量可见性维护方法
 
@@ -13,14 +14,14 @@
 - **计算与通信。** 五条四卡对照轨迹中，单键联合方法相对全绘制基线 V 节省 10.04%–31.98% 的整段时间。见[第三章表 3-10](ch3/paper/第三章.md)及[同轮记录](ch3/results/tables/diagnostics/m4_rounds.csv)。
 - **重绘范围与裁剪下界。** 固定编号差分传输后，选择性重绘相对输入变化重绘节时 25.68%–41.83%。在八个固定视图中，逐像素链表启用裁剪下界后节时 4.59%–23.26%。G1 低倍率下的有序连续表有一组增时 1.19%。见[第三章表 3-9 和表 3-11](ch3/paper/第三章.md)及[实测记录恢复方法](ch3/docs/复现说明.md#24-四卡补充实验-s1-与-s2)。
 - **跨卡数预选。** 在 E2 上固定规则后，E5 用 72 个条件检验 24 种配置。严格规则命中 34 个整段最优配置，49 个条件的损失不超过 5%，平均损失为 5.930%。72 个条件共用 12 种决策输入。见[分项成绩](ch3/results/tables/validation/E5_primary.csv)和[区域差异](ch3/results/tables/validation/E5_regions.csv)。
-- **慢帧与资源约束。** 同一选择只命中 8 个最长帧最优配置。2 ms 上限且不限制显存时有 7 个条件超限。见[预算明细](ch3/results/tables/validation/E5_budget_cases.csv)及[反例](ch3/results/tables/validation/E5_exceed_2ms.csv)。这些结果不能保证未知轨迹下的每帧时限。
+- **慢帧与资源约束。** 同一选择只命中 8 个最长帧最优配置。2 ms 上限且不限制显存时有 7 个条件超限。在 1 ms 硬预算下，REGIS II 中频的 24 项配置只有 3 项四卡配置可行；双卡进入可行集约需 1.032 ms，单卡约需 1.787 ms，因此四卡真正必要的区间在约 1.032 ms 以下。这不支持“60 Hz 必须多卡”的结论。见[预算明细](ch3/results/tables/validation/E5_budget_cases.csv)及[反例](ch3/results/tables/validation/E5_exceed_2ms.csv)。这些结果不能保证未知轨迹下的每帧时限。
 
 ## 第四章　面向多用户地质模型交互渲染的视图状态放置与帧时约束调度
 
-第四章研究多用户同时换视图时，如何放置模型副本、分配建表机会并满足每位用户的帧时约束。[多模型负载均衡实测](ch4/docs/多模型负载均衡.md)让 31 个模型的 62 个会话都参与渲染，比较五档同步负载下的单键、候选表和逐周期调度。每个模型在两卡各有一个副本。四卡热点模型另测按裁剪范围分段、双覆盖、逐卡显存配额和到达准入，130 项目录用于规模与放置对照。
+第四章研究多用户同时换视图时，如何放置模型副本、分配建表机会并满足每位用户的帧时约束。[第四章工作稿](ch4/paper/第四章.md)给出可胜区间、四卡双覆盖、多用户联合放置、逐周期建表和准入的方法与已完成实验。[多模型负载均衡实测](ch4/docs/多模型负载均衡.md)让 31 个模型的 62 个会话都参与渲染，比较五档同步负载下的单键、候选表和逐周期调度。每个模型在两卡各有一个副本。四卡热点模型另测按裁剪范围分段、双覆盖、逐卡显存配额和到达准入，130 项目录用于规模与放置对照。
 
 - [研究方案](ch4/docs/研究方案.md) · [相关工作](ch4/docs/相关工作.md) · [实验设计](ch4/docs/实验设计.md) · [四卡实测](ch4/docs/四卡实测.md) · [双历史对照](ch4/docs/历史图块判定.md)
-- [参考文献](ch4/paper/references.bib) · [调度决策图](ch4/paper/figures/调度决策.svg) · [模型库清单](ch4/src/model-library/models.csv)
+- [第四章正文](ch4/paper/第四章.md) · [参考文献](ch4/paper/references.bib) · [调度决策图](ch4/paper/figures/调度决策.svg) · [模型库清单](ch4/src/model-library/models.csv)
 - [同步比例与滚动建表](ch4/paper/figures/同步比例与滚动建表.svg) · [全同步建表时序](ch4/paper/figures/全同步建表时序.svg) · [建表时机配对复测](ch4/paper/figures/建表时机配对复测.svg) · [62 会话长测记录](ch4/results/model-library-31/confirm75/)
 - [高同步调度消融](ch4/paper/figures/逐周期调度消融.svg) · [240 轮原始记录](ch4/results/model-library-31/ablation/) · [联合放置明细](ch4/results/verification/joint.csv) · [热点模型四卡回放](ch4/results/verification/joint-replay/)
 - [成批准入与老用户记录](ch4/results/verification/pool-replay/) · [持续到达与表池准入](ch4/paper/figures/持续到达与表池准入.svg) · [同名单复测记录](ch4/results/verification/stream-replay/)
@@ -56,12 +57,13 @@ make -C ch4 check
 | [ch3/analysis/](ch3/analysis/) | [正式评分](ch3/analysis/validation/)、[开发集与诊断](ch3/analysis/diagnostics/)、[基线归约](ch3/analysis/baselines/) |
 | [ch3/tests/](ch3/tests/) · [tools/](tools/) | CPU 反例、完整性检查、图文排版、交付件核验 |
 | [ch4/](ch4/) | 第四章全部材料，详见[章节说明](ch4/README.md) |
-| [ch4/paper/](ch4/paper/) | 第四章[参考文献](ch4/paper/references.bib)与[插图](ch4/paper/figures/) |
+| [ch4/paper/](ch4/paper/) | 第四章[正文](ch4/paper/第四章.md)、[参考文献](ch4/paper/references.bib)与[插图](ch4/paper/figures/) |
 | [ch4/docs/](ch4/docs/) | 第四章研究方案、相关工作、实验设计及实测文档 |
 | [ch4/src/](ch4/src/) | 第四章[模型库](ch4/src/model-library/)、[31 模型调度](ch4/src/model-library-31/)、[四卡核验](ch4/src/verification/)源码 |
 | [ch4/experiments/](ch4/experiments/) | 第四章重测与复算入口，见[实验入口](ch4/experiments/README.md) |
 | [ch4/results/](ch4/results/) | 第四章[31 模型记录](ch4/results/model-library-31/)与[四卡记录](ch4/results/verification/)，见[结果说明](ch4/results/README.md) |
 | [ch4/analysis/](ch4/analysis/) · [ch4/tests/](ch4/tests/) | 第四章统计复算、绘图与 CPU 核验 |
+| [docs/](docs/) | 硕士学位论文工作稿、第三章合入的附录、统一参考文献、图占位与排版源文件，见[论文说明](docs/README.md) |
 
 ## 重绘、排版与真机重测
 

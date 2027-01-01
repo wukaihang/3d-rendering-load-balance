@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Assemble the full master's-thesis Markdown from chapter sources.
 
-Chapter 3 and its companion appendix are read from the existing ch3 paper
-directory.  They are copied into the thesis text with local repository links
-removed; neither file is modified.  Chapter 4 is intentionally only a
-placeholder.  References 42--76 are generated from the chapter 4 bibliography,
-with its duplicate of chapter 3's Li et al. entry removed.
+Chapter 3, its companion appendix and Chapter 4 are read from the existing
+chapter paper directories.  They are copied into the thesis text with local
+repository links removed; those files are not modified.  References 42--76 are
+generated from the Chapter 4 bibliography, with its duplicate of Chapter 3's
+Li et al. entry removed.
 """
 
 from __future__ import annotations
@@ -26,7 +26,11 @@ def read(name: str) -> str:
 
 def strip_local_links(text: str) -> str:
     """Keep image links and external links; unwrap links to local files."""
-    pattern = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)")
+    # Keep the match on one line.  A display formula such as
+    # ``J_f=[h_f,\beta_f)`` contains an unmatched square bracket; allowing a
+    # newline in the label would turn the next image into a "local link" and
+    # drop its path.
+    pattern = re.compile(r"(?<!!)\[([^\]\n]+)\]\(([^)\n]+)\)")
 
     def repl(match: re.Match[str]) -> str:
         label, target = match.group(1), match.group(2)
@@ -48,6 +52,12 @@ def chapter3_parts() -> tuple[str, str, list[str]]:
     if len(refs) != 41:
         raise RuntimeError(f"expected 41 chapter-3 references, found {len(refs)}")
     return main.rstrip() + "\n", "", refs
+
+
+def chapter4_parts() -> str:
+    raw = (ROOT / "ch4/paper/第四章.md").read_text(encoding="utf-8")
+    body = strip_local_links(raw)
+    return body.rstrip() + "\n"
 
 
 def appendix_part() -> str:
@@ -166,7 +176,7 @@ def figure_prompt_index() -> str:
     result.append(
         "以下提示词对应正文中尚未生成的示意图。生成后请按对应编号替换正文中的"
         "“图 X-X（待生成）”占位块，并在图下补写正式图题；第 3 章的 8 幅正文图和"
-        "附录的 9 幅图已有实际图片，不在此列。"
+        "附录的 9 幅图以及第 4 章的 6 幅图已有实际图片，不在此列。"
     )
     result.append("")
     pattern = re.compile(
@@ -176,7 +186,6 @@ def figure_prompt_index() -> str:
     for part in [
         "docs/src/01_chapter1.md",
         "docs/src/02_chapter2.md",
-        "docs/src/04_chapter4.md",
         "docs/src/05_chapter5.md",
     ]:
         text = (ROOT / part).read_text(encoding="utf-8")
@@ -193,7 +202,7 @@ def main() -> None:
     front = read("00_frontmatter.md").rstrip()
     ch1 = read("01_chapter1.md").rstrip()
     ch2 = read("02_chapter2.md").rstrip()
-    ch4 = read("04_chapter4.md").rstrip()
+    ch4 = chapter4_parts().rstrip()
     ch5 = read("05_chapter5.md").rstrip()
     endmatter = read("90_endmatter.md").rstrip()
     ch3, _, refs3 = chapter3_parts()
