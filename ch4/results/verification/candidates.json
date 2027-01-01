@@ -1,0 +1,76 @@
+{
+  "models": {
+    "REGIS": "4498d9f15a7848a6bbe14afa3b3a3543c827acd5d1603f8e6321bbae58207477",
+    "G_08_01": "87cc1cf4f012c8a5a052318904657c994981507ec74bc965847bf1d0be949220"
+  },
+  "sources": {
+    "ch4/src/verification/candidate_control.cu": "7e0cfaf0d451509f90d6d9d1a11e63bd01602ede927568fe40d1351db89d8f55",
+    "ch4/src/verification/range_core.cuh": "438d75ae3a2f42c1f41ce8959c165cce4bebe426a2511c0b2961bc982cbc4eef",
+    "ch3/results/validation/design/E5_REGIS.trace.csv": "e101b3442251f0e7b49c5526c5a754aab15a3be89fb80d9ad6d503737a418793",
+    "ch4/results/verification/events.csv": "b5522e82172cf6b9a49aee35233653c31c1400487c8099458e94b56ed468045b",
+    "ch4/src/verification/run_ranges.py": "936cc8704abda447ec3cc7b334a42c14ff9c64c76505f78ac186b8b51eadffd8",
+    "ch3/src/clipping/affected.cuh": "d1218ec9ff335b2622dcdd21f1547f8048a2186faa6e7e462fb5b9a8305be6ee",
+    "ch3/src/clipping/cag_audit.cuh": "6a6c13e800bc914facfc97a999f29c493df0803694a70e33f726b37a27c19337",
+    "ch3/src/clipping/cag_bench.cu": "ae6db8455efa83e26a43e4db9183a4601067b851bd76bf4837ca23703270ab09",
+    "ch3/src/clipping/cag_endpoints.cu": "9c3f0eeddf9085c00eb19ea2cd2f2ed69df42dbc69895bd7e752a78032559fbb",
+    "ch3/src/clipping/cag_feedback.cu": "682701577d64147f5740e1a9099d05c23ffcf459e90ab0dfe0ed02c0b665099e",
+    "ch3/src/clipping/cag_quantiles.cu": "f629ab1920f3259f1fd0a8890e07e293395eeb4bd1866712f4a0c867a567dddc",
+    "ch3/src/clipping/cag_replay.cuh": "48e012f8204e35f83b33267b928a53a5d699a77782e87e75e2f6c91bebb221e7",
+    "ch3/src/clipping/cag_resource.cu": "99733a556b3efab5f818f68dcf1c5f005b00ddef1de9bc368c58e9a2a504946f",
+    "ch3/src/clipping/cag_visibility.cu": "22822ce0c0a29141c8d757815914c4684e9ef652cafdc20ec2cf4066e932a7d3",
+    "ch3/src/clipping/coord.cu": "fed3bc37144918c07b5c1950c870441385824b13d0abfb39b90ce19f56be5a48",
+    "ch3/src/clipping/incremental.cuh": "9d7d89e6addd868a6bddfe189028a6e64c66ff9590259b4f2c7f80ff928ae838",
+    "ch3/src/clipping/major_bands.cuh": "232f4f8da0624bc727e893f94accf176c0da763496f7c676d6b6cd9f03640a47",
+    "ch3/src/clipping/major_compact.cuh": "8dfb790b2df5940341939f7701be3719d521e46fb2c7f0d6ef3ceedf0aa2bce6",
+    "ch3/src/clipping/major_direct.cuh": "5dcc884826a4372a65d0efea8c31790bf1294b80533a24bb4c2ba90c75476228",
+    "ch3/src/clipping/major_equivalence.cu": "3af684a944cc788b1b5fa9f27466eb93b21c81fdb640624af71599760d858153",
+    "ch3/src/clipping/major_layout.cuh": "0b82ac40c4a08a61b539f51222f3288cc7221fce68520999f97da7a1509c9747",
+    "ch3/src/clipping/major_reset.cu": "8613e05e1552210090e10a4ddbf0e9332d1879edfbbdbacf2b4de8e06c3644a0",
+    "ch3/src/clipping/major_sorted.cuh": "a5c66a909bea833a2994ff8c11b87ab0b296c972bfee4232db575c0e65f5f605",
+    "ch3/src/clipping/major_top.cuh": "4e9cb864592736423617018db492939e6e8e35b45b7bff437d2f8e652bb25ccc",
+    "ch3/src/clipping/revision.cuh": "bda56216a31a3b2db50774d0feee30ba02da9b2b4dc9183884aee357c7cb914d",
+    "ch3/src/renderer/pack.cuh": "32f3c927b338ff46bd3d82a3ee4f87b8ee1dc686a45379b40c68b631a5ac9eac",
+    "ch3/src/renderer/transfer.cuh": "0ccac53c6a32a06ff1f7e86dea4836f4a1ddff776145834ef3be8e61226927fe",
+    "ch3/src/renderer/whole.cu": "ca54d21447f30f0499dceb456439ecba19ee4d765cea53045bdc2d78ee4d51d2",
+    "ch3/src/renderer/whole.cuh": "5dc5a3aedf0e99da75fe0acf8ffb16db9ddfcc6ab6166ac811d79d131cbf8eca",
+    "ch3/src/renderer/certificate.hpp": "7fec635ae74b0614be8d35d216dc62f76e353f9f1a609acad6e8b785327cb075",
+    "ch3/src/renderer/geometry.hpp": "dc69afa9ed6caacbbab5f62cf1c1c3db11d317f75a369867f0ecb88ff3ec500b"
+  },
+  "flags": [
+    "-O3",
+    "-std=c++17",
+    "-arch=sm_89",
+    "--fmad=false",
+    "-Xcompiler=-ffp-contract=off",
+    "-Isrc/renderer",
+    "-Isrc/clipping",
+    "-Isrc/reset"
+  ],
+  "compiler": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Mon_Mar_02_09:52:23_PM_PST_2026\nCuda compilation tools, release 13.2, V13.2.51\nBuild cuda_13.2.r13.2/compiler.37434383_0\n",
+  "binary": "1c77a458a74c1c2174171c73200703ff6c7d644af441383e17fb0a0183e28f7f",
+  "cards": "0, NVIDIA GeForce RTX 4090, 1, 24564, 595.80\n1, NVIDIA GeForce RTX 4090, 1, 24564, 595.80\n2, NVIDIA GeForce RTX 4090, 1, 24564, 595.80\n3, NVIDIA GeForce RTX 4090, 1, 24564, 595.80\n",
+  "audits": {
+    "REGIS": [
+      "0 P1 0 images=540 wide=2 mismatches=0",
+      "P1 90 images=540 wide=2 mismatches=0",
+      "1 P4 0 images=540 wide=2 mismatches=0",
+      "P4 90 images=540 wide=2 mismatches=0",
+      "2 Q1 0 images=540 wide=2 mismatches=0",
+      "Q1 90 images=540 wide=2 mismatches=0",
+      "3 Q4 0 images=540 wide=2 mismatches=0",
+      "Q4 90 images=540 wide=2 mismatches=0"
+    ],
+    "G_08_01": [
+      "0 P1 0 images=540 wide=2 mismatches=0",
+      "P1 90 images=540 wide=2 mismatches=0",
+      "1 P4 0 images=540 wide=2 mismatches=0",
+      "P4 90 images=540 wide=2 mismatches=0",
+      "2 Q1 0 images=540 wide=2 mismatches=0",
+      "Q1 90 images=540 wide=2 mismatches=0",
+      "3 Q4 0 images=540 wide=2 mismatches=0",
+      "Q4 90 images=540 wide=2 mismatches=0"
+    ]
+  },
+  "height_order": "511ddbab402bf6ce73bbc6995cc675df35ba75d09d44ffdca3d1f5438205d586",
+  "records": "d37fd7944b58a7f148f7f6e7bf768f373566eff02f8b0b53a47ef171c8a8083e"
+}

@@ -3,7 +3,7 @@
 移动裁剪平面或切换地层显隐时，哪些可见性信息能够复用？本仓库面向中国地质大学（武汉）计算机专业硕士学位论文写作，按章节组织学位论文材料：
 
 - [ch3/](ch3/)：第三章论文稿、配套附录、渲染代码、正式测量、对照实验与复算程序。
-- [ch4/](ch4/)：第四章研究文档、文献物料和实验代码，按 `docs/`、`materials/`、`code/` 分开放置。
+- [ch4/](ch4/)：第四章研究文档、论文物料、实验代码、测量记录与核验程序，按 `paper/`、`docs/`、`src/`、`experiments/`、`results/`、`analysis/`、`tests/` 分开放置。
 - [tools/](tools/)：第三章文稿排版与交付件核验工具。
 
 ## 第三章　面向交互式地层裁剪的多 GPU 增量可见性维护方法
@@ -20,10 +20,11 @@
 第四章研究多用户同时换视图时，如何放置模型副本、分配建表机会并满足每位用户的帧时约束。[多模型负载均衡实测](ch4/docs/多模型负载均衡.md)让 31 个模型的 62 个会话都参与渲染，比较五档同步负载下的单键、候选表和逐周期调度。每个模型在两卡各有一个副本。四卡热点模型另测按裁剪范围分段、双覆盖、逐卡显存配额和到达准入，130 项目录用于规模与放置对照。
 
 - [研究方案](ch4/docs/研究方案.md) · [相关工作](ch4/docs/相关工作.md) · [实验设计](ch4/docs/实验设计.md) · [四卡实测](ch4/docs/四卡实测.md) · [双历史对照](ch4/docs/历史图块判定.md)
-- [参考文献](ch4/materials/参考文献.bib) · [调度决策图](ch4/materials/调度决策.svg) · [模型库清单](ch4/code/model-library/models.csv)
-- [同步比例与滚动建表](ch4/materials/同步比例与滚动建表.svg) · [全同步建表时序](ch4/materials/全同步建表时序.svg) · [建表时机配对复测](ch4/materials/建表时机配对复测.svg) · [62 会话长测记录](ch4/code/model-library-31/实测/confirm75/)
-- [高同步调度消融](ch4/materials/逐周期调度消融.svg) · [240 轮原始记录](ch4/code/model-library-31/实测/ablation/) · [联合放置明细](ch4/code/verification/区间实测/joint.csv) · [热点模型四卡回放](ch4/code/verification/区间实测/joint-replay/)
-- [成批准入与老用户记录](ch4/code/verification/区间实测/pool-replay/) · [持续到达与表池准入](ch4/materials/持续到达与表池准入.svg) · [同名单复测记录](ch4/code/verification/区间实测/stream-replay/)
+- [参考文献](ch4/paper/references.bib) · [调度决策图](ch4/paper/figures/调度决策.svg) · [模型库清单](ch4/src/model-library/models.csv)
+- [同步比例与滚动建表](ch4/paper/figures/同步比例与滚动建表.svg) · [全同步建表时序](ch4/paper/figures/全同步建表时序.svg) · [建表时机配对复测](ch4/paper/figures/建表时机配对复测.svg) · [62 会话长测记录](ch4/results/model-library-31/confirm75/)
+- [高同步调度消融](ch4/paper/figures/逐周期调度消融.svg) · [240 轮原始记录](ch4/results/model-library-31/ablation/) · [联合放置明细](ch4/results/verification/joint.csv) · [热点模型四卡回放](ch4/results/verification/joint-replay/)
+- [成批准入与老用户记录](ch4/results/verification/pool-replay/) · [持续到达与表池准入](ch4/paper/figures/持续到达与表池准入.svg) · [同名单复测记录](ch4/results/verification/stream-replay/)
+- [实验入口](ch4/experiments/README.md) · [结果说明](ch4/results/README.md)
 - [章节说明](ch4/README.md)
 
 ## 从干净检出开始
@@ -54,9 +55,13 @@ make -C ch4 check
 | [ch3/results/](ch3/results/) | [正式批次](ch3/results/validation/)、[论文使用的基线](ch3/results/baselines/)、[分析表](ch3/results/tables/)和[工作簿](ch3/results/results.xlsx) |
 | [ch3/analysis/](ch3/analysis/) | [正式评分](ch3/analysis/validation/)、[开发集与诊断](ch3/analysis/diagnostics/)、[基线归约](ch3/analysis/baselines/) |
 | [ch3/tests/](ch3/tests/) · [tools/](tools/) | CPU 反例、完整性检查、图文排版、交付件核验 |
+| [ch4/](ch4/) | 第四章全部材料，详见[章节说明](ch4/README.md) |
+| [ch4/paper/](ch4/paper/) | 第四章[参考文献](ch4/paper/references.bib)与[插图](ch4/paper/figures/) |
 | [ch4/docs/](ch4/docs/) | 第四章研究方案、相关工作、实验设计及实测文档 |
-| [ch4/materials/](ch4/materials/) | 第四章参考文献与调度决策图 |
-| [ch4/code/](ch4/code/) | 第四章模型库代码、验证程序与已保存的验证记录 |
+| [ch4/src/](ch4/src/) | 第四章[模型库](ch4/src/model-library/)、[31 模型调度](ch4/src/model-library-31/)、[四卡核验](ch4/src/verification/)源码 |
+| [ch4/experiments/](ch4/experiments/) | 第四章重测与复算入口，见[实验入口](ch4/experiments/README.md) |
+| [ch4/results/](ch4/results/) | 第四章[31 模型记录](ch4/results/model-library-31/)与[四卡记录](ch4/results/verification/)，见[结果说明](ch4/results/README.md) |
+| [ch4/analysis/](ch4/analysis/) · [ch4/tests/](ch4/tests/) | 第四章统计复算、绘图与 CPU 核验 |
 
 ## 重绘、排版与真机重测
 
