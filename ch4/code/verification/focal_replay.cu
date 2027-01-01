@@ -42,7 +42,7 @@ struct Packed {
         entries.resize(n);
         offsets.resize(N + 1);
         low.resize(N);
-        CU(cudaMemcpy(entries.data(), t.pool, 16ull * n, cudaMemcpyDeviceToHost));
+        if (n) CU(cudaMemcpy(entries.data(), t.pool, 16ull * n, cudaMemcpyDeviceToHost));
         CU(cudaMemcpy(offsets.data(), t.offset, 4ull * (N + 1), cudaMemcpyDeviceToHost));
         CU(cudaMemcpy(low.data(), t.low, 4ull * N, cudaMemcpyDeviceToHost));
     }
@@ -50,7 +50,8 @@ struct Packed {
         auto *pool = static_cast<Fragment *>(ptr);
         auto *prefix = reinterpret_cast<unsigned *>(pool + entries.size());
         auto *minimum = prefix + N + 1;
-        CU(cudaMemcpy(pool, entries.data(), 16ull * entries.size(), cudaMemcpyHostToDevice));
+        if (!entries.empty())
+            CU(cudaMemcpy(pool, entries.data(), 16ull * entries.size(), cudaMemcpyHostToDevice));
         CU(cudaMemcpy(prefix, offsets.data(), 4ull * offsets.size(), cudaMemcpyHostToDevice));
         CU(cudaMemcpy(minimum, low.data(), 4ull * low.size(), cudaMemcpyHostToDevice));
         return {prefix, pool, minimum};
@@ -235,6 +236,33 @@ struct Batch {
     }
 };
 
+void assignWork(Batch &batch, Slot *slots, const vector<Sequence> &seqs,
+                const vector<Edges> &edges, const vector<int> &cuts, Layout layout,
+                int mode, bool staggered, int tick) {
+    batch.count.fill(0);
+    for (int j = 0; j < batch.users; ++j) {
+        int u = (tick + j) % batch.users;
+        int view = u % 4;
+        int frame = (tick + (staggered ? u * replaySteps / batch.users : 0)) % replaySteps;
+        int camera = frame % segmentFrames;
+        int idx = edges[view].bin<false>(seqs[view].cams[camera].d);
+        int best = -1, available = 0;
+        for (int k = 0; k < width; ++k) {
+            int g = (tick + j + k) % width;
+            const auto &s = slots[g].cache[u];
+            if (!s.base || idx < s.left || idx >= s.right) continue;
+            if (layout == Restricted && bool(pair_mask(u, mode) & (1 << g)) != (idx < cuts[view]))
+                continue;
+            ++available;
+            if (best < 0 || batch.count[g] < batch.count[best]) best = g;
+        }
+        require(available == 2 || available == 4, "incomplete assignment");
+        int pos = batch.count[best]++;
+        batch.items[u] = {u, camera, view, best, pos, available, 0, 0};
+        batch.ids[best][pos] = u;
+    }
+}
+
 void play(Batch &batch, Slot *slots, const vector<Sequence> &seqs, const vector<Edges> &edges,
           const vector<int> &cuts, Layout layout, int mode, bool staggered, int rep,
           ofstream &log, ofstream &frames) {
@@ -243,28 +271,7 @@ void play(Batch &batch, Slot *slots, const vector<Sequence> &seqs, const vector<
         auto release = base + chrono::nanoseconds(tick * 1000000000LL / 60);
         this_thread::sleep_until(release);
         batch.release = release;
-        batch.count.fill(0);
-        for (int j = 0; j < batch.users; ++j) {
-            int u = (tick + j) % batch.users;
-            int view = u % 4;
-            int frame = (tick + (staggered ? u * replaySteps / batch.users : 0)) % replaySteps;
-            int camera = frame % segmentFrames;
-            int idx = edges[view].bin<false>(seqs[view].cams[camera].d);
-            int best = -1, available = 0;
-            for (int k = 0; k < width; ++k) {
-                int g = (tick + j + k) % width;
-                const auto &s = slots[g].cache[u];
-                if (!s.base || idx < s.left || idx >= s.right) continue;
-                if (layout == Restricted && bool(pair_mask(u, mode) & (1 << g)) != (idx < cuts[view]))
-                    continue;
-                ++available;
-                if (best < 0 || batch.count[g] < batch.count[best]) best = g;
-            }
-            require(available == 2 || available == 4, "incomplete assignment");
-            int pos = batch.count[best]++;
-            batch.items[u] = {u, camera, view, best, pos, available, 0, 0};
-            batch.ids[best][pos] = u;
-        }
+        assignWork(batch, slots, seqs, edges, cuts, layout, mode, staggered, tick);
         batch.submit();
         double latest = 0, sum = 0, service = 0;
         int all = 0, late = 0;
@@ -404,6 +411,7 @@ void experiment(const vector<Cell> &data, vector<Sequence> &seqs, int users, ofs
 }
 }  // namespace
 
+#ifndef FOCAL_REPLAY_LIBRARY
 int main(int argc, char **argv) {
     try {
         require(argc == 5 || argc == 7,
@@ -438,3 +446,4 @@ int main(int argc, char **argv) {
         return 1;
     }
 }
+#endif

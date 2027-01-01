@@ -6,27 +6,35 @@ import hashlib
 from experiment import HERE, ROOT, check, digest, read
 
 ARCHIVE = HERE / "实测" / "20261231"
+PAIRED = HERE / "实测" / "20270101"
 
 
-def original_digest(path):
-    original = gzip.decompress((ARCHIVE / (path.name + ".gz")).read_bytes())
+def original_digest(path, folder=ARCHIVE):
+    original = gzip.decompress((folder / (path.name + ".gz")).read_bytes())
     return hashlib.sha256(original).hexdigest()
 
 
 def verify_drivers(recorded, current):
     if recorded == current:
         return
-    # The 31-session scheduler has its own check and is not used by the
-    # 62-session worker. Accept only the documented pair of driver versions.
+    # Undo one complete revision at a time. Never mix individual files from
+    # different runs or exempt the shared renderer and input files.
     previous = current.copy()
-    for row in read(ARCHIVE / "versions.csv"):
-        path = HERE / row["name"]
-        check(path.name in ("experiment.py", "rolling.py"), "unknown driver")
-        key = str(path.relative_to(ROOT))
-        check(current[key] == row["current"], f"changed driver: {key}")
-        previous[key] = original_digest(path)
-        check(previous[key] == row["measured"], f"changed archive: {key}")
-    check(recorded == previous, "changed measurement code or input")
+    for folder, names in (
+        (PAIRED, ["rolling.cu", "rolling.py"]),
+        (ARCHIVE, ["experiment.py", "rolling.py"]),
+    ):
+        rows = read(folder / "versions.csv")
+        check([r["name"] for r in rows] == names, "unexpected driver revision")
+        for row in rows:
+            path = HERE / row["name"]
+            key = str(path.relative_to(ROOT))
+            check(previous[key] == row["current"], f"changed driver: {key}")
+            previous[key] = original_digest(path, folder)
+            check(previous[key] == row["measured"], f"changed archive: {key}")
+        if recorded == previous:
+            return
+    raise ValueError("changed measurement code or input")
 
 
 def matches_baseline(path, environment):

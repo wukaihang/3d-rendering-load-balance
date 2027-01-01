@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 from experiment import BUDGET, HERE, LENGTH, read
 from matplotlib import font_manager
 from rolling import MODES
-from rolling_report import paired_effects
+from rolling_report import ablation_summary, paired_effects
 
 STYLES = {
     "key": ("固定单键", "#45596e", "--", "s"),
@@ -66,6 +66,78 @@ def paired_plot(folder):
     right.set_xlabel("逐周期减仅段首（ms）", labelpad=6)
     fig.subplots_adjust(left=0.115, right=0.91, top=0.86, bottom=0.2, wspace=0.52)
     save(fig, folder, "建表时机配对复测")
+
+
+def ablation_plot(folder):
+    rows = read(HERE / "实测/ablation/summary.csv")
+    effects = list(paired_effects(rows, "ablation"))
+    passed = {(r["mode"], r["policy"]): r["passed"] for r in ablation_summary(rows)}
+    labels = {
+        "no_feedback": "关闭反馈",
+        "no_margin": "取消余量",
+        "no_feedback_no_margin": "关闭反馈并取消余量",
+        "mean": "按模型和方法取均值",
+        "count": "按请求计数",
+    }
+    fig, (left, right, score) = plt.subplots(
+        1, 3, figsize=(8.5, 3.65), gridspec_kw={"width_ratios": [1.05, 1, 0.43]}
+    )
+    for ax in (left, right, score):
+        ax.set_ylim(len(labels) - 0.5, -0.5)
+        ax.set_yticks(range(len(labels)), list(labels.values()) if ax is left else [])
+        ax.tick_params(axis="y", length=0, pad=6)
+        ax.spines["left"].set_visible(False)
+        for i in (0, 2, 4):
+            ax.axhspan(i - 0.5, i + 0.5, facecolor="#f2f6f9", zorder=-1)
+    for ax in (left, right):
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color="#d5dfe8", lw=0.65)
+        ax.set_xlim(left=0, right=30 if ax is left else 20)
+        ax.set_xticks(range(0, 31 if ax is left else 21, 5))
+    for mode, color, marker, offset in [
+        ("sync75", "#007669", "o", -0.17),
+        ("together", "#a84822", "D", 0.17),
+    ]:
+        subset = {r["policy"]: r for r in effects if r["mode"] == mode}
+        for i, policy in enumerate(labels):
+            row = subset[policy]
+            y = i + offset
+            for ax, metric, prefix in [
+                (left, "saving_pct", "saving"),
+                (right, "p99_delta_ms", "p99"),
+            ]:
+                lo, hi = row[prefix + "_lo"], row[prefix + "_hi"]
+                ax.hlines(y, lo, hi, color=color, lw=1.6)
+                ax.vlines([lo, hi], y - 0.07, y + 0.07, color=color, lw=1)
+                ax.plot(
+                    row[metric],
+                    y,
+                    marker=marker,
+                    ms=4.5,
+                    color=color,
+                    label=f"{MODES[mode]}% 同步" if not i else None,
+                )
+            score.text(
+                0.5,
+                y,
+                f"{passed[mode, policy]}/20",
+                color=color,
+                ha="center",
+                va="center",
+                size=9,
+            )
+    score.spines["bottom"].set_visible(False)
+    score.set_xticks([])
+    score.set_title("全员达标轮数", size=10, pad=8)
+    left.set_title("累计服务时间节省率", size=10, pad=8)
+    right.set_title("响应时间 P99 配对差", size=10, pad=8)
+    left.set_xlabel("较原策略节省（%）", labelpad=5)
+    right.set_xlabel("变体减原策略（ms）", labelpad=5)
+    fig.legend(
+        *left.get_legend_handles_labels(), loc="upper center", ncol=2, frameon=False
+    )
+    fig.subplots_adjust(left=0.2, right=0.978, bottom=0.17, top=0.796, wspace=0.2)
+    save(fig, folder, "逐周期调度消融")
 
 
 def timeline(folder):
@@ -188,6 +260,7 @@ def draw(font, folder):
     save(fig, folder, "同步比例与滚动建表")
     timeline(folder)
     paired_plot(folder)
+    ablation_plot(folder)
 
 
 if __name__ == "__main__":

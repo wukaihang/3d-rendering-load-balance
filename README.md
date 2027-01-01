@@ -22,6 +22,8 @@
 - [研究方案](ch4/docs/研究方案.md) · [相关工作](ch4/docs/相关工作.md) · [实验设计](ch4/docs/实验设计.md) · [四卡实测](ch4/docs/四卡实测.md) · [双历史对照](ch4/docs/历史图块判定.md)
 - [参考文献](ch4/materials/参考文献.bib) · [调度决策图](ch4/materials/调度决策.svg) · [模型库清单](ch4/code/model-library/models.csv)
 - [同步比例与滚动建表](ch4/materials/同步比例与滚动建表.svg) · [全同步建表时序](ch4/materials/全同步建表时序.svg) · [建表时机配对复测](ch4/materials/建表时机配对复测.svg) · [62 会话长测记录](ch4/code/model-library-31/实测/confirm75/)
+- [高同步调度消融](ch4/materials/逐周期调度消融.svg) · [240 轮原始记录](ch4/code/model-library-31/实测/ablation/) · [联合放置明细](ch4/code/verification/区间实测/joint.csv) · [热点模型四卡回放](ch4/code/verification/区间实测/joint-replay/)
+- [成批准入与老用户记录](ch4/code/verification/区间实测/pool-replay/) · [持续到达与表池准入](ch4/materials/持续到达与表池准入.svg) · [同名单复测记录](ch4/code/verification/区间实测/stream-replay/)
 - [章节说明](ch4/README.md)
 
 ## 从干净检出开始

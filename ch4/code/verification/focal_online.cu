@@ -327,10 +327,11 @@ void run(const vector<Sequence> &seqs, Slot *slots, const Packed (&maps)[4][5], 
             if (tick < runArrivalTicks) {
                 for (int a = 0; a < runArrivals; ++a) {
                     if (nextId >= maxUsers) { ++rejected; continue; }
-                    if (activeCap > 0 && activeCount >= activeCap) { ++rejected; continue; }
                     int view = randomViews ? int(nextRandom() % 4) : (nextView % 4);
                     ++nextView;
                     int id = nextId++;
+                    // Rejected arrivals also consume their ID and view in the common trace.
+                    if (activeCap > 0 && activeCount >= activeCap) { ++rejected; continue; }
                     size_t need = maps[view][0].bytes();
                     bool fits = true;
                     if (poolMode) {
@@ -479,6 +480,7 @@ void buildMaps(const vector<Cell> &data, const string &trace, const vector<int> 
 }
 }  // namespace
 
+#ifndef FOCAL_ONLINE_LIBRARY
 int main(int argc, char **argv) {
     try {
         require(argc == 6, "usage: focal_online cells.bin trace.csv placement library out.csv");
@@ -550,3 +552,4 @@ int main(int argc, char **argv) {
         return 1;
     }
 }
+#endif

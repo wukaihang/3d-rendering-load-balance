@@ -6,6 +6,7 @@ import gzip
 import json
 import os
 import random
+import statistics
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -31,6 +32,7 @@ from experiment_sessions import make_sessions
 
 MODES = {"mixed": 0, "sync25": 25, "sync50": 50, "sync75": 75, "together": 100}
 POLICIES = ("key", "table", "online", "feasible", "immediate", "rolling")
+ABLATIONS = ("no_feedback", "no_margin", "no_feedback_no_margin", "mean", "count")
 MARGIN = 6.0
 CALIBRATION = HERE / "实测" / "calibration"
 
@@ -144,7 +146,7 @@ def sources():
     }
 
 
-def setup(args, items, sessions):
+def setup(args, items, sessions, coeff):
     paths = [args.dutch / "cells.bin", args.dutch / "dgm/cells.bin"]
     paths.extend(args.library / (x["model"] + ".bin") for x in items[2:])
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -176,6 +178,18 @@ def setup(args, items, sessions):
         "cards": cards,
         "compiler": subprocess.check_output(["nvcc", "--version"], text=True),
     }
+    if any(p in ABLATIONS for p in args.policies):
+        config["margins_ms"] = {
+            p: 0.0 if p in ("no_margin", "no_feedback_no_margin") else MARGIN
+            for p in args.policies
+        }
+    if "count" in args.policies:
+        # Two copies per model. The same P1 all-key price applies on every GPU.
+        config["request_ms"] = statistics.mean(
+            (b + (LENGTH - 1) * u) / LENGTH
+            for (_, method), (b, u) in coeff.items()
+            if method == 0
+        )
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "config.json").write_text(
         json.dumps(config, indent=2, ensure_ascii=False) + "\n"
@@ -191,7 +205,7 @@ def execute(args):
     items = read(HERE / "models.csv")
     coeff = costs(items)
     sessions = make_sessions(items, layout(items, coeff, args.layout))
-    paths, config = setup(args, items, sessions)
+    paths, config = setup(args, items, sessions, coeff)
     jobs = [[s for s in sessions if s["gpu"] == g] for g in GPUS]
     workers = []
 
@@ -223,7 +237,12 @@ def execute(args):
                 )
             worker.stdin.flush()
         for w in workers:
-            expect(w, "loaded")
+            ready = w.stdout.readline().strip()
+            check(
+                ready == "loaded v2"
+                or (ready == "loaded" and "margins_ms" not in config),
+                ("worker failed to load or needs recompilation", ready, w.poll()),
+            )
         print("All 62 copies audited", flush=True)
         with (args.out / "blocks.csv").open("x") as index:
             log = csv.writer(index, lineterminator="\n")
@@ -244,8 +263,11 @@ def execute(args):
             for block, (seed, mode, policy) in enumerate(plans(config)):
                 shifts = phases(seed, mode, len(sessions))
                 selected = methods(policy, sessions, coeff, shifts)
+                margin = config.get("margins_ms", {}).get(policy, MARGIN)
                 for g, w in enumerate(workers):
-                    print(block, args.steps, seed % 62, policy, MARGIN, file=w.stdin)
+                    print(block, args.steps, seed % 62, policy, margin, file=w.stdin)
+                    if policy == "count":
+                        print(config["request_ms"], file=w.stdin)
                     for s in jobs[g]:
                         sid = s["session"]
                         print(sid, shifts[sid], selected[sid], file=w.stdin)
@@ -292,7 +314,9 @@ if __name__ == "__main__":
     cli.add_argument("--seeds", type=int, default=3)
     cli.add_argument("--steps", type=int, choices=[180, 3600], default=180)
     cli.add_argument("--modes", nargs="+", choices=list(MODES), default=list(MODES))
-    cli.add_argument("--policies", nargs="+", choices=POLICIES, default=list(POLICIES))
+    cli.add_argument(
+        "--policies", nargs="+", choices=POLICIES + ABLATIONS, default=list(POLICIES)
+    )
     args = cli.parse_args()
     check(args.seeds > 0 and args.first_seed >= 0, "invalid seed range")
     for options in (args.modes, args.policies):

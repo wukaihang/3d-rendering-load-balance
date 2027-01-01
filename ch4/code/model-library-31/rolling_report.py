@@ -15,7 +15,8 @@ from zipfile import ZipFile, ZipInfo
 
 from experiment import BUDGET, GPUS, HERE, LENGTH, check, digest, read
 from experiment_sessions import make_sessions
-from rolling import MARGIN, MODES, POLICIES, costs, layout, plans, sources
+from rolling import ABLATIONS, MODES, POLICIES, costs, layout, plans, sources
+from verify_rolling import check_controls, margin_for
 from verify_sessions import percentile
 from versions import verify_drivers
 
@@ -25,7 +26,16 @@ CASES = {
     "balanced": ("balanced", 41001, 3, 180, list(MODES), list(POLICIES)),
     "confirm75": ("balanced", 72001, 60, 3600, ["sync75"], ["rolling"]),
     "paired": ("balanced", 83001, 20, 180, list(MODES), ["immediate", "rolling"]),
+    "ablation": (
+        "balanced",
+        84001,
+        20,
+        180,
+        ["sync75", "together"],
+        ["rolling", *ABLATIONS],
+    ),
 }
+WITH_LOGS = ("paired", "ablation")
 FILES = [
     "config.json",
     "sessions.csv",
@@ -147,7 +157,7 @@ def export(folder, case):
             name += ".gz"
             data = gzip.compress(data, mtime=0)
         files[name] = data
-    if case == "paired":
+    if case in WITH_LOGS:
         # Preserve the measured ZIP bytes, including the hashes in blocks.csv.
         bundle = io.BytesIO()
         with ZipFile(bundle, "w") as archive:
@@ -176,7 +186,7 @@ def checked(case, items, coeff, raw=None):
     folder = raw or ROOT / case
     if not raw:
         names = ["users.csv.gz" if n == "users.csv" else n for n in FILES]
-        if case == "paired":
+        if case in WITH_LOGS:
             names.append("blocks.zip")
         check(
             (folder / "SHA256SUMS").read_text().splitlines()
@@ -189,7 +199,7 @@ def checked(case, items, coeff, raw=None):
         tuple(config[k] for k in keys) == CASES[case], "unexpected experimental design"
     )
     verify_drivers(config["sources"], sources())
-    check(config["margin"] == MARGIN, "changed margin")
+    check_controls(config, coeff)
     mapping = layout(items, coeff, config["layout"])
     sessions = make_sessions(items, mapping)
     check(
@@ -271,24 +281,25 @@ def checked(case, items, coeff, raw=None):
             <= 62 * steps,
             "table builds",
         )
-        if policy != "rolling":
+        if policy not in ("rolling", *ABLATIONS):
             check(not int(row["deferred"]), "unexpected deferred build")
     if case == "balanced" and not raw:
         check_ticks(folder, summaries)
     return summaries
 
 
-def paired_effects(rows):
-    """Keep the two policies and all five loads together when resampling seeds."""
-    _, first, count, _, modes, policies = CASES["paired"]
+def paired_effects(rows, case="paired"):
+    """Keep every policy and load for a given seed together when resampling."""
+    _, first, count, _, modes, policies = CASES[case]
     seeds = range(first, first + count)
     index = {(int(r["seed"]), r["mode"], r["policy"]): r for r in rows}
     expected = {(s, m, p) for s in seeds for m in modes for p in policies}
     check(len(index) == len(rows) and index.keys() == expected, "unpaired seed")
-    rng = random.Random(20270101)
+    rng = random.Random({"paired": 20270101, "ablation": 20270102}[case])
     draws = [rng.choices(range(count), k=count) for _ in range(10_000)]
-    for mode in modes:
-        before, after = [[index[s, mode, p] for s in seeds] for p in policies]
+    for mode, policy in product(modes, policies[1:]):
+        before = [index[s, mode, policies[0]] for s in seeds]
+        after = [index[s, mode, policy] for s in seeds]
         base = [float(r["service_ms"]) for r in before]
         work = [float(r["service_ms"]) for r in after]
         differences = {
@@ -305,6 +316,7 @@ def paired_effects(rows):
             shifts.append(statistics.median(differences["p99_ms"][i] for i in sample))
         yield {
             "mode": mode,
+            "policy": policy,
             "saving_pct": 100 * (1 - statistics.median(work) / statistics.median(base)),
             "saving_lo": percentile(savings, 0.025),
             "saving_hi": percentile(savings, 0.975),
@@ -335,25 +347,26 @@ def paired_logs(bundle, records, subset):
                 yield frames, ticks
 
 
-def paired_users(rows):
+def paired_users(rows, case="paired"):
     """Compare the same session and phase in each pair before pooling seeds."""
-    users = read(ROOT / "paired" / "users.csv.gz")
+    users = read(ROOT / case / "users.csv.gz")
     delays = {}
     for user in users:
         row = rows[int(user["block"])]
         key = (row["mode"], int(row["seed"]), int(user["session"]), row["policy"])
         delays[key] = float(user["p99_ms"])
-    _, first, count, _, modes, _ = CASES["paired"]
-    for mode in modes:
+    _, first, count, _, modes, policies = CASES[case]
+    for mode, policy in product(modes, policies[1:]):
         changes = []
         for sid in range(62):
             delta = [
-                delays[mode, s, sid, "rolling"] - delays[mode, s, sid, "immediate"]
+                delays[mode, s, sid, policy] - delays[mode, s, sid, policies[0]]
                 for s in range(first, first + count)
             ]
             changes.append(statistics.median(delta))
         yield {
             "mode": mode,
+            "policy": policy,
             "p99_up_sessions": sum(d > 0 for d in changes),
             "median_delta_ms": statistics.median(changes),
             "min_delta_ms": min(changes),
@@ -363,15 +376,17 @@ def paired_users(rows):
         }
 
 
-def paired_timing(rows):
+def paired_timing(rows, case="paired"):
     """Split mean response into waiting and service and check the batch forecasts."""
-    folder = ROOT / "paired"
+    folder = ROOT / case
     records = read(folder / "blocks.csv")
-    _, _, _, steps, modes, policies = CASES["paired"]
+    _, _, _, steps, modes, policies = CASES[case]
     with ZipFile(folder / "blocks.zip") as bundle:
         for mode, policy in product(modes, policies):
             subset = [r for r in rows if (r["mode"], r["policy"]) == (mode, policy)]
+            margin = margin_for(policy)
             count = over_target = built_over_target = 0
+            start_late = 0
             waiting = response = 0.0
             raw, corrected = [], []
             for frames, ticks in paired_logs(bundle, records, subset):
@@ -380,6 +395,8 @@ def paired_timing(rows):
                     count += 1
                     waiting += float(frame[-2])
                     response += float(frame[-1])
+                    if float(frame[-1]) > BUDGET and int(frame[2]) % LENGTH == 0:
+                        start_late += 1
                     if frame[4] == "1":
                         build_ticks.add(int(frame[0]))
                 for t, tick in enumerate(ticks):
@@ -388,7 +405,7 @@ def paired_timing(rows):
                     actual = float(tick["service_ms"])
                     raw.append(actual - cost)
                     corrected.append(actual - predicted)
-                    if float(tick["lag_ms"]) + predicted > BUDGET - MARGIN:
+                    if float(tick["lag_ms"]) + predicted > BUDGET - margin:
                         over_target += 1
                         built_over_target += t in build_ticks
             check(count == sum(int(r["frames"]) for r in subset), "paired frames")
@@ -407,12 +424,55 @@ def paired_timing(rows):
                 "corrected_under_p95_ms": percentile(
                     [max(0, e) for e in corrected], 0.95
                 ),
-                "over_margin": sum(e > MARGIN for e in corrected),
+                "over_margin": sum(e > margin for e in corrected),
                 "over_target": over_target,
                 "build_ticks_over_target": built_over_target,
                 "late": sum(int(r["late"]) for r in subset),
+                "start_late": start_late,
                 "failed_runs": sum(int(r["users_over_1pct"]) > 0 for r in subset),
             }
+
+
+def ablation_summary(rows):
+    """Apply the late-frame cap per session before pooling independent runs."""
+    modes, policies = CASES["ablation"][-2:]
+    for mode, policy in product(modes, policies):
+        subset = [r for r in rows if (r["mode"], r["policy"]) == (mode, policy)]
+        yield {
+            "mode": mode,
+            "policy": policy,
+            "passed": sum(int(r["users_over_1pct"]) == 0 for r in subset),
+            "late": sum(int(r["late"]) for r in subset),
+            "worst_late": max(int(r["worst_late"]) for r in subset),
+            "over_1pct": sum(int(r["users_over_1pct"]) for r in subset),
+            "p99_ms": statistics.median(float(r["p99_ms"]) for r in subset),
+            "service_ms": statistics.median(float(r["service_ms"]) for r in subset),
+            "builds": sum(int(r["builds"]) for r in subset),
+            "deferred": sum(int(r["deferred"]) for r in subset),
+        }
+
+
+def synchronous_budget(coeff):
+    """Price the same profitable first-frame builds with three P1 estimators."""
+    items = read(HERE / "models.csv")
+    mapping = layout(items, coeff, "balanced")
+
+    def average(model, method):
+        start, update = coeff[model, method]
+        return (start + (LENGTH - 1) * update) / LENGTH
+
+    unit = statistics.mean(average(i, 0) for i in mapping)
+    for gpu in GPUS:
+        models = [i for i, cards in mapping.items() if gpu in cards]
+        chosen = [(i, int(average(i, 1) < average(i, 0))) for i in models]
+        yield {
+            "gpu": gpu,
+            "sessions": len(models),
+            "profitable": sum(method for _, method in chosen),
+            "count_ms": len(models) * unit,
+            "mean_ms": sum(average(*key) for key in chosen),
+            "start_ms": sum(coeff[key][0] for key in chosen),
+        }
 
 
 def print_records(label, records):
@@ -445,10 +505,13 @@ def report(cases):
     coeff = costs(items)
     for case in cases:
         rows = checked(case, items, coeff)
-        if case == "paired":
-            print_records("paired", paired_effects(rows))
-            print_records("session", paired_users(rows))
-            print_records("timing", paired_timing(rows))
+        if case in WITH_LOGS:
+            print_records(case, paired_effects(rows, case))
+            print_records("session", paired_users(rows, case))
+            if case == "ablation":
+                print_records("ablation_summary", ablation_summary(rows))
+                print_records("first_frame", synchronous_budget(coeff))
+            print_records("timing", paired_timing(rows, case))
             continue
         if case == "confirm75":
             passed = sum(not int(r["users_over_1pct"]) for r in rows)

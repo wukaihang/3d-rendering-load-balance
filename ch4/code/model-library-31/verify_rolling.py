@@ -18,14 +18,56 @@ from zipfile import ZipFile
 
 from experiment import BUDGET, GPUS, HERE, LENGTH, check, digest, read
 from experiment_sessions import make_sessions
-from rolling import MARGIN, costs, layout, methods, phases, plans, sources
+from rolling import (
+    ABLATIONS,
+    MARGIN,
+    POLICIES,
+    costs,
+    layout,
+    methods,
+    phases,
+    plans,
+    sources,
+)
 from verify_sessions import percentile
 from versions import verify_drivers
 
 
-def choose(jobs, model_costs, ages, resident, lag, scale, policy, selected):
+def margin_for(policy):
+    return 0.0 if policy in ("no_margin", "no_feedback_no_margin") else MARGIN
+
+
+def request_price(coeff):
+    return sum(
+        (b + (LENGTH - 1) * u)
+        for (model, method), (b, u) in coeff.items()
+        if method == 0
+    ) / (31 * LENGTH)
+
+
+def check_controls(config, coeff):
+    policies = config["policies"]
+    check(config["margin"] == MARGIN, "changed default margin")
+    check(all(p in POLICIES + ABLATIONS for p in policies), "unexpected policy")
+    expected = (
+        {p: margin_for(p) for p in policies} if set(policies) & set(ABLATIONS) else None
+    )
+    check(config.get("margins_ms") == expected, "changed policy margins")
+    if "count" in policies:
+        check(abs(config["request_ms"] - request_price(coeff)) < 1e-12, "request price")
+
+
+def choose(jobs, model_costs, ages, resident, lag, scale, policy, selected, unit=None):
     """Reconstruct decisions without consulting actual times of pending jobs."""
-    dynamic = policy in ("rolling", "immediate")
+    dynamic = policy in ("rolling", "immediate") + ABLATIONS
+
+    def price(first, other, age):
+        if policy == "count":
+            return unit
+        if policy == "mean":
+            return (first + (LENGTH - 1) * other) / LENGTH
+        return other if age else first
+
     choices = {}
     prices = {}
     offers = []
@@ -36,20 +78,21 @@ def choose(jobs, model_costs, ages, resident, lag, scale, policy, selected):
         table = sid in resident if dynamic else bool(selected[sid])
         choices[sid] = table
         if table:
-            prices[sid] = query if age else build
+            prices[sid] = price(build, query, age)
             continue
-        prices[sid] = update if age else start
+        prices[sid] = price(start, update, age)
         if not dynamic or (age and policy == "immediate"):
             continue
-        extra = build - prices[sid]
+        extra = build - (update if age else start)
         gain = (LENGTH - 1 - age) * (update - query) - extra
         if gain > 0:
             priority = -gain / extra if extra > 0 else -math.inf
-            offers.append((priority, sid, extra, build))
+            offers.append((priority, sid, extra, price(build, query, 0)))
     load = sum(prices.values())
     for _, sid, extra, build in sorted(offers):
-        if extra <= 0 or lag + scale * (load + extra) <= BUDGET - MARGIN:
-            load += extra
+        revised = load + (build - prices[sid])
+        if extra <= 0 or lag + scale * revised <= BUDGET - margin_for(policy):
+            load = revised
             choices[sid] = True
             prices[sid] = build
     return {sid for sid in jobs if choices[sid]}, sum(prices.values())
@@ -71,6 +114,7 @@ def replay_gpu(archive, gpu, jobs, coeff, shifts, selected, policy, seed, steps)
     resident = set()
     previous_end = 0.0
     scale = 1.0
+    unit = request_price(coeff) if policy == "count" else None
     for tick in range(-LENGTH, steps):
         lag = 0.0
         if tick >= 0:
@@ -87,7 +131,7 @@ def replay_gpu(archive, gpu, jobs, coeff, shifts, selected, policy, seed, steps)
             else:
                 ages[sid] += 1
         current, expected = choose(
-            jobs, coeff, ages, resident, lag, scale, policy, selected
+            jobs, coeff, ages, resident, lag, scale, policy, selected, unit
         )
         if tick < 0:
             resident = current
@@ -127,7 +171,7 @@ def replay_gpu(archive, gpu, jobs, coeff, shifts, selected, policy, seed, steps)
             )
         measured = float(sample["service_ms"])
         check(abs(service - measured) < 0.00005, "service time")
-        if policy in ("rolling", "immediate"):
+        if policy in ("rolling", "immediate", "mean", "count", "no_margin"):
             scale += (min(2, max(1, measured / expected)) - scale) / 8
         resident = current
     check(next(rows, None) is None, "extra output")
@@ -209,9 +253,9 @@ def summarize(folder, row, steps, jobs, sessions, coeff):
 def verify(folder, partial=False):
     config = json.loads((folder / "config.json").read_text())
     verify_drivers(config["sources"], sources())
-    check(config["margin"] == MARGIN, "changed margin")
     items = read(HERE / "models.csv")
     coeff = costs(items)
+    check_controls(config, coeff)
     mapping = layout(items, coeff, config["layout"])
     check(
         len(items) == 31 and all(len(set(cards)) == 2 for cards in mapping.values()),

@@ -74,6 +74,7 @@ struct Replica {
 
 struct State {
     Cost key, table;
+    Cost keyBudget, tableBudget;
     int age = 0;
     bool resident = false;
 };
@@ -101,11 +102,13 @@ struct Controller {
         double load = 0;
         for (int i = 0; i < int(states.size()); ++i) {
             const auto &s = states[i];
-            double base = s.age ? s.key.update : s.key.start;
-            if (s.resident) base = s.table.update;
-            plan[i] = {s.resident, base};
-            load += base;
+            double charge = s.age ? s.keyBudget.update : s.keyBudget.start;
+            if (s.resident) charge = s.tableBudget.update;
+            plan[i] = {s.resident, charge};
+            load += charge;
             if (s.resident || (!defer && s.age)) continue;
+            // Hold eligibility and ranking fixed when changing the budget model.
+            double base = s.age ? s.key.update : s.key.start;
             int remaining = max(0, period - 1 - s.age);
             double delta = s.table.start - base;
             double saving = remaining * (s.key.update - s.table.update) - delta;
@@ -118,10 +121,12 @@ struct Controller {
             return lhs == rhs ? a.slot < b.slot : lhs > rhs;
         });
         for (auto &option : options) {
-            if (option.delta > 0 && lag + scale * (load + option.delta) > deadline - margin)
+            double build = states[option.slot].tableBudget.start;
+            double extra = build - plan[option.slot].service;
+            if (option.delta > 0 && lag + scale * (load + extra) > deadline - margin)
                 continue;
-            load += option.delta;
-            plan[option.slot] = {true, states[option.slot].table.start};
+            load += extra;
+            plan[option.slot] = {true, build};
         }
     }
 
@@ -145,6 +150,23 @@ struct Tick {
 void run(vector<Replica> &local, const string &prefix, int block, int steps, int rotation,
          const string &policy, double margin) {
     int n = int(local.size());
+    bool dynamic = policy == "rolling" || policy == "immediate" || policy == "mean" ||
+                   policy == "count" || policy == "no_feedback" || policy == "no_margin" ||
+                   policy == "no_feedback_no_margin";
+    require(dynamic || policy == "key" || policy == "table" || policy == "online" ||
+            policy == "feasible", "unknown policy");
+    bool feedback = dynamic && policy != "no_feedback" && policy != "no_feedback_no_margin";
+    double unit = 0;
+    if (policy == "count")
+        require(bool(cin >> unit) && unit > 0, "missing request cost");
+    auto budget = [&](Cost c) -> Cost {
+        if (policy == "count") return {unit, unit};
+        if (policy == "mean") {
+            double average = (c.start + (period - 1) * c.update) / period;
+            return {average, average};
+        }
+        return c;
+    };
     vector<int> offsets(n), fixedMethod(n), inputs(n);
     vector<State> states;
     for (int j = 0; j < n; ++j) {
@@ -152,10 +174,10 @@ void run(vector<Replica> &local, const string &prefix, int block, int steps, int
         require(bool(cin >> user >> offsets[j] >> fixedMethod[j]) && user == local[j].user &&
                 offsets[j] >= 0 && offsets[j] < period &&
                 (fixedMethod[j] == 0 || fixedMethod[j] == 1), "bad binding");
-        states.push_back({local[j].key, local[j].table});
+        auto &r = local[j];
+        states.push_back({r.key, r.table, budget(r.key), budget(r.table)});
     }
-    bool dynamic = policy == "rolling" || policy == "immediate";
-    Controller control{margin, policy == "rolling"};
+    Controller control{margin, policy != "immediate"};
     vector<Decision> plan(n);
     vector<Record> log;
     vector<Tick> ticks;
@@ -210,7 +232,7 @@ void run(vector<Replica> &local, const string &prefix, int block, int steps, int
         }
         if (t >= 0) {
             ticks.push_back(sample);
-            if (dynamic) control.observe(sample.service, sample.estimated);
+            if (feedback) control.observe(sample.service, sample.estimated);
         }
     }
     ofstream output(prefix + ".frames.csv"), batches(prefix + ".ticks.csv");
@@ -256,7 +278,7 @@ int main(int argc, char **argv) {
         CU(cudaFree(errors));
         inventory.close();
         require(inventory.good(), "incomplete audit");
-        cout << "loaded" << endl;
+        cout << "loaded v2" << endl;
         int block, steps, rotation;
         string policy;
         double margin;
