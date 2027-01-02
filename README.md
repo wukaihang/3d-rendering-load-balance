@@ -1,13 +1,13 @@
-# 面向交互式地层裁剪的多 GPU 增量可见性维护方法
+# 面向交互式地质模型的多 GPU 可见性维护与视图调度研究
 
-移动裁剪平面或切换地层显隐时，哪些可见性信息能够复用？本仓库面向中国地质大学（武汉）计算机专业硕士学位论文写作，按章节组织学位论文材料：
+本仓库收录中国地质大学（武汉）计算机专业硕士学位论文的工作稿、代码和实验记录。第三章研究移动裁剪面或切换地层显隐时如何复用可见性信息，第四章研究多位用户共享 GPU 时如何放置视图状态并安排重建。
 
 - [ch3/](ch3/)：第三章论文稿、配套附录、渲染代码、正式测量、对照实验与复算程序。
 - [ch4/](ch4/)：第四章研究文档、论文物料、实验代码、测量记录与核验程序，按 `paper/`、`docs/`、`src/`、`experiments/`、`results/`、`analysis/`、`tests/` 分开放置。
-- [tools/](tools/)：第三章文稿排版与交付件核验工具。
-- [docs/](docs/)：当前汇总的硕士学位论文全文工作稿，含第一至五章；第四章已写入方法与已完成实验，待补确认见正文 4.5.9 节，另有统一的 Word/PDF 预览。
+- [tools/](tools/) 提供文稿排版和交付件核验工具。
+- [docs/](docs/) 收录第一至五章、参考文献和附录的 [Markdown 全文](docs/硕士学位论文.md)、[Word 工作稿](docs/硕士学位论文.docx)和 [PDF 预览](docs/硕士学位论文.pdf)。第四章已纳入 12 批正式补测，第 4.5.13 节说明适用范围。
 
-## 第三章　面向交互式地层裁剪的多 GPU 增量可见性维护方法
+## 第三章　面向交互式地层裁剪的多 GPU 增量可见性维护
 
 [学位论文与附录 PDF](ch3/paper/release/chapter3-with-appendix.pdf) · [可编辑 Word](ch3/paper/release/chapter3.docx) · [结果工作簿](ch3/results/results.xlsx) · [复现说明](ch3/docs/复现说明.md) · [章节说明](ch3/README.md)
 
@@ -18,13 +18,14 @@
 
 ## 第四章　面向多用户地质模型交互渲染的视图状态放置与帧时约束调度
 
-第四章研究多用户同时换视图时，如何放置模型副本、分配建表机会并满足每位用户的帧时约束。[第四章工作稿](ch4/paper/第四章.md)给出可胜区间、四卡双覆盖、多用户联合放置、逐周期建表和准入的方法与已完成实验。[多模型负载均衡实测](ch4/docs/多模型负载均衡.md)让 31 个模型的 62 个会话都参与渲染，比较五档同步负载下的单键、候选表和逐周期调度。每个模型在两卡各有一个副本。四卡热点模型另测按裁剪范围分段、双覆盖、逐卡显存配额和到达准入，130 项目录用于规模与放置对照。
+第四章研究多用户同时换视图时，如何放置模型副本、分配建表机会并满足每位用户的帧时约束。[第四章工作稿](ch4/paper/第四章.md)给出可胜区间、四卡双覆盖、多用户联合放置、逐周期建表和准入的方法与已完成实验。[多模型负载均衡实测](ch4/docs/多模型负载均衡.md)让 31 个模型的 62 个会话都参与渲染，比较五档同步负载下的单键、候选表和逐周期调度。每个模型在两卡各有一个副本。四卡热点模型另测按裁剪范围分段、双覆盖、逐卡显存配额和到达准入，130 项目录另测固定人数与错峰到达。75% 强制同步下，逐周期策略在 62 人与 86 人配对长测中相对仅段首分别节时 16.83% 和 12.27%。86 人长测三种策略均为 60/60 轮逐人达标。
 
 - [研究方案](ch4/docs/研究方案.md) · [相关工作](ch4/docs/相关工作.md) · [实验设计](ch4/docs/实验设计.md) · [四卡实测](ch4/docs/四卡实测.md) · [双历史对照](ch4/docs/历史图块判定.md)
 - [第四章正文](ch4/paper/第四章.md) · [参考文献](ch4/paper/references.bib) · [调度决策图](ch4/paper/figures/调度决策.svg) · [模型库清单](ch4/src/model-library/models.csv)
 - [同步比例与滚动建表](ch4/paper/figures/同步比例与滚动建表.svg) · [全同步建表时序](ch4/paper/figures/全同步建表时序.svg) · [建表时机配对复测](ch4/paper/figures/建表时机配对复测.svg) · [62 会话长测记录](ch4/results/model-library-31/confirm75/)
 - [高同步调度消融](ch4/paper/figures/逐周期调度消融.svg) · [240 轮原始记录](ch4/results/model-library-31/ablation/) · [联合放置明细](ch4/results/verification/joint.csv) · [热点模型四卡回放](ch4/results/verification/joint-replay/)
 - [成批准入与老用户记录](ch4/results/verification/pool-replay/) · [持续到达与表池准入](ch4/paper/figures/持续到达与表池准入.svg) · [同名单复测记录](ch4/results/verification/stream-replay/)
+- [补充实验结果](ch4/docs/补充实验.md) · [三策略长测](ch4/results/model-library-31/feedback75/) · [86 人独立确认](ch4/results/supplement/capacity/) · [余量与反馈交叉长测](ch4/results/supplement/margin-long/)
 - [实验入口](ch4/experiments/README.md) · [结果说明](ch4/results/README.md)
 - [章节说明](ch4/README.md)
 
@@ -61,9 +62,9 @@ make -C ch4 check
 | [ch4/docs/](ch4/docs/) | 第四章研究方案、相关工作、实验设计及实测文档 |
 | [ch4/src/](ch4/src/) | 第四章[模型库](ch4/src/model-library/)、[31 模型调度](ch4/src/model-library-31/)、[四卡核验](ch4/src/verification/)源码 |
 | [ch4/experiments/](ch4/experiments/) | 第四章重测与复算入口，见[实验入口](ch4/experiments/README.md) |
-| [ch4/results/](ch4/results/) | 第四章[31 模型记录](ch4/results/model-library-31/)与[四卡记录](ch4/results/verification/)，见[结果说明](ch4/results/README.md) |
+| [ch4/results/](ch4/results/) | 第四章[31 模型记录](ch4/results/model-library-31/)、[四卡记录](ch4/results/verification/)和[补充实验记录](ch4/results/supplement/)，见[结果说明](ch4/results/README.md) |
 | [ch4/analysis/](ch4/analysis/) · [ch4/tests/](ch4/tests/) | 第四章统计复算、绘图与 CPU 核验 |
-| [docs/](docs/) | 硕士学位论文工作稿、第三章合入的附录、统一参考文献、图占位与排版源文件，见[论文说明](docs/README.md) |
+| [docs/](docs/) | 硕士学位论文工作稿、第三章合入的附录、统一参考文献、插图与排版源文件，见[论文说明](docs/README.md) |
 
 ## 重绘、排版与真机重测
 

@@ -1,5 +1,6 @@
 """Check the supplementary design and every available portable result on CPU."""
 
+import argparse
 import csv
 import sys
 from pathlib import Path
@@ -8,8 +9,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "analysis" / "suppl
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "supplement"))
 
 import capacity
+import feedback_ticks
 import migration as m
 import report
+import session_tails
 from replay import check, d, payback
 
 
@@ -120,6 +123,20 @@ def capacity_prefix():
 
 
 if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument(
+        "--require-complete",
+        action="store_true",
+        help="require every formal batch including the three-policy long run",
+    )
+    args = cli.parse_args()
+    archives = {name: d.RESULTS / name for name in report.STUDIES}
+    archives[report.FEEDBACK] = report.original.ROOT / report.FEEDBACK
+    missing = [name for name, folder in archives.items() if not folder.is_dir()]
+    if missing:
+        print("Outstanding formal batches", ", ".join(missing), flush=True)
+        if args.require_complete:
+            sys.exit(1)
     inputs()
     protocols()
     capacity_prefix()
@@ -132,9 +149,16 @@ if __name__ == "__main__":
     print(
         "Verified supplementary traces, calibration, paired workloads and capacity selection"
     )
-    for study in (*d.PROTOCOLS, "migration"):
-        if (d.RESULTS / study).is_dir():
+    for study, folder in archives.items():
+        if folder.is_dir():
             rows = report.load(study)
+            if study == report.FEEDBACK:
+                list(report.first_attempts(rows, folder / "attempts.csv"))
+                if feedback_ticks.OUT.is_dir():
+                    feedback_ticks.verify(feedback_ticks.OUT, folder)
+                if session_tails.TARGET.is_dir():
+                    report.v.check_hashes(session_tails.TARGET)
+                    session_tails.verify(session_tails.TARGET)
             print(
                 study,
                 len(rows),

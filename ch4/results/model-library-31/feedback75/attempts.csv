@@ -1,0 +1,3 @@
+source_run,source_block,seed,mode,policy,status,late,users_over_1pct,sha256,source_index
+ch4-feedback-long-20270101,105,87036,sync75,rolling,complete,0,0,87bfff64966068177ce1dafd21760678e4f5e559d348d8f27d2fb6d9097eefed,889ff0c797af7f7a0e5f4b0623434c71c6bcc62c5d782aaf93a83523b61e0885
+ch4-feedback-long-20270101,106,87036,sync75,immediate,incomplete,,,,889ff0c797af7f7a0e5f4b0623434c71c6bcc62c5d782aaf93a83523b61e0885

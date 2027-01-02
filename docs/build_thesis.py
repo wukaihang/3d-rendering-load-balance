@@ -11,6 +11,7 @@ Li et al. entry removed.
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +22,9 @@ FIGURE_DUPLICATE = "Li2025GeologicalPPLL"
 
 
 def read(name: str) -> str:
-    return (SRC / name).read_text(encoding="utf-8")
+    # Resolve figure links one level higher in the assembled manuscript.
+    text = (SRC / name).read_text(encoding="utf-8")
+    return text.replace("](../figures/", "](figures/")
 
 
 def strip_local_links(text: str) -> str:
@@ -55,7 +58,12 @@ def chapter3_parts() -> tuple[str, str, list[str]]:
 
 
 def chapter4_parts() -> str:
-    raw = (ROOT / "ch4/paper/第四章.md").read_text(encoding="utf-8")
+    paper = ROOT / "ch4/paper"
+    raw = (paper / "第四章.md").read_text(encoding="utf-8")
+    for name in re.findall(r"!\[[^\n]*?\]\((figures/[^/\n)]+\.png)\)", raw):
+        source, target = paper / name, DOCS / name
+        if not target.exists() or source.read_bytes() != target.read_bytes():
+            shutil.copyfile(source, target)
     body = strip_local_links(raw)
     return body.rstrip() + "\n"
 
@@ -171,33 +179,6 @@ def chapter4_references() -> list[str]:
     return refs
 
 
-def figure_prompt_index() -> str:
-    result = ["# 图占位与生图提示词", ""]
-    result.append(
-        "以下提示词对应正文中尚未生成的示意图。生成后请按对应编号替换正文中的"
-        "“图 X-X（待生成）”占位块，并在图下补写正式图题；第 3 章的 8 幅正文图和"
-        "附录的 9 幅图以及第 4 章的 6 幅图已有实际图片，不在此列。"
-    )
-    result.append("")
-    pattern = re.compile(
-        r"> \*\*(图 \d+-\d+)（待生成）\*\* (.+?)\n>\n> \*\*生图提示词：\*\* (.+?)(?=\n\n|\Z)",
-        re.S,
-    )
-    for part in [
-        "docs/src/01_chapter1.md",
-        "docs/src/02_chapter2.md",
-        "docs/src/05_chapter5.md",
-    ]:
-        text = (ROOT / part).read_text(encoding="utf-8")
-        for match in pattern.finditer(text):
-            label, title, prompt = match.groups()
-            result.append(f"## {label}　{title.strip()}")
-            result.append("")
-            result.append(prompt.strip())
-            result.append("")
-    return "\n".join(result).rstrip() + "\n"
-
-
 def main() -> None:
     front = read("00_frontmatter.md").rstrip()
     ch1 = read("01_chapter1.md").rstrip()
@@ -226,9 +207,7 @@ def main() -> None:
     text = "\n\n".join(sections).rstrip() + "\n"
     out = DOCS / "硕士学位论文.md"
     out.write_text(text, encoding="utf-8")
-    (DOCS / "图占位提示词.md").write_text(figure_prompt_index(), encoding="utf-8")
     print(f"wrote {out} ({len(text)} chars)")
-    print(f"wrote {DOCS / '图占位提示词.md'}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,38 @@
+{
+  "locked_at": "2027-01-01T21:46:43+08:00",
+  "development_sha256": {
+    "coarse": "1d999330e40d0845354995d972eda7813dd9018f718a2fd4309f125b5fa3e750",
+    "fine": "4eec2b8bd5f169369775fc14dbe121f06dc4f4ea139bcc827e6d4a3548ba6671"
+  },
+  "highest_10_of_10": {
+    "key": 83,
+    "immediate": 86,
+    "rolling": 86
+  },
+  "boundary_sizes": [
+    83,
+    84,
+    86,
+    87
+  ],
+  "primary_policy": "rolling",
+  "capacity_protocol": {
+    "study": "capacity",
+    "first_seed": 90101,
+    "seeds": 60,
+    "steps": 3600,
+    "modes": [
+      "sync75"
+    ],
+    "sizes": [
+      86
+    ]
+  },
+  "policies": [
+    "key",
+    "immediate",
+    "rolling"
+  ],
+  "one_sided_confidence": 0.95,
+  "required_lower_bound": 0.95
+}

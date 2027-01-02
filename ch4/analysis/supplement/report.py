@@ -210,7 +210,7 @@ def pairs(study):
     return comparisons
 
 
-def breakdown(study, rows):
+def breakdown(study, rows, per_model=False):
     """Report the same-path estimation errors and separate the catalog cohorts."""
     folder = d.RESULTS / study
     sessions = d.read(folder / "sessions.csv")
@@ -223,8 +223,9 @@ def breakdown(study, rows):
             i = int(sessions[sid]["model"])
             cohort = "single" if d.is_single(i) else "multi"
             role = "arrival" if row["workload"] == "wave" and sid >= 130 else "resident"
-            grouped[setting, policy, cohort, role].append(u)
-    for (setting, policy, cohort, role), samples in sorted(grouped.items()):
+            model = d.catalog()[i]["model"] if per_model else ""
+            grouped[setting, policy, cohort, role, model].append(u)
+    for (setting, policy, cohort, role, model), samples in sorted(grouped.items()):
         n = sum(int(r["frames"]) for r in samples)
         yield rounded(
             {
@@ -232,12 +233,15 @@ def breakdown(study, rows):
                 "policy": policy,
                 "cohort": cohort,
                 "role": role,
+                **({"model": model} if per_model else {}),
                 "sessions": len(samples),
                 "frames": n,
                 "late": sum(int(u["late"]) for u in samples),
                 "over_limit": sum(
                     100 * int(u["late"]) > int(u["frames"]) for u in samples
                 ),
+                "worst_late": max(int(u["late"]) for u in samples),
+                "worst_p99_ms": max(float(u["p99_ms"]) for u in samples),
                 "mean_response_ms": sum(float(r["response_ms"]) for r in samples) / n,
                 "mean_service_ms": sum(float(r["service_ms"]) for r in samples) / n,
                 **{
@@ -346,6 +350,7 @@ def tables(study, rows, partial=False):
         )
     if study in d.FAMILIES:
         result["cohorts"] = list(breakdown(study, rows))
+        result["models"] = list(breakdown(study, rows, per_model=True))
     if study == "migration":
         idle = d.read(d.RESULTS / study / "2.probe.csv")[1:]
         result["idle"] = [

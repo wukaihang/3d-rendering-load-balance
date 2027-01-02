@@ -16,7 +16,7 @@ from lxml import etree
 
 DOCS = Path(__file__).resolve().parent
 SOURCE = DOCS / "硕士学位论文.docx"
-TARGET = Path("/tmp/硕士学位论文_noto.docx")
+TARGET = DOCS.parent / "build" / "docs" / "硕士学位论文_noto.docx"
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
 
@@ -50,6 +50,7 @@ def patch(xml: bytes) -> bytes:
 
 
 def main() -> None:
+    TARGET.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(SOURCE) as zin, zipfile.ZipFile(
         TARGET, "w", zipfile.ZIP_DEFLATED
     ) as zout:

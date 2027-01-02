@@ -141,6 +141,15 @@ python3 -B -u ch4/experiments/supplement.py runs/repeat-supplement --feedback ru
 
 本次三策略长测原始目录为 `runs/ch4-feedback-long-20270101`，首次段长试跑在 `runs/ch4-supplement-20270101/duration-pilot`。长测中断后从首个缺少策略的种子起重测整组，向串行入口提供原始目录和同一可执行文件，程序用上文的 `--parts` 合并。续测和后续批次位于 `runs/ch4-series-20270101`，队列进度在 `runs/ch4-series-20270101.log`，各批另有同名日志。
 
+**独立验收与保留实测数据。** 在仓库根目录执行下列 CPU 命令。第一条按总日志中的 `Verified` 记录逐批复核实测文件的 SHA-256、逐人摘要和统计表，生成可移动的 `evidence.tar.gz`、逐批原始包、外部校验值与 `status.md`。采集期间可加 `--pid` 指定串行入口的实际进程号，按批更新直到采集进程退出。三策略长测原始包保留首次与续测两部分。用户超限的运行保留在分母中。第二条独立要求全部 12 个正式批次均已归档并可复算。任一命令在缺批时均返回非零退出码。日常 `make -C ch4 check` 允许部分批次尚未采集，会列出待补清单。
+
+```bash
+python3 -B ch4/analysis/supplement/evidence.py runs/ch4-series-20270101 --feedback runs/ch4-feedback-long-20270101 --out /mnt/data/ch4-20270101
+python3 -B ch4/tests/supplement/check_design.py --require-complete
+```
+
+完整段长实验复算时使用 `python3 -B ch4/analysis/supplement/payback.py runs/ch4-series-20270101/duration --out runs/ch4-series-20270101/duration-payback`。首次累计节时转正帧号从建表帧起按 1 计，从未转正记 0。仅有试跑目录时加 `--pilot` 并另选输出目录。
+
 本次恢复使用下列命令。第一行启动续测，后两行用于只读核对。长测的临时统计只取已经完成的三策略配对组。
 
 ```bash
