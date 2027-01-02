@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Create a Noto-CJK copy of the Word manuscript for local PDF preview.
 
 The main Word manuscript keeps the conventional 宋体/黑体 names that a later
@@ -26,8 +25,8 @@ def map_fonts(values: list[str]) -> tuple[str, str]:
     if any(token in text for token in ("Consolas", "Courier", "DejaVu Sans Mono")):
         return "DejaVu Sans Mono", "Noto Sans CJK SC"
     if any(token in text for token in ("Arial", "黑体", "等线", "Noto Sans")):
-        return "Noto Sans CJK SC", "Noto Sans CJK SC"
-    return "Noto Serif CJK SC", "Noto Serif CJK SC"
+        return "Liberation Sans", "Noto Sans CJK SC"
+    return "Liberation Serif", "Noto Serif CJK SC"
 
 
 def patch(xml: bytes) -> bytes:
@@ -38,27 +37,31 @@ def patch(xml: bytes) -> bytes:
             [attrs.get(k, "") for k in ("ascii", "hAnsi", "eastAsia", "cs")]
         )
         for key in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
-            item.attrib.pop("{%s}%s" % (W, key), None)
+            item.attrib.pop(f"{{{W}}}{key}", None)
         for key, value in {
             "ascii": latin,
             "hAnsi": latin,
             "cs": latin,
             "eastAsia": east,
         }.items():
-            item.attrib["{%s}%s" % (W, key)] = value
+            item.attrib[f"{{{W}}}{key}"] = value
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
 
 def main() -> None:
     TARGET.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(SOURCE) as zin, zipfile.ZipFile(
-        TARGET, "w", zipfile.ZIP_DEFLATED
-    ) as zout:
+    with (
+        zipfile.ZipFile(SOURCE) as zin,
+        zipfile.ZipFile(TARGET, "w", zipfile.ZIP_DEFLATED) as zout,
+    ):
         for info in zin.infolist():
             data = zin.read(info.filename)
-            if info.filename.startswith("word/") and info.filename.endswith(".xml"):
-                if b"rFonts" in data:
-                    data = patch(data)
+            if (
+                info.filename.startswith("word/")
+                and info.filename.endswith(".xml")
+                and b"rFonts" in data
+            ):
+                data = patch(data)
             zout.writestr(info, data)
     print(f"wrote {TARGET}")
 

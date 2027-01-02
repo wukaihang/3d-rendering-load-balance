@@ -1,12 +1,4 @@
-#!/usr/bin/env python3
-"""Assemble the full master's-thesis Markdown from chapter sources.
-
-Chapter 3, its companion appendix and Chapter 4 are read from the existing
-chapter paper directories.  They are copied into the thesis text with local
-repository links removed; those files are not modified.  References 42--76 are
-generated from the Chapter 4 bibliography, with its duplicate of Chapter 3's
-Li et al. entry removed.
-"""
+"""Assemble the manuscript, resolving chapter-local reference IDs in reading order."""
 
 from __future__ import annotations
 
@@ -75,10 +67,16 @@ def appendix_part() -> str:
         raise RuntimeError("unexpected chapter-3 appendix title")
     body = "\n".join(lines[1:]).lstrip("\n")
     body = strip_local_links(body).replace("配套附录", "附录")
+    body = body.replace(
+        "表内“本次大修”沿用历史归档批次名称，不包括本次 E1 至 E5。 ",
+        "扩展验证批次不含 E1 至 E5。",
+    )
+    body = body.replace("本次大修", "扩展验证")
+    body = re.sub(r"(附录 [A-S])(?=[给列])", r"\1 ", body)
     return (
         "# 附录\n\n"
-        "> 本附录收录第三章的补充数据、诊断、实现细节与复现说明；"
-        "正文中的“附录 A–S”均指本附录的相应小节。\n\n"
+        "附录 A–S 收录第三章的补充数据、诊断和实现细节，"
+        "附录 T 列出第四章的放置与调度补充结果，附录 U 说明数据来源和复算方法。\n\n"
         + body.rstrip()
         + "\n"
     )
@@ -87,11 +85,13 @@ def appendix_part() -> str:
 def parse_bib(path: Path):
     text = path.read_text(encoding="utf-8")
     entries = []
-    for match in re.finditer(r"@(\w+)\{([^,]+),(.*?)\n\}", text, re.S):
+    for match in re.finditer(r"@(\w+)\{([^,]+),(.*?)\n\}", text, re.DOTALL):
         kind, key, body = match.groups()
 
-        def field(name: str) -> str:
-            found = re.search(r"\b" + name + r"\s*=\s*[{\"](.*?)[}\"],?\s*\n", body, re.S)
+        def field(name: str, body=body) -> str:
+            found = re.search(
+                r"\b" + name + r"\s*=\s*[{\"](.*?)[}\"],?\s*\n", body, re.DOTALL
+            )
             return re.sub(r"[{}]", "", found.group(1)).strip() if found else ""
 
         entries.append(
@@ -133,13 +133,6 @@ def format_authors(raw: str) -> str:
 
 def format_new_reference(number: int, entry: dict[str, str]) -> str:
     title = entry["title"].replace("\\&", "&").replace("--", "–")
-    if entry["doi"]:
-        title = f"[{title}](https://doi.org/{entry['doi']})"
-    elif entry["url"]:
-        title = f"[{title}]({entry['url']})"
-    elif entry["eprint"]:
-        title = f"[{title}](https://arxiv.org/abs/{entry['eprint']})"
-
     authors = format_authors(entry["author"])
     if entry["kind"] == "article":
         tail = f"{entry['year']}"
@@ -166,7 +159,9 @@ def format_new_reference(number: int, entry: dict[str, str]) -> str:
 def chapter4_references() -> list[str]:
     entries = parse_bib(ROOT / "ch4/paper/references.bib")
     if len(entries) != 36:
-        raise RuntimeError(f"expected 36 chapter-4 bibliography entries, found {len(entries)}")
+        raise RuntimeError(
+            f"expected 36 chapter-4 bibliography entries, found {len(entries)}"
+        )
     refs = []
     number = 42
     for entry in entries:
@@ -179,35 +174,103 @@ def chapter4_references() -> list[str]:
     return refs
 
 
-def main() -> None:
-    front = read("00_frontmatter.md").rstrip()
-    ch1 = read("01_chapter1.md").rstrip()
-    ch2 = read("02_chapter2.md").rstrip()
-    ch4 = chapter4_parts().rstrip()
-    ch5 = read("05_chapter5.md").rstrip()
-    endmatter = read("90_endmatter.md").rstrip()
-    ch3, _, refs3 = chapter3_parts()
-    appendix = appendix_part()
-    refs4 = chapter4_references()
-    if len(refs4) != 35:
-        raise RuntimeError("unexpected chapter-4 reference count")
+CITATION = re.compile(r"(?<!!)\[(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)\](?!\()")
 
-    references = ["# 参考文献", *refs3, *refs4]
-    sections = [
-        front,
-        ch1,
-        ch2,
+
+def reference_text(line: str) -> str:
+    dataset = re.search(r"\((https?://[^)]+)\)\[DS\]", line)
+    line = re.sub(
+        r"\s+\[(?:出版记录|会议索引|数据文件|GeoTIFF 界面数据示例及版本说明)\].*$",
+        "",
+        line,
+    )
+    line = re.sub(r"\[([^]\n]+)\]\(https?://.*?\)(?=\[[A-Z])", r"\1", line)
+    line = re.sub(r"^.*?\] ", "", line, count=1)
+    line = re.sub(r"(\d{4}, \d+(?:\(\d+\))?), (\d+–\d+|e?\d+)\.", r"\1: \2.", line)
+    if dataset:
+        line = (
+            line.replace("[DS]", "[DS/OL]").replace(" ©swisstopo.", "")
+            + " "
+            + dataset[1]
+            + "."
+        )
+    return line.replace(" Published online 3 April 2026.", "")
+
+
+def renumber(sections: list[str], sources: list[str]) -> tuple[list[str], str]:
+    bibliography = {int(s[1 : s.index("]")]): reference_text(s) for s in sources}
+    order = {}
+
+    def convert(match: re.Match[str]) -> str:
+        numbers = []
+        for part in match[1].split(","):
+            interval = [int(x) for x in part.split("-")]
+            for old in range(interval[0], interval[-1] + 1):
+                if old not in bibliography:
+                    raise ValueError(f"Unknown citation {old}")
+                numbers.append(order.setdefault(old, len(order) + 1))
+        ranges = []
+        for n in sorted(set(numbers)):
+            if ranges and ranges[-1][-1] + 1 == n:
+                ranges[-1].append(n)
+            else:
+                ranges.append([n])
+        parts = [
+            f"{g[0]}-{g[-1]}" if len(g) > 2 else ",".join(map(str, g)) for g in ranges
+        ]
+        return "[" + ",".join(parts) + "]"
+
+    chapters = [CITATION.sub(convert, s) for s in sections]
+    if bibliography.keys() != order.keys():
+        raise ValueError(f"Uncited sources: {bibliography.keys() - order.keys()}")
+    refs = [f"[{n}] {bibliography[k]}" for k, n in order.items()]
+    return chapters, "\n\n".join(["# 参考文献", *refs])
+
+
+def existing_pages(headings):
+    pdf = DOCS / "硕士学位论文.pdf"
+    if pdf.exists():
+        import pymupdf
+
+        with pymupdf.open(pdf) as doc:
+            toc = doc.get_toc()
+        if toc and headings == [row[1] for row in toc]:
+            return {title: number - toc[0][2] + 1 for _, title, number in toc}
+    return {}
+
+
+def main(pages=None, plain_toc=False) -> str:
+    front = read("00_frontmatter.md")
+    ch3, _, refs3 = chapter3_parts()
+    other = read("extra_references.md").strip().split("\n\n")
+    chapters = [
+        read("01_chapter1.md"),
+        read("02_chapter2.md"),
         ch3,
-        ch4,
-        ch5,
-        "\n\n".join(references).rstrip(),
-        appendix.rstrip(),
-        endmatter,
+        chapter4_parts(),
+        read("05_chapter5.md"),
+        appendix_part(),
+        (ROOT / "ch4/paper/第四章配套附录.md").read_text(encoding="utf-8"),
+        read("90_endmatter.md"),
     ]
-    text = "\n\n".join(sections).rstrip() + "\n"
+    chapters, refs = renumber(chapters, refs3 + chapter4_references() + other)
+    chapters.insert(5, refs)
+    body = "\n\n".join(section.strip() for section in chapters)
+    body = re.sub(r"(?<!附)(图|表) ([A-U]\d+)", r"附\1 \2", body)
+    body = re.sub(r"\n+(?:<!-- PAGEBREAK -->\s*)?\n+(?=# )", "\n\n", body)
+    headings = re.findall(r"^#{1,3} (.+)$", body, re.MULTILINE)
+    toc = "\n\n".join(headings)
+    if pages is None:
+        pages = existing_pages(headings)
+
+    def render(entries):
+        return front.replace("<!-- TOC -->", entries).strip() + "\n\n" + body + "\n"
+
+    text = render("\n\n".join(f"{h} …… {pages[h]}" for h in headings) if pages else toc)
     out = DOCS / "硕士学位论文.md"
     out.write_text(text, encoding="utf-8")
     print(f"wrote {out} ({len(text)} chars)")
+    return render(toc) if plain_toc else text
 
 
 if __name__ == "__main__":
